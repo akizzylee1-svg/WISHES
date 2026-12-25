@@ -16,7 +16,8 @@
         </a>
         <div class="header-actions">
           <button class="icon-button" type="button" aria-label="Notifications">🔔</button>
-          <button class="icon-button" type="button" aria-label="Player menu">🎅</button>
+          <span class="account-label" id="accountLabel">Guest</span>
+          <button class="secondary-button sign-out-button" id="signOut" type="button" hidden>Sign out</button>
         </div>
       </header>
 
@@ -24,6 +25,7 @@
         <div>
           <p class="eyebrow">Naija Christmas edition</p>
           <h1>Pick a username and collect <span>₦10,000,000</span> in Christmas money.</h1>
+          <p class="online-status"><span class="online-dot"></span><strong id="onlineCount">0</strong> players online</p>
         </div>
         <button class="primary-button" id="openSend" type="button">Send a gift</button>
       </section>
@@ -40,10 +42,11 @@
             </div>
             <div class="stat-grid">
               <div><span>Total sent</span><strong id="totalSent">₦0</strong></div>
-              <div><span>Total received</span><strong>₦2,000</strong></div>
-              <div><span>Nice streak</span><strong>0 🔥</strong></div>
-              <div><span>Naughty points</span><strong>0 🪨</strong></div>
+              <div><span>Total received</span><strong id="totalReceived">₦0</strong></div>
+              <div><span>Nice streak</span><strong id="niceStreak">0 🔥</strong></div>
+              <div><span>Naughty points</span><strong id="naughtyPoints">0 🪨</strong></div>
             </div>
+            <p class="prank-badges" id="prankBadges">No prank badges yet.</p>
           </section>
 
           <section class="card">
@@ -52,12 +55,14 @@
                 <p class="card-kicker">Wishlist</p>
                 <h2>Pin up to 3 gifts</h2>
               </div>
-              <button class="text-button" type="button">Edit</button>
+              <button class="text-button" id="editWishlist" type="button">Edit</button>
             </div>
-            <div class="empty-state compact">
-              <span>⭐</span>
-              <p>Nothing pinned yet</p>
-            </div>
+            <ul class="feature-list" id="wishlistList"></ul>
+            <label class="feature-control">
+              <span>Choose up to 3 nice-list gifts</span>
+              <select id="wishlistPicker" multiple size="4" aria-label="Wishlist gifts"></select>
+            </label>
+            <button class="secondary-button" id="saveWishlist" type="button">Save wishlist</button>
           </section>
 
           <section class="card">
@@ -67,11 +72,7 @@
                 <h2>Finish them for chop money</h2>
               </div>
             </div>
-            <ul class="challenge-list">
-              <li class="complete"><span>✅</span><div><strong>Spin the bonus wheel</strong><small>1 of 1 · +₦30,000</small></div></li>
-              <li><span>⬜</span><div><strong>Open a Mystery box</strong><small>0 of 1 · +₦75,000</small></div></li>
-              <li><span>⬜</span><div><strong>Open 2 gifts in your inbox</strong><small>0 of 2 · +₦50,000</small></div></li>
-            </ul>
+            <ul class="challenge-list" id="challengeList"></ul>
           </section>
 
           <section class="card">
@@ -81,10 +82,17 @@
                 <h2>Latest transactions</h2>
               </div>
             </div>
-            <div class="empty-state">
-              <span>🧾</span>
-              <p>Nothing yet. Send a gift to get started.</p>
+            <ul class="activity-list" id="activityList"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Inbox</p>
+                <h2>Gifts and money sent to you</h2>
+              </div>
             </div>
+            <ul class="inbox-list" id="inboxList"></ul>
           </section>
         </aside>
 
@@ -97,9 +105,19 @@
               </div>
             </div>
             <div class="send-grid">
+              <div class="wide send-modes" role="group" aria-label="Choose what to send">
+                <button class="secondary-button active" id="modeGift" type="button" aria-pressed="true">🎁 Gift</button>
+                <button class="secondary-button" id="modeCash" type="button" aria-pressed="false">💸 Send money</button>
+              </div>
               <label>
                 <span>Find a person</span>
-                <input id="personSearch" type="search" placeholder="Search by username" autocomplete="off" />
+                <input id="personSearch" type="search" placeholder="Search by username" autocomplete="off" list="playerNames" />
+                <datalist id="playerNames"></datalist>
+                <small class="field-hint" id="recipientStatus" aria-live="polite">Create another local player to try gifting.</small>
+              </label>
+              <label id="cashAmountField" hidden>
+                <span>Amount to send</span>
+                <input id="cashAmount" type="number" min="1" step="1" max="10000000" placeholder="Enter amount in naira" inputmode="numeric" />
               </label>
               <label>
                 <span>Wrapping paper</span>
@@ -112,7 +130,7 @@
               </label>
               <label class="wide">
                 <span>Note</span>
-                <textarea id="giftNote" rows="3" placeholder="Add a festive note"></textarea>
+                <textarea id="giftNote" rows="3" maxlength="200" placeholder="Add a festive note"></textarea>
               </label>
             </div>
             <label class="checkbox-row">
@@ -120,7 +138,7 @@
               <span>Send anonymously as Secret Santa</span>
             </label>
             <button class="primary-button" id="sendGift" type="button" disabled>Choose a gift</button>
-            <p class="privacy-note">Heads up: chat is not private yet. Anyone in the vault can read these messages, so keep it festive, not personal.</p>
+            <p class="privacy-note">Sending debits your balance right away. The recipient claims cash or adds a gift to their collection by opening it. Notes are visible to both players.</p>
           </section>
 
           <section class="card shop-card">
@@ -137,19 +155,12 @@
             <div class="card-heading">
               <div>
                 <p class="card-kicker">Live auction</p>
-                <h2>Diamond Tree</h2>
+                <h2>Flash drops</h2>
               </div>
-              <span class="timer">Ends in <strong>0:46</strong></span>
+              <button class="secondary-button" id="createDrop" type="button">Start a drop</button>
             </div>
-            <div class="auction">
-              <div class="tree">🌳<span>💎</span></div>
-              <div>
-                <p>Top bid</p>
-                <strong>₦2,500,000</strong>
-                <small>No bids yet</small>
-              </div>
-              <button class="secondary-button" type="button">Place bid</button>
-            </div>
+            <p class="muted">Your bid is reserved while you lead; it is refunded if you are outbid.</p>
+            <div class="feature-list" id="dropList"></div>
           </section>
 
           <section class="card">
@@ -158,10 +169,15 @@
                 <p class="card-kicker">Owambe fund</p>
                 <h2>Chip in toward the Christmas owambe</h2>
               </div>
-              <strong>₦0 of ₦20,000,000</strong>
+              <strong id="owambeTotal">₦0 of ₦20,000,000</strong>
             </div>
-            <div class="progress"><span></span></div>
-            <p class="muted">You've chipped in ₦0</p>
+            <div class="progress"><span id="owambeProgress"></span></div>
+            <p class="muted" id="owambeContributed">You've chipped in ₦0</p>
+            <div class="inline-controls">
+              <input id="owambeAmount" type="number" min="1" step="1000" placeholder="Contribution amount" aria-label="Owambe contribution amount" />
+              <button class="secondary-button" id="chipOwambe" type="button">Chip in</button>
+              <button class="text-button" id="claimOwambe" type="button" hidden>Claim 10% thank-you</button>
+            </div>
           </section>
 
           <section class="card">
@@ -171,7 +187,8 @@
                 <h2>Cook a pot for ₦500,000</h2>
               </div>
             </div>
-            <button class="secondary-button" type="button">Cook a pot</button>
+            <button class="secondary-button" id="cookJollof" type="button">Cook a pot</button>
+            <div class="feature-list" id="jollofList"></div>
           </section>
         </div>
 
@@ -199,7 +216,7 @@
             </div>
             <table>
               <thead><tr><th>#</th><th>Person</th><th>Sent</th><th>Balance</th></tr></thead>
-              <tbody><tr><td>1</td><td>🎅 Akizzy</td><td>₦0</td><td>₦807,000</td></tr></tbody>
+              <tbody id="leaderboard"></tbody>
             </table>
           </section>
 
@@ -210,13 +227,7 @@
                 <h2>Vault activity</h2>
               </div>
             </div>
-            <ul class="gist-list" id="gist">
-              <li>🎡 Akizzy won ₦50,000 on the wheel</li>
-              <li>🎡 Akizzy won ₦500,000 on the wheel</li>
-              <li>🎡 Akizzy won ₦50,000 on the wheel</li>
-              <li>🎡 Akizzy won ₦75,000 on the wheel</li>
-              <li>🎅 Akizzy joined the vault</li>
-            </ul>
+            <ul class="gist-list" id="gist"></ul>
           </section>
 
           <section class="card">
@@ -226,23 +237,104 @@
                 <h2>Add up to 8 people</h2>
               </div>
             </div>
-            <button class="secondary-button" type="button">Find people</button>
-            <p class="muted">No family added yet.</p>
+            <div class="inline-controls">
+              <input id="familySearch" type="search" placeholder="Search username" autocomplete="off" aria-label="Search family member" />
+              <button class="secondary-button" id="addFamily" type="button">Add</button>
+            </div>
+            <ul class="feature-list" id="familyList"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Holiday lodge</p>
+                <h2>Host a friend</h2>
+              </div>
+            </div>
+            <div class="inline-controls">
+              <input id="lodgeSearch" type="search" placeholder="Guest username" autocomplete="off" aria-label="Search lodge guest" />
+              <button class="secondary-button" id="inviteLodge" type="button">Invite</button>
+            </div>
+            <ul class="feature-list" id="lodgeInvites"></ul>
+            <ul class="feature-list" id="lodgeStays"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Family & lodge chat</p>
+                <h2>Send a message</h2>
+              </div>
+            </div>
+            <label class="feature-control">
+              <span>Chat with</span>
+              <select id="chatPartner"><option value="">Add family or join a lodge first</option></select>
+            </label>
+            <ul class="feature-list chat-list" id="chatMessages"></ul>
+            <div class="inline-controls">
+              <input id="chatMessage" type="text" maxlength="200" placeholder="Say something nice…" aria-label="Chat message" />
+              <button class="secondary-button" id="sendChat" type="button">Send</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Coal pot</p>
+                <h2>For the naughtiest player</h2>
+              </div>
+              <strong id="coalPotTotal">₦0</strong>
+            </div>
+            <p class="muted" id="coalPotStatus">The coal pot settles after Christmas.</p>
+            <button class="secondary-button" id="settleCoal" type="button">Check settlement</button>
           </section>
 
           <section class="card">
             <div class="card-heading">
               <div>
                 <p class="card-kicker">Your collection</p>
-                <h2>Nothing yet</h2>
+                <h2>Opened gifts</h2>
               </div>
             </div>
-            <div class="empty-state compact"><span>🧦</span><p>Your stocking is empty</p></div>
+            <ul class="collection-list" id="collectionList"></ul>
           </section>
         </aside>
       </div>
     </main>
+    <dialog class="player-dialog auth-dialog" id="authDialog" aria-labelledby="authTitle">
+      <div class="dialog-heading">
+        <div>
+          <p class="card-kicker">Join the vault</p>
+          <h2 id="authTitle">Sign in or create a player</h2>
+        </div>
+      </div>
+      <p class="local-storage-note" id="authSetupMessage">Your account and gifts are shared with players online.</p>
+      <form id="signInForm" class="player-form">
+        <label for="signInEmail">Sign in</label>
+        <input id="signInEmail" type="email" autocomplete="email" placeholder="Email address" required />
+        <input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required />
+        <button class="primary-button" type="submit">Sign in</button>
+      </form>
+      <form id="signUpForm" class="player-form">
+        <label for="signUpUsername">Create an account</label>
+        <div class="form-row">
+          <input id="signUpUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Username (3–20 letters, numbers or _)" required />
+          <select id="signUpAvatar" aria-label="Choose avatar">
+            <option value="🎅">🎅</option>
+            <option value="🧑🏽‍🎄">🧑🏽‍🎄</option>
+            <option value="🦌">🦌</option>
+            <option value="🎄">🎄</option>
+            <option value="⭐">⭐</option>
+          </select>
+        </div>
+        <input id="signUpEmail" type="email" autocomplete="email" placeholder="Email address" required />
+        <input id="signUpPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (at least 8 characters)" required />
+        <button class="secondary-button" type="submit">Create account</button>
+        <small>New players start with ₦10,000,000 in demo currency. You may need to confirm your email.</small>
+      </form>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
