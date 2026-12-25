@@ -1062,7 +1062,6 @@ document.querySelector("#signUpForm").addEventListener("submit", async (event) =
     options: {
       data: {
         username,
-        avatar: document.querySelector("#signUpAvatar").value,
       },
     },
   });

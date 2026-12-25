@@ -201,11 +201,6 @@ th { color: var(--muted); }
 .local-storage-note { padding: 12px; border-radius: 10px; color: #694b13; background: #fff5d9; font-size: 13px; line-height: 1.5; }
 .player-form { display: grid; gap: 8px; margin-top: 18px; font-size: 13px; font-weight: 800; }
 .player-form small { color: var(--muted); font-weight: 500; }
-.form-row { display: flex; gap: 8px; }
-.form-row select, .form-row input { min-width: 0; }
-.form-row input { flex: 1; }
-.form-row button { flex: 0 0 auto; }
-
 .toast { position: fixed; right: 24px; bottom: 24px; max-width: 320px; transform: translateY(20px); opacity: 0; pointer-events: none; border-radius: 12px; background: var(--ink); color: #fff; padding: 12px 16px; font-weight: 800; box-shadow: var(--shadow); transition: .2s ease; }
 .toast.show { transform: translateY(0); opacity: 1; }
 
