@@ -308,12 +308,13 @@
           <h2 id="authTitle">Sign in or create a player</h2>
         </div>
       </div>
-      <p class="local-storage-note" id="authSetupMessage">Your account and gifts are shared with players online.</p>
+      <p class="local-storage-note" id="authSetupMessage">Create and sign in with a username. No email is used or sent.</p>
       <form id="signInForm" class="player-form">
-        <label for="signInEmail">Sign in</label>
-        <input id="signInEmail" type="email" autocomplete="email" placeholder="Email address" required />
+        <label for="signInUsername">Sign in with username</label>
+        <input id="signInUsername" type="text" autocomplete="username" placeholder="Username" required />
         <input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required />
         <button class="primary-button" type="submit">Sign in</button>
+        <small>Existing accounts created with an email can still use that email to sign in.</small>
       </form>
       <form id="signUpForm" class="player-form">
         <label for="signUpUsername">Create an account</label>
@@ -327,10 +328,9 @@
             <option value="⭐">⭐</option>
           </select>
         </div>
-        <input id="signUpEmail" type="email" autocomplete="email" placeholder="Email address" required />
         <input id="signUpPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (at least 8 characters)" required />
         <button class="secondary-button" type="submit">Create account</button>
-        <small>New players start with ₦10,000,000 in demo currency. You may need to confirm your email.</small>
+        <small>New players start with ₦10,000,000 in demo currency. Keep your password safe: email verification and password recovery are unavailable.</small>
       </form>
       <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
     </dialog>
