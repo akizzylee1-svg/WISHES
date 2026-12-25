@@ -310,24 +310,14 @@
       </div>
       <p class="local-storage-note" id="authSetupMessage">Create and sign in with a username. No email is used or sent.</p>
       <form id="signInForm" class="player-form">
-        <label for="signInUsername">Sign in with username</label>
+        <label for="signInUsername">Username</label>
         <input id="signInUsername" type="text" autocomplete="username" placeholder="Username" required />
         <input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required />
         <button class="primary-button" type="submit">Sign in</button>
-        <small>Existing accounts created with an email can still use that email to sign in.</small>
       </form>
       <form id="signUpForm" class="player-form">
-        <label for="signUpUsername">Create an account</label>
-        <div class="form-row">
-          <input id="signUpUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Username (3–20 letters, numbers or _)" required />
-          <select id="signUpAvatar" aria-label="Choose avatar">
-            <option value="🎅">🎅</option>
-            <option value="🧑🏽‍🎄">🧑🏽‍🎄</option>
-            <option value="🦌">🦌</option>
-            <option value="🎄">🎄</option>
-            <option value="⭐">⭐</option>
-          </select>
-        </div>
+        <label for="signUpUsername">Username</label>
+        <input id="signUpUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Username (3–20 letters, numbers or _)" autocomplete="username" required />
         <input id="signUpPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (at least 8 characters)" required />
         <button class="secondary-button" type="submit">Create account</button>
         <small>New players start with ₦10,000,000 in demo currency. Keep your password safe: email verification and password recovery are unavailable.</small>
