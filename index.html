@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Santa's Vault</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎅</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Santa's Vault home">
+          <span class="brand-mark">🎅</span>
+          <span>Santa's Vault</span>
+        </a>
+        <div class="header-actions">
+          <button class="icon-button" type="button" aria-label="Notifications">🔔</button>
+          <button class="icon-button" type="button" aria-label="Player menu">🎅</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Naija Christmas edition</p>
+          <h1>Pick a username and collect <span>₦10,000,000</span> in Christmas money.</h1>
+        </div>
+        <button class="primary-button" id="openSend" type="button">Send a gift</button>
+      </section>
+
+      <div class="dashboard-grid">
+        <aside class="profile-column">
+          <section class="card profile-card">
+            <div class="profile-heading">
+              <div class="avatar">🎅</div>
+              <div>
+                <h2>Akizzy</h2>
+                <p>Balance <strong id="balance">₦807,000</strong></p>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div><span>Total sent</span><strong id="totalSent">₦0</strong></div>
+              <div><span>Total received</span><strong>₦2,000</strong></div>
+              <div><span>Nice streak</span><strong>0 🔥</strong></div>
+              <div><span>Naughty points</span><strong>0 🪨</strong></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Wishlist</p>
+                <h2>Pin up to 3 gifts</h2>
+              </div>
+              <button class="text-button" type="button">Edit</button>
+            </div>
+            <div class="empty-state compact">
+              <span>⭐</span>
+              <p>Nothing pinned yet</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Today's challenges</p>
+                <h2>Finish them for chop money</h2>
+              </div>
+            </div>
+            <ul class="challenge-list">
+              <li class="complete"><span>✅</span><div><strong>Spin the bonus wheel</strong><small>1 of 1 · +₦30,000</small></div></li>
+              <li><span>⬜</span><div><strong>Open a Mystery box</strong><small>0 of 1 · +₦75,000</small></div></li>
+              <li><span>⬜</span><div><strong>Open 2 gifts in your inbox</strong><small>0 of 2 · +₦50,000</small></div></li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Recent activity</p>
+                <h2>Latest transactions</h2>
+              </div>
+            </div>
+            <div class="empty-state">
+              <span>🧾</span>
+              <p>Nothing yet. Send a gift to get started.</p>
+            </div>
+          </section>
+        </aside>
+
+        <div class="main-column">
+          <section class="card send-card" id="send">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Send</p>
+                <h2>Find a player</h2>
+              </div>
+            </div>
+            <div class="send-grid">
+              <label>
+                <span>Find a person</span>
+                <input id="personSearch" type="search" placeholder="Search by username" autocomplete="off" />
+              </label>
+              <label>
+                <span>Wrapping paper</span>
+                <select id="paperSelect">
+                  <option>Classic red</option>
+                  <option>Ankara gold</option>
+                  <option>Snow white</option>
+                  <option>Jollof party</option>
+                </select>
+              </label>
+              <label class="wide">
+                <span>Note</span>
+                <textarea id="giftNote" rows="3" placeholder="Add a festive note"></textarea>
+              </label>
+            </div>
+            <label class="checkbox-row">
+              <input id="anonymous" type="checkbox" />
+              <span>Send anonymously as Secret Santa</span>
+            </label>
+            <button class="primary-button" id="sendGift" type="button" disabled>Choose a gift</button>
+            <p class="privacy-note">Heads up: chat is not private yet. Anyone in the vault can read these messages, so keep it festive, not personal.</p>
+          </section>
+
+          <section class="card shop-card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Christmas shop</p>
+                <h2>Pick a gift</h2>
+              </div>
+            </div>
+            <div class="shop-grid" id="shop"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Live auction</p>
+                <h2>Diamond Tree</h2>
+              </div>
+              <span class="timer">Ends in <strong>0:46</strong></span>
+            </div>
+            <div class="auction">
+              <div class="tree">🌳<span>💎</span></div>
+              <div>
+                <p>Top bid</p>
+                <strong>₦2,500,000</strong>
+                <small>No bids yet</small>
+              </div>
+              <button class="secondary-button" type="button">Place bid</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Owambe fund</p>
+                <h2>Chip in toward the Christmas owambe</h2>
+              </div>
+              <strong>₦0 of ₦20,000,000</strong>
+            </div>
+            <div class="progress"><span></span></div>
+            <p class="muted">You've chipped in ₦0</p>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Jollof cook-off</p>
+                <h2>Cook a pot for ₦500,000</h2>
+              </div>
+            </div>
+            <button class="secondary-button" type="button">Cook a pot</button>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card wheel-card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Bonus wheel</p>
+                <h2>Spin for a surprise</h2>
+              </div>
+            </div>
+            <div class="wheel" id="wheel">
+              <span>🎁</span>
+            </div>
+            <button class="primary-button" id="spinWheel" type="button">Spin · 1x</button>
+            <p class="muted" id="spinStatus">Next spin in 7:52</p>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Nice list</p>
+                <h2>Top givers</h2>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>#</th><th>Person</th><th>Sent</th><th>Balance</th></tr></thead>
+              <tbody><tr><td>1</td><td>🎅 Akizzy</td><td>₦0</td><td>₦807,000</td></tr></tbody>
+            </table>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Gist</p>
+                <h2>Vault activity</h2>
+              </div>
+            </div>
+            <ul class="gist-list" id="gist">
+              <li>🎡 Akizzy won ₦50,000 on the wheel</li>
+              <li>🎡 Akizzy won ₦500,000 on the wheel</li>
+              <li>🎡 Akizzy won ₦50,000 on the wheel</li>
+              <li>🎡 Akizzy won ₦75,000 on the wheel</li>
+              <li>🎅 Akizzy joined the vault</li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Family circle</p>
+                <h2>Add up to 8 people</h2>
+              </div>
+            </div>
+            <button class="secondary-button" type="button">Find people</button>
+            <p class="muted">No family added yet.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">Your collection</p>
+                <h2>Nothing yet</h2>
+              </div>
+            </div>
+            <div class="empty-state compact"><span>🧦</span><p>Your stocking is empty</p></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
