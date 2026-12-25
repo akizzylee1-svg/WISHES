@@ -57,6 +57,10 @@ function formatDate(timestamp) {
   return new Date(timestamp).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
 }
 
+function authEmailForUsername(username) {
+  return `${username.trim().toLocaleLowerCase("en")}@wishes.invalid`;
+}
+
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -1024,9 +1028,15 @@ document.querySelector("#spinWheel").addEventListener("click", async () => {
 document.querySelector("#signInForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!supabase) return;
+  const identifier = document.querySelector("#signInUsername").value.trim();
+  if (!identifier.includes("@") && !usernamePattern.test(identifier)) {
+    setAuthStatus("Enter a valid username.", true);
+    return;
+  }
+  const email = identifier.includes("@") ? identifier : authEmailForUsername(identifier);
   setAuthStatus("Signing in…");
   const { error } = await supabase.auth.signInWithPassword({
-    email: document.querySelector("#signInEmail").value.trim(),
+    email,
     password: document.querySelector("#signInPassword").value,
   });
   if (error) {
@@ -1047,7 +1057,7 @@ document.querySelector("#signUpForm").addEventListener("submit", async (event) =
 
   setAuthStatus("Creating your account…");
   const { data, error } = await supabase.auth.signUp({
-    email: document.querySelector("#signUpEmail").value.trim(),
+    email: authEmailForUsername(username),
     password: document.querySelector("#signUpPassword").value,
     options: {
       data: {
@@ -1061,7 +1071,10 @@ document.querySelector("#signUpForm").addEventListener("submit", async (event) =
     return;
   }
   if (!data.session) {
-    setAuthStatus("Account created. Check your email to confirm it, then sign in.");
+    setAuthStatus(
+      "Email confirmation is enabled in Supabase, but username accounts cannot receive email. Turn off Confirm email in Supabase Auth, then try again.",
+      true
+    );
   } else {
     setAuthStatus("Account created.");
   }
