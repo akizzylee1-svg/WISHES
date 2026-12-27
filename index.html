@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Santa's Vault</title>
-<meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Secret Santa circles, bid in Flash drops, spin the bonus wheel.">
-<meta name="theme-color" content="#062b22">
+<title>New Year Vault</title>
+<meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Money Circles, bid in Flash drops, spin the bonus wheel.">
+<meta name="theme-color" content="#12100a">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/api/icon-192">
 <link rel="apple-touch-icon" href="/api/icon-192">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Santa's Vault">
+<meta name="apple-mobile-web-app-title" content="New Year Vault">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Santa's Vault">
-<meta property="og:title" content="🎄 Santa's Vault — collect ₦10,000,000 Christmas money">
-<meta property="og:description" content="Send gifts and chop money, run Secret Santa circles, spin the bonus wheel. New Year money rain drops Jan 1.">
+<meta property="og:site_name" content="New Year Vault">
+<meta property="og:title" content="🎆 New Year Vault — collect ₦10,000,000 New Year money">
+<meta property="og:description" content="Send gifts and chop money, run Money Circles, spin the bonus wheel. New Year money rain drops Jan 1.">
 <meta property="og:url" content="https://wishes-teal-ten.vercel.app/">
 <meta property="og:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🎄 Santa's Vault">
-<meta name="twitter:description" content="Collect ₦10,000,000 Christmas money. Send gifts, spin the wheel, chop invite bonus.">
+<meta name="twitter:title" content="🎆 New Year Vault">
+<meta name="twitter:description" content="Collect ₦10,000,000 New Year money. Send gifts, spin the wheel, chop invite bonus.">
 <meta name="twitter:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -34,11 +34,11 @@
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;min-height:100vh;background:radial-gradient(circle at top,#0f4c3d 0%,#062b22 45%,#031712 100%)}
+body{margin:0;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;min-height:100vh;background:radial-gradient(circle at top,#2a2107 0%,#12100a 45%,#050505 100%)}
 h1,h2,h3{margin:0;font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:-.01em}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px}
-.card{background:rgba(11,59,47,.85);border:1px solid rgba(252,211,77,.22);border-radius:18px;padding:18px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.card{background:rgba(28,24,14,.88);border:1px solid rgba(252,211,77,.22);border-radius:18px;padding:18px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
 .grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .g3{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
@@ -56,7 +56,7 @@ input,select{width:100%;background:#031c15;color:#fff;border:1px solid rgba(252,
 .chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#063328;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
 .pick{display:flex;align-items:center;gap:8px;width:100%;background:#031c15;border:1px solid rgba(252,211,77,.2);border-radius:10px;padding:8px;margin-top:6px;color:#fff;cursor:pointer;text-align:left}
 .gift{background:#031c15;border:1px solid rgba(252,211,77,.2);border-radius:12px;padding:8px;color:#fff;cursor:pointer;font-size:12px}
-.gift.on{border-color:#fcd34d;background:#0b3b2f}
+.gift.on{border-color:#fcd34d;background:#1c180e}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch}
 .tabs button{flex:0 0 auto}
 .hide{display:none!important}
@@ -78,7 +78,7 @@ input,select{width:100%;background:#031c15;color:#fff;border:1px solid rgba(252,
 .shake{animation:shake .65s ease both}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
 .spray{position:fixed;top:-40px;font-size:24px;animation:fall 2.4s linear forwards;z-index:80;pointer-events:none}
-.unwrapped{display:block;width:100%;padding:0;background:#0b3b2f;color:#fff;border:2px solid rgba(251,191,36,.7);border-radius:16px;overflow:hidden;text-align:center;cursor:pointer}
+.unwrapped{display:block;width:100%;padding:0;background:#1c180e;color:#fff;border:2px solid rgba(251,191,36,.7);border-radius:16px;overflow:hidden;text-align:center;cursor:pointer}
 .toasts{position:fixed;top:12px;right:12px;z-index:70;display:flex;flex-direction:column;gap:8px;max-width:320px}
 .toast{padding:10px 12px;border-radius:12px;border:1px solid;font-size:13px;font-weight:600;background:#052e24;animation:toastIn .25s ease-out;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}}
@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (max-width:480px){.wrap{padding:10px}h1{font-size:24px!important}.modal .card{padding:14px}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr 1fr}.wheel-wrap{width:240px;height:240px}}
 
 /* ---- 3D polish + New Year ---- */
-body{background:radial-gradient(1200px 600px at 50% -10%,#14634d 0%,transparent 60%),radial-gradient(circle at top,#0f4c3d 0%,#062b22 45%,#031712 100%)}
+body{background:radial-gradient(1200px 600px at 50% -10%,#4a3a10 0%,transparent 60%),radial-gradient(circle at top,#2a2107 0%,#12100a 45%,#050505 100%)}
 .grid,.pane{perspective:1100px}
 .card{background:linear-gradient(160deg,rgba(18,84,66,.92),rgba(7,44,34,.92));transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
 .card:hover{box-shadow:0 22px 44px rgba(0,0,0,.45),0 0 0 1px rgba(252,211,77,.35),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -120,7 +120,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#fcd34d 55%,#d97706);-webkit-backgr
 .floaty{display:inline-block;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))}
 #shopGrid .card div:first-of-type{filter:drop-shadow(0 12px 12px rgba(0,0,0,.55))}
 .ny-boxes{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
-.ny-box{min-width:64px;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#0b3b2f 49%,#062b22 50%);border:1px solid rgba(252,211,77,.45);box-shadow:0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transform:rotateX(8deg)}
+.ny-box{min-width:64px;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#1c180e 49%,#12100a 50%);border:1px solid rgba(252,211,77,.45);box-shadow:0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transform:rotateX(8deg)}
 .ny-num{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:800;color:#fcd34d;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.5)}
 .ny-lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a7f3d0;margin-top:4px}
 .ny-claim{font-size:16px;padding:14px 22px;border-radius:16px}
@@ -147,7 +147,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 <section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
   <div class="card" style="text-align:center">
     <div class="floaty" style="font-size:56px">🎅</div>
-    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">Santa's Vault</h1>
+    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">New Year Vault</h1>
     <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
       <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
       <button id="tabUp" class="ghost" onclick="authMode('up')">Sign up</button>
@@ -177,7 +177,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     <span class="label">Avatar</span>
     <div id="oAv" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>
     <p id="oErr" class="err"></p>
-    <button class="btn" style="width:100%" onclick="finishProfile()">Enter the vault 🎄</button>
+    <button class="btn" style="width:100%" onclick="finishProfile()">Enter the vault 🎆</button>
     <button class="ghost" style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>
   </div>
 </section>
@@ -186,8 +186,8 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 <main id="appScreen" class="wrap hide">
   <header class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
     <div>
-      <h1 style="font-size:30px;color:#fcd34d">🎄 Santa's Vault</h1>
-      <p class="muted" data-en="Naija Christmas edition" data-pg="Naija Christmas, we dey" style="font-size:11px">Naija Christmas edition</p>
+      <h1 style="font-size:30px;color:#fcd34d">🎆 New Year Vault</h1>
+      <p class="muted" data-en="Naija New Year edition" data-pg="Naija New Year, we dey" style="font-size:11px">Naija New Year edition</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <span class="ghost" id="hBal"></span>
@@ -198,7 +198,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     </div>
   </header>
 
-  <div id="scene3d"><div class="scene-cap">🎄 Santa's Vault</div></div>
+  <div id="scene3d"><div class="scene-cap">🎆 New Year Vault</div></div>
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
@@ -232,7 +232,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 
   <section class="pane hide" id="p-circles">
     <div class="card">
-      <h2 style="color:#fcd34d">🎁 Secret Santa circles</h2>
+      <h2 style="color:#fcd34d">🎁 Money Circles</h2>
       <p class="muted" id="circleSub" data-en="Pledge game money before the deadline. Names are drawn after it, so nobody is left empty-handed." data-pg="No dulling—start circle with your squad, pledge small small, names go draw after deadline.">Pledge game money before the deadline. Names are drawn after it, so nobody is left empty-handed.</p>
       <span class="label">Start a circle</span>
       <input id="cName" maxlength="40" placeholder="e.g. Uniben Squad '26">
@@ -271,7 +271,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     <div id="requests" class="grid" style="margin-bottom:12px"></div>
     <div id="invites" class="grid" style="margin-bottom:12px"></div>
     <div id="inNew" class="grid g3"></div>
-    <p id="inEmpty" class="muted hide" style="text-align:center;margin:30px 0" data-en="Your stocking is empty. Send someone chop money or a gift and it will show up here." data-pg="No worry, your own Santa dey traffic.">Your stocking is empty.</p>
+    <p id="inEmpty" class="muted hide" style="text-align:center;margin:30px 0" data-en="Your inbox is empty. Send someone chop money or a gift and it will show up here." data-pg="No worry, money dey come.">Your inbox is empty.</p>
   </section>
 
   <section class="pane hide" id="p-party">
@@ -315,12 +315,12 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     </div>
     <span class="label">Note</span>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px">
-      <button class="ghost" onclick="$('sNote').value='Merry Christmas o! 🎄'">Merry Christmas o! 🎄</button>
+      <button class="ghost" onclick="$('sNote').value='Happy New Year o! 🎆'">Happy New Year o! 🎆</button>
       <button class="ghost" onclick="$('sNote').value='Compliments of the season 🎁'">Compliments of the season</button>
       <button class="ghost" onclick="$('sNote').value='God bless you well well 🙏'">God bless you well well 🙏</button>
     </div>
     <input id="sNote" maxlength="100" placeholder="Your own note (optional)">
-    <label class="muted" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px"><input id="sAnon" type="checkbox" style="width:auto"> Send anonymously as Secret Santa</label>
+    <label class="muted" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px"><input id="sAnon" type="checkbox" style="width:auto"> Send anonymously as Secret Gifter</label>
     <p id="sSum" class="muted" style="margin:10px 0"></p>
     <div style="display:flex;gap:8px"><button class="ghost" style="flex:1;padding:10px" onclick="close_('mSend')">Cancel</button><button class="btn" style="flex:2" onclick="submitSend()">Wrap and send 🎁</button></div>
   </div>
@@ -396,13 +396,13 @@ let PIDGIN=false; try{PIDGIN=localStorage.getItem('sv_pidgin')==='1'}catch(e){}
 const L=(en,pg)=>PIDGIN?pg:en;
 // English phrase → Pidgin. Longest phrases first, so "Send money" wins over "Send".
 const PG=[
- ['Enter the vault 🎄','Enter the vault, Christmas don come 🎄'],
+ ['Enter the vault 🎆','Enter the vault, New Year don come 🎆'],
  ['Finish your profile','Finish your profile small'],
  ['Pick the name people will see in the vault.','Pick the name wey people go see for vault.'],
- ['Naija Christmas edition','Naija Christmas, we dey'],
+ ['Naija New Year edition','Naija New Year, we dey'],
  ['The coal pot closes in','Coal pot dey close for'],
  ['The coal pot is settled','Coal pot don settle'],
- ['Countdown to Christmas','Countdown to Christmas'],
+ ['Countdown to New Year','Countdown to New Year'],
  ['Happy Boxing Day!','Happy Boxing Day o!'],
  ['Sign out','Comot'],['Sign in','Enter'],['Sign up','Join'],
  ['Username','Name'],['Password (at least 8 characters)','Password (at least 8 characters)'],
@@ -413,7 +413,7 @@ const PG=[
  ['Wrap and send','Wrap am and send'],
  ['Share on WhatsApp','Share for WhatsApp'],
  ['Reveal my match','Show my match'],
- ['Your stocking is empty.','No worry, your own Santa dey traffic.'],
+ ['Your inbox is empty.','No worry, money dey come.'],
  ['Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.'],
  ['Total sent','Total wey you send'],['Total received','Total wey you collect'],
  ['Balance','Money wey you get'],['Your balance','Your money'],
@@ -575,20 +575,20 @@ async function sharePlayerCard(btn){
   try{
     const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
     const x=c.getContext('2d');
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f4c3d');g.addColorStop(.55,'#062b22');g.addColorStop(1,'#031712');
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a2107');g.addColorStop(.55,'#12100a');g.addColorStop(1,'#050505');
     x.fillStyle=g;x.fillRect(0,0,W,H);
     x.strokeStyle='#fcd34d';x.lineWidth=6;
     x.beginPath();x.roundRect(36,36,W-72,H-72,44);x.stroke();
     x.textAlign='center';
     x.fillStyle='#fcd34d';x.font='800 64px Fraunces,Georgia,serif';
-    x.fillText("🎄 SANTA'S VAULT",W/2,150);
+    x.fillText("🎄 NEW YEAR VAULT",W/2,150);
     // avatar circle
     const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[me.avatar])||(/^(data:|https?:)/.test(me.avatar||'')?me.avatar:null);
     const cx=W/2,cy=400,r=150;
     x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
     if(src){const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=res;img.src=src});
       x.drawImage(img,cx-r,cy-r,r*2,r*2);}
-    else{x.fillStyle='#0b3b2f';x.fillRect(cx-r,cy-r,r*2,r*2);x.font='150px serif';x.fillText(me.avatar||'🎅',cx,cy+55);}
+    else{x.fillStyle='#1c180e';x.fillRect(cx-r,cy-r,r*2,r*2);x.font='150px serif';x.fillText(me.avatar||'🎅',cx,cy+55);}
     x.restore();
     x.strokeStyle='#fcd34d';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
     x.fillStyle='#f8fafc';x.font='800 76px Fraunces,Georgia,serif';
@@ -606,15 +606,15 @@ async function sharePlayerCard(btn){
       x.textAlign='center';
     });
     x.fillStyle='#f8fafc';x.font='700 38px "DM Sans",sans-serif';
-    x.fillText('Join me, collect ₦10,000,000 Christmas money',W/2,1265);
+    x.fillText('Join me, collect ₦10,000,000 New Year money',W/2,1265);
     x.fillStyle='#94a3b8';x.font='500 32px "DM Sans",sans-serif';
     x.fillText(inviteLink().replace('https://',''),W/2,1315);
     const blob=await new Promise(res=>c.toBlob(res,'image/png'));
-    const file=new File([blob],'santas-vault-card.png',{type:'image/png'});
+    const file=new File([blob],'new-year-vault-card.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Santa's Vault",text:`🎄 Na me be ${me.username} for Santa's Vault. Join through my link make we both collect invite bonus: ${inviteLink()}`});
+      await navigator.share({files:[file],title:"New Year Vault",text:`🎆 Na me be ${me.username} for New Year Vault. Join through my link make we both collect invite bonus: ${inviteLink()}`});
     }else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='santas-vault-card.png';a.click();
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='new-year-vault-card.png';a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),4000);
       toast('Player card downloaded!','success');
     }
@@ -626,8 +626,8 @@ async function copyInvite(){
   catch(e){prompt('Copy your invite link:',inviteLink())}
 }
 async function shareInvite(){
-  const text=`🎄 Join me for Santa's Vault! Collect ₦10,000,000 Christmas money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
-  if(navigator.share){try{await navigator.share({title:"Santa's Vault",text,url:inviteLink()})}catch(e){}}
+  const text=`🎆 Join me for New Year Vault! Collect ₦10,000,000 New Year money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
@@ -955,7 +955,7 @@ function renderFind(){
     </div>`).join('')||'<p class="muted">No one matches that search.</p>';
 }
 
-// ---------- Secret Santa circles ----------
+// ---------- Money Circles ----------
 function renderCircles(){
   if(!me)return;
   const now=Date.now();
@@ -968,7 +968,7 @@ function renderCircles(){
     const pledgeBox=mine&&c.status==='open'?`<div style="margin-top:10px">
         <span class="label">Your pledge (up to ${fmt(c.budget)})</span>
         <input id="pl-${c.id}" type="number" min="0" value="${mine.pledge||''}" placeholder="0" ${locked?'disabled':''}>
-        <span class="label">Hint for your Santa (optional)</span>
+        <span class="label">Hint for your gifter (optional)</span>
         <input id="ph-${c.id}" maxlength="60" value="${esc(mine.hint||'')}" placeholder="e.g. MTN data please!" ${locked?'disabled':''}>
         <div style="display:flex;gap:6px;margin-top:8px">
           <button class="btn" style="flex:1" ${locked?'disabled':''} onclick="pledgeBtn('${c.id}')">Save pledge</button>
@@ -978,7 +978,7 @@ function renderCircles(){
         <button class="btn" style="flex:1" ${locked?'':'disabled'} onclick="drawBtn('${c.id}')">Draw names</button>
         <button class="ghost" style="flex:1" onclick="cancelBtn('${c.id}')">Cancel and refund</button></div>`:'';
     const revealBox=mine&&c.status==='drawn'?`<div style="margin-top:10px">${matchCache[c.id]?matchCard(matchCache[c.id]):`<button class="btn" style="width:100%" onclick="revealMatch('${c.id}')">Reveal my match 🎅</button>`}</div>`:'';
-    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Secret Santa circle','Join my Santa circle')} "${c.name}" ${L('in Santa\'s Vault. Code','for Santa\'s Vault. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
+    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Money Circle','Join my Money Circle')} "${c.name}" ${L('in New Year Vault. Code','for New Year Vault. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
     const status={open:L('open','open'),drawn:L('names drawn','names don come out'),cancelled:L('cancelled','cancelled')}[c.status];
     return `<div class="card" style="text-align:left">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="color:#fcd34d">${esc(c.name)}</h3><span class="muted">Code ${c.code}</span></div>
@@ -989,7 +989,7 @@ function renderCircles(){
 }
 function matchCard(m){
   return `<div class="card" style="background:#063328;text-align:center;padding:12px">
-    <p class="muted">${L('You are Secret Santa for','You be Secret Santa for')}</p>
+    <p class="muted">${L('You are Secret Gifter for','You be Secret Gifter for')}</p>
     <div>${avHtml(m.avatar,48)}</div>
     <b style="font-size:18px">${esc(m.receiver)}</b>
     <p class="muted" style="font-size:13px">Hint: ${esc(m.hint||'none yet')}</p>
@@ -1163,7 +1163,7 @@ function renderRequestsInvites(){
         <button class="ghost" style="flex:1" onclick="act(()=>vault.answerRequest('${r.id}',false),'Declined')">Not this time</button></div></div>`}).join('');
   const invs=inviteList.filter(i=>i.to_id===uid);
   $('invites').innerHTML=invs.map(i=>{const f=byId(i.from_id);return `<div class="card" style="text-align:left">
-      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> invited you to a Christmas party 🎄
+      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> invited you to a crossover party 🎆
       <p class="muted" style="font-size:13px;margin:6px 0">Pick a room. You get the first Mystery box when you move in.</p>
       <select id="room-${i.id}">${ROOMS.map(r=>`<option>${r}</option>`).join('')}</select>
       <div style="display:flex;gap:6px;margin-top:8px">
@@ -1201,7 +1201,7 @@ async function loadChat(){
   if(r.error)return toast(r.error.message||'Could not load chat.','error');
   const rows=(r.data||[]);
   $('chatMsgs').innerHTML=rows.map(m=>`<div class="chip" style="display:block;${m.sender_id===uid?'background:#0b5c44':''}"><div>${esc(m.body)}</div></div>`).join('')
-    ||'<p class="muted">No messages yet. Say merry Christmas!</p>';
+    ||'<p class="muted">No messages yet. Say Happy New Year!</p>';
   $('chatMsgs').scrollTop=$('chatMsgs').scrollHeight;
 }
 async function sendChatBtn(){
@@ -1551,7 +1551,7 @@ function renderInbox(){
       <div class="wrapbox ${g.wrap}"></div><div class="ribbon ${g.ribbon}"></div>
       <div style="padding:14px"><div style="font-size:40px">${g.kind==='cash'?'💸':g.kind==='hamper'?'🧺':'🎁'}</div>
       <b>${g.kind==='cash'?L('Money sent to you','Money don come for you'):L('Wrapped present','Wrapped present')}</b>
-      <div class="muted" style="font-size:12px">From ${g.anon?'Secret Santa':esc(g.from_name)}</div>
+      <div class="muted" style="font-size:12px">From ${g.anon?'Secret Gifter':esc(g.from_name)}</div>
       <div style="margin-top:6px;font-size:12px;color:#fcd34d">${L("You've been dashed! Unwrap it.","Alert don enter! Person remember you.")}</div></div>
     </button>`).join('');
   $('inEmpty').classList.toggle('hide',gifts.length>0);
@@ -1563,7 +1563,7 @@ async function openGift(id){
   const r=await act(()=>vault.openGift(id));
   if(!r.ok)return;
   const d=r.data||{};
-  const from=g0.anon?'A Secret Santa':(g0.from_name||'a friend');
+  const from=g0.anon?'A Secret Gifter':(g0.from_name||'a friend');
   const title=d.title||'Gift';
   lastReceipt={from,title,icon:d.icon||'🎁',note:g0.note||'',
     line:PIDGIN?`${from} just dash me ${title}. Who next?`:`${from} just dashed me ${title}. Who is next?`};
@@ -1571,7 +1571,7 @@ async function openGift(id){
   $('rvRib').className='ribbon '+(g0.ribbon||'ribbon-gold');
   $('rvIcon').textContent=d.icon||'🎁';
   $('rvTitle').textContent=title;
-  $('rvFrom').textContent=g0.anon?'From Secret Santa 🤫':'From '+from;
+  $('rvFrom').textContent=g0.anon?'From Secret Gifter 🤫':'From '+from;
   let val='Added to your collection';
   if(d.prank)val=L('Nothing collected. Make you no vex 😂','Nothing collect. Make you no vex 😂');
   else if(Number(d.cash)>0)val=`+${fmt(d.cash)} added`;
@@ -1585,25 +1585,25 @@ async function shareReceipt(){
   const r=lastReceipt;if(!r)return;
   const c=document.createElement('canvas');c.width=1080;c.height=1080;
   const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0f4c3d');g.addColorStop(1,'#031712');
+  const g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#2a2107');g.addColorStop(1,'#050505');
   x.fillStyle=g;x.fillRect(0,0,1080,1080);
   x.textAlign='center';
-  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("Santa's Vault receipt",540,140);
+  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("New Year Vault receipt",540,140);
   x.font='200px sans-serif';x.fillText(r.icon,540,460);
   x.fillStyle='#fde68a';x.font='bold 60px Georgia';x.fillText(r.title,540,580);
   x.fillStyle='#ecfdf5';x.font='44px sans-serif';x.fillText(r.line.slice(0,48),540,680);
   x.fillStyle='#a7f3d0';x.font='36px sans-serif';x.fillText(r.note.slice(0,60),540,760);
   x.fillStyle='#fcd34d';x.font='bold 40px sans-serif';x.fillText(location.origin,540,1000);
   const blob=await new Promise(res=>c.toBlob(res,'image/png'));
-  const file=new File([blob],'santas-vault-receipt.png',{type:'image/png'});
+  const file=new File([blob],'new-year-vault-receipt.png',{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Santa's Vault",text:`${r.line} ${location.origin}`});
+      await navigator.share({files:[file],title:"New Year Vault",text:`${r.line} ${location.origin}`});
       return;
     }
   }catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='santas-vault-receipt.png';
+  a.href=URL.createObjectURL(blob);a.download='new-year-vault-receipt.png';
   document.body.appendChild(a);a.click();a.remove();
   toast(L('Receipt saved. Share am on WhatsApp!','Receipt don save. Share am for WhatsApp!'),'success');
 }
@@ -1647,8 +1647,8 @@ function openReceive(){
 }
 async function copyPay(){try{await navigator.clipboard.writeText(payLink());toast('Pay link copied!','success')}catch(e){prompt('Copy your pay link:',payLink())}}
 async function sharePay(){
-  const text=`💸 Send me chop money for Santa's Vault (@${me.username}): ${payLink()}`;
-  if(navigator.share){try{await navigator.share({title:"Santa's Vault",text,url:payLink()})}catch(e){}}
+  const text=`💸 Send me chop money for New Year Vault (@${me.username}): ${payLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:payLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Pay message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 let reqTo=null,reqAmt=100000;
@@ -1780,7 +1780,7 @@ authMode('in');
 $('avPick').innerHTML=avatarButtons('av','pickAv');
 $('oAv').innerHTML=avatarButtons('av2','pickAv2');
 </script>
-<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install Santa's Vault app</button>
+<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install New Year Vault app</button>
 <script>
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block'});

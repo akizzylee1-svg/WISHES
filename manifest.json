@@ -1,12 +1,12 @@
 {
-  "name": "Santa's Vault",
-  "short_name": "Santa's Vault",
-  "description": "Collect \u20a610,000,000 Christmas money. Send gifts, Secret Santa circles, spin the wheel.",
+  "name": "New Year Vault",
+  "short_name": "New Year Vault",
+  "description": "Collect \u20a610,000,000 New Year money. Send gifts, Money Circles, spin the wheel.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#062b22",
-  "theme_color": "#062b22",
+  "background_color": "#12100a",
+  "theme_color": "#12100a",
   "icons": [
     {
       "src": "/api/icon-192",

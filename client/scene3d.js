@@ -1,4 +1,4 @@
-// Santa's Vault 3D hero scene: gift box, Christmas tree, falling gold coins, snow.
+// New Year Vault 3D hero scene: gift box, Golden New Year tree, falling gold coins, snow.
 // Pure decoration; fails silently if WebGL/Three.js is unavailable.
 (function () {
   function init() {
@@ -83,14 +83,14 @@
     gift.position.set(-0.4, -0.35, 0);
     scene.add(gift);
 
-    // ---- Christmas tree (right) ----
+    // ---- Golden New Year tree (right) ----
     var tree = new THREE.Group();
     var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.6, 10), mat(0x5b3412, 0.8, 0));
     trunk.position.y = -0.95;
     trunk.castShadow = true;
     tree.add(trunk);
     [[1.15, 1.5, -0.25], [0.9, 1.3, 0.55], [0.62, 1.1, 1.25]].forEach(function (t) {
-      var cone = new THREE.Mesh(new THREE.ConeGeometry(t[0], t[1], 24), mat(0x0e6b4a, 0.55, 0.05));
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(t[0], t[1], 24), mat(0xb8860b, 0.35, 0.75));
       cone.position.y = t[2];
       cone.castShadow = true;
       tree.add(cone);
@@ -173,7 +173,7 @@
       ctx.strokeText(text, 512, 110);
       nameTex.needsUpdate = true;
     }
-    drawName("SANTA'S VAULT");
+    drawName("NEW YEAR VAULT");
     var namePlate = new THREE.Mesh(
       new THREE.PlaneGeometry(5.6, 1.2),
       new THREE.MeshBasicMaterial({ map: nameTex, transparent: true })
@@ -213,7 +213,7 @@
       bursts.push({ pts: pts, vel: vel, life: 0 });
     }
     launchFirework();
-    setInterval(launchFirework, 1900);
+    setInterval(launchFirework, 1200);
 
     var mx = 0, my = 0;
     addEventListener('pointermove', function (e) {
