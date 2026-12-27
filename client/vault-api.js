@@ -89,6 +89,8 @@ const vault = {
   listResolutions: () => call('list_resolutions'),
   enterLucky: (n) => call('enter_lucky', { p_number: n }),
   luckyStatus: () => call('lucky_status'),
+  claimStreak: () => call('claim_streak'),
+  streakStatus: () => call('streak_status'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
