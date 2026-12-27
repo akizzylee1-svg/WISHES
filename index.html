@@ -1068,6 +1068,41 @@ function renderTournament(){
     ||'<p class="muted" style="text-align:center">No points yet.</p>';
   el.innerHTML=`<p style="text-align:center">${state}<br>Your points: <b class="amt">${fmt(tournData.my_points||0)}</b></p>${rows}`;
 }
+
+// ---------- Badges + levels ----------
+const LEVELS=[[0,'🌱 Vault Newbie'],[100000,'💸 Chop Money'],[500000,'🎁 Giver'],[2000000,'🔥 Odogwu'],[5000000,'👑 Big Odogwu'],[10000000,'🏦 Chairman'],[25000000,'🏆 Vault Legend']];
+function levelOf(sent){let i=0;LEVELS.forEach((l,j)=>{if(sent>=l[0])i=j});return i}
+function badgesHtml(){
+  const sent=+me.total_sent||0,recv=+me.total_received||0;
+  const badges=[
+    ['🎁','First Gift','Send your first gift/money',sent>0],
+    ['💸','Million Sender','Send ₦1,000,000 total',sent>=1000000],
+    ['🔥','Odogwu','Send ₦2,000,000 total',sent>=2000000],
+    ['👑','Big Odogwu','Send ₦5,000,000 total',sent>=5000000],
+    ['🏦','Chairman','Send ₦10,000,000 total',sent>=10000000],
+    ['📥','Loved','Receive ₦1,000,000 total',recv>=1000000],
+    ['💰','Soft Life','Hold ₦5,000,000 balance',(+me.balance||0)>=5000000],
+    ['🎆','Crossover Crew','RSVP for Crossover Night',!!(xoData&&xoData.me_rsvp)],
+    ['📝','Resolution','Post a 2027 resolution',(resData||[]).some(r=>r.mine)],
+    ['🍀','Lucky One','Enter Lucky 2027 draw',!!(luckyData&&luckyData.my_number)],
+    ['📅','Streak Starter','Claim a January streak day',!!(streakData&&(streakData.days||[]).length)],
+    ['🏆','Tournament','Score First Week points',!!(tournData&&tournData.my_points>0)],
+  ];
+  const li=levelOf(sent),next=LEVELS[li+1];
+  const pct=next?Math.min(100,Math.round((sent-LEVELS[li][0])/(next[0]-LEVELS[li][0])*100)):100;
+  return `<div class="card" style="margin-top:12px">
+    <h3 style="color:#fcd34d">🎖️ Level ${li+1}: ${LEVELS[li][1]}</h3>
+    <div style="background:rgba(255,255,255,.08);border-radius:99px;height:14px;margin:10px 0;overflow:hidden">
+      <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#fcd34d,#d97706)"></div></div>
+    <p class="muted" style="font-size:13px">${next?`${fmt(sent)} sent · ${fmt(next[0]-sent)} more to reach ${next[1]}`:'Max level. Na you be legend! 🏆'}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px">
+      ${badges.map(b=>`<div title="${b[2]}" style="text-align:center;padding:10px 4px;border-radius:12px;${b[3]?'background:rgba(252,211,77,.15);border:1px solid rgba(252,211,77,.5)':'background:rgba(255,255,255,.04);opacity:.45'}">
+        <div style="font-size:26px">${b[3]?b[0]:'🔒'}</div><div style="font-size:11px;font-weight:700">${b[1]}</div>
+        <div class="muted" style="font-size:10px">${b[2]}</div></div>`).join('')}
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:8px">${badges.filter(b=>b[3]).length}/${badges.length} badges unlocked</p>
+  </div>`;
+}
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
 function loadRefStats(){vault.referralStats().then(r=>{const el=$('refStats');if(el&&r)el.textContent=`${r.invited} friend(s) joined through you · ${fmt(r.earned)} earned from invites`;}).catch(()=>{})}
@@ -1107,6 +1142,7 @@ function renderHome(){
     <button class="ghost" style="flex:1" onclick="copyInvite()">Copy link</button></div>
     <button class="ghost" style="width:100%;margin-top:8px" onclick="sharePlayerCard(this)">🪪 Share my player card</button>
     <p class="muted" id="refStats" style="margin-top:8px"></p></div>
+  ${badgesHtml()}
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
 }
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
