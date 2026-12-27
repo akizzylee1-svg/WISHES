@@ -812,6 +812,7 @@ async function enterApp(session){
     loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();
     subscribe();
     setInterval(tick,1000);
+    document.getElementById('bottomNav').style.display='flex';
     showTab('home');
     const pay=new URLSearchParams(location.search).get('pay');
     if(pay){const t=players.find(p=>p.username.toLowerCase()===pay.toLowerCase()&&p.id!==uid);
@@ -2161,7 +2162,7 @@ window.addEventListener('appinstalled',()=>{document.getElementById('installBtn'
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 </script>
 
-<nav id="bottomNav">
+<nav id="bottomNav" style="display:none">
   <button data-btab="home" onclick="showTab('home')"><span class="ic">🏠</span>Home</button>
   <button data-btab="crossover" onclick="showTab('crossover')"><span class="ic">🎆</span>Crossover</button>
   <button data-btab="games" onclick="showTab('games')"><span class="ic">🎲</span>Games</button>
