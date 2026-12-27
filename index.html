@@ -1198,6 +1198,7 @@ async function loadAdmin(){
   const el=$('adminBody');if(!el)return;
   try{
     const [st,players]=await Promise.all([vault.adminStats(),vault.adminPlayers()]);
+    if(!window._botRan){window._botRan=true;setTimeout(()=>botRun(true),1500)}
     el.innerHTML=`
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;text-align:center">
         ${stat('Players',st.players)}${stat('Total balance',fmt(st.total_balance))}
@@ -1212,7 +1213,10 @@ async function loadAdmin(){
         <input id="adjAmt" type="number" placeholder="amount (+/-)" style="flex:1;min-width:120px">
         <button class="btn" onclick="doAdjust()">Apply</button></div>
       
-      <h3 style="color:#fcd34d;margin-top:16px">⚽ Create match</h3>
+      <h3 style="color:#fcd34d;margin-top:16px">🤖 Betting bot</h3>
+      <p class="muted" style="font-size:13px">Bot dey import fixtures (EPL, La Liga, UCL, Serie A, Bundesliga) + settle results automatic when you open app.</p>
+      <button class="btn" style="margin:8px 0" onclick="botRun(false)">🤖 Run bot now</button>
+      <h3 style="color:#fcd34d;margin-top:16px">⚽ Create match manually</h3>
       <div style="display:grid;gap:6px;margin:8px 0">
         <div style="display:flex;gap:6px"><input id="mHome" placeholder="Home team" style="flex:1"><input id="mAway" placeholder="Away team" style="flex:1"></div>
         <input id="mKick" type="datetime-local">
@@ -1297,6 +1301,44 @@ async function settleUI(id){
   const r=prompt('Result: type home, draw or away');if(!r)return;
   try{await vault.settleMatch(id,r.trim().toLowerCase());burst(160);toast('Match settled, winners paid ✅','success');await loadMatches();loadAdmin()}
   catch(e){toast(e.message,'error')}
+}
+
+// ---------- Betting bot (auto fixtures + results) ----------
+const BOT_LEAGUES=[4328,4335,4480,4332,4331]; // EPL, La Liga, UCL, Serie A, Bundesliga
+const BIG_TEAMS=['arsenal','manchester city','liverpool','chelsea','real madrid','barcelona','bayern','inter','psg','atletico'];
+function botOdds(home,away){
+  const str=t=>BIG_TEAMS.some(b=>t.toLowerCase().includes(b))?2:1;
+  const hs=str(home)+0.35,as=str(away); // home advantage
+  const ph=hs/(hs+as+0.9),pd=0.9/(hs+as+0.9),pa=as/(hs+as+0.9);
+  const o=p=>Math.max(1.15,Math.round((0.92/p)*100)/100);
+  return [o(ph),o(pd),o(pa)];
+}
+async function botRun(silent){
+  let added=0,settled=0;
+  try{
+    for(const lg of BOT_LEAGUES){
+      const next=await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=${lg}`).then(r=>r.json()).catch(()=>null);
+      for(const e of (next?.events||[]).slice(0,6)){
+        const ko=e.strTimestamp?new Date(e.strTimestamp+'Z').toISOString():null;
+        if(ko&&Date.parse(ko)<Date.now())continue;
+        const [oh,od,oa]=botOdds(e.strHomeTeam,e.strAwayTeam);
+        const before=matchData.length;
+        await vault.createMatch(e.strHomeTeam,e.strAwayTeam,ko,oh,od,oa).catch(()=>{});
+        added++;
+      }
+      const past=await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=${lg}`).then(r=>r.json()).catch(()=>null);
+      for(const e of (past?.events||[])){
+        if(e.intHomeScore===null||e.intAwayScore===null)continue;
+        const m=matchData.find(x=>!x.result&&x.home.toLowerCase()===e.strHomeTeam.toLowerCase()&&x.away.toLowerCase()===e.strAwayTeam.toLowerCase());
+        if(!m)continue;
+        const res=+e.intHomeScore>+e.intAwayScore?'home':+e.intHomeScore<+e.intAwayScore?'away':'draw';
+        await vault.settleMatch(m.id,res).then(()=>settled++).catch(()=>{});
+      }
+    }
+    await loadMatches();
+    if(!silent)toast(`🤖 Bot done: fixtures checked, ${settled} match(es) settled.`,'success');
+    else if(settled)toast(`🤖 Bot settle ${settled} match(es), winners paid.`,'success');
+  }catch(e){if(!silent)toast('Bot error: '+e.message,'error')}
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 

@@ -37,6 +37,10 @@ returns bigint language plpgsql security definer set search_path = public as $$
 declare mid bigint;
 begin
   if not public._is_admin() then raise exception 'Na only admin fit create match.'; end if;
+  select id into mid from public.bet_matches
+   where lower(home) = lower(trim(p_home)) and lower(away) = lower(trim(p_away))
+     and kickoff is not distinct from p_kickoff limit 1;
+  if mid is not null then return mid; end if;
   insert into public.bet_matches (home, away, kickoff, odds_home, odds_draw, odds_away)
   values (trim(p_home), trim(p_away), p_kickoff, p_odds_home, p_odds_draw, p_odds_away)
   returning id into mid;
