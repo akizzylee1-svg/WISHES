@@ -461,23 +461,35 @@ function authMode(m){
 function pickAv(el){document.querySelectorAll('.av').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar=el.textContent}
 function pickAv2(el){document.querySelectorAll('.av2').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar2=el.textContent}
 
+const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
 async function authSubmit(e){
   e.preventDefault();
   const u=$('aUser').value.trim(), p=$('aPass').value;
-  $('aErr').textContent='';
+  const status=t=>{$('aErr').style.color='#a7f3d0';$('aErr').textContent=t};
   $('aGo').disabled=true;
   try{
     if(authMd==='up'){
       signingUp=true;
-      await vault.signUp(u,p,avatar);
+      status('Step 1 of 3: creating your login…');
+      await withTimeout(vault.signUpLogin(u,p),20000,'creating your login');
+      status('Step 2 of 3: creating your profile…');
+      try{
+        await withTimeout(vault.createProfile(u,avatar),20000,'creating your profile');
+      }catch(err){
+        if(!/already have a profile/i.test(err.message))throw err;
+      }
       signingUp=false;
     }else{
-      await vault.signIn(u,p);
+      status('Signing in…');
+      await withTimeout(vault.signIn(u,p),20000,'signing in');
     }
-    const {data:{session}}=await sb.auth.getSession();
-    if(session)await enterApp(session);
+    status('Step 3 of 3: opening the vault…');
+    const {data:{session}}=await withTimeout(sb.auth.getSession(),20000,'opening the vault');
+    if(session)await withTimeout(enterApp(session),20000,'opening the vault');
+    $('aErr').textContent='';
   }catch(err){
     signingUp=false;
+    $('aErr').style.color='';
     $('aErr').textContent=err.message||'Something went wrong.';
   }finally{
     $('aGo').disabled=false;

@@ -34,6 +34,17 @@ const vault = {
     if (error) throw new Error(/already/i.test(error.message) ? 'That username is taken.' : error.message);
     return call('create_profile', { p_username: username, p_avatar: avatar });
   },
+  // Step 1 of sign-up: the login only. If that login already exists from an earlier half-finished try, sign into it instead.
+  async signUpLogin(username, password) {
+    if (!USERNAME_RULE.test(username)) throw new Error('Use 3–20 letters, numbers or underscores.');
+    if (password.length < MIN_PASSWORD) throw new Error(`Password needs at least ${MIN_PASSWORD} characters.`);
+    const { error } = await sb.auth.signUp({ email: playerEmail(username), password });
+    if (!error) return true;
+    if (!/already/i.test(error.message)) throw new Error(error.message);
+    const again = await sb.auth.signInWithPassword({ email: playerEmail(username), password });
+    if (again.error) throw new Error('That username is taken, or the password does not match it.');
+    return true;
+  },
   async signIn(username, password) {
     const { error } = await sb.auth.signInWithPassword({ email: playerEmail(username), password });
     if (error) throw new Error('Wrong username or password.');
