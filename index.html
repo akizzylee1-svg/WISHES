@@ -83,6 +83,27 @@ input,select{width:100%;background:#031c15;color:#fff;border:1px solid rgba(252,
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fcd34d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:480px){.wrap{padding:10px}h1{font-size:24px!important}.modal .card{padding:14px}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr 1fr}.wheel-wrap{width:240px;height:240px}}
+
+/* ---- 3D polish + New Year ---- */
+body{background:radial-gradient(1200px 600px at 50% -10%,#14634d 0%,transparent 60%),radial-gradient(circle at top,#0f4c3d 0%,#062b22 45%,#031712 100%)}
+.grid,.pane{perspective:1100px}
+.card{background:linear-gradient(160deg,rgba(18,84,66,.92),rgba(7,44,34,.92));transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
+.card:hover{box-shadow:0 22px 44px rgba(0,0,0,.45),0 0 0 1px rgba(252,211,77,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn{box-shadow:0 6px 0 #92400e,0 14px 24px rgba(0,0,0,.35);transition:transform .12s ease,box-shadow .12s ease}
+.btn:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 #92400e,0 8px 14px rgba(0,0,0,.35)}
+.ghost{transition:transform .15s ease,border-color .15s ease}
+.ghost:hover{transform:translateY(-2px)}
+h1{background:linear-gradient(180deg,#fef3c7,#fcd34d 55%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+@keyframes floaty{50%{transform:translateY(-8px) rotate(-3deg)}}
+.floaty{display:inline-block;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+#shopGrid .card div:first-of-type{filter:drop-shadow(0 12px 12px rgba(0,0,0,.55))}
+.ny-boxes{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.ny-box{min-width:64px;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#0b3b2f 49%,#062b22 50%);border:1px solid rgba(252,211,77,.45);box-shadow:0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transform:rotateX(8deg)}
+.ny-num{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:800;color:#fcd34d;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.ny-lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a7f3d0;margin-top:4px}
+.ny-claim{font-size:16px;padding:14px 22px;border-radius:16px}
+.ny-glow{animation:nyGlow 1.6s ease-in-out infinite}
+@keyframes nyGlow{50%{box-shadow:0 6px 0 #92400e,0 0 34px rgba(252,211,77,.75)}}
 </style>
 </head>
 <body>
@@ -92,7 +113,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <!-- SIGN IN / SIGN UP -->
 <section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
   <div class="card" style="text-align:center">
-    <div style="font-size:56px">🎅</div>
+    <div class="floaty" style="font-size:56px">🎅</div>
     <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">Santa's Vault</h1>
     <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
       <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
@@ -606,6 +627,19 @@ sb.auth.onAuthStateChange((event,session)=>{
   else showAuth();
 });
 
+
+// 3D tilt on cards (fine pointers only)
+if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.addEventListener('pointermove',e=>{
+    const c=e.target.closest&&e.target.closest('.card'); if(!c)return;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`rotateX(${(-y*6).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-2px)`;
+  });
+  document.addEventListener('pointerout',e=>{
+    const c=e.target.closest&&e.target.closest('.card'); if(c)c.style.transform='';
+  });
+}
+
 // ---------- Tabs and language ----------
 function showTab(t){
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+t));
@@ -645,13 +679,35 @@ function renderHeader(){
   $('inBadge').textContent=inN?`(${inN})`:'';
 }
 function renderCountdown(){
-  const now=Date.now(), xmas=new Date('2026-12-25T00:00:00+01:00').getTime();
-  const end=cfg.coal_end?new Date(cfg.coal_end).getTime():0;
-  let label,value;
-  if(now<xmas){label='Countdown to Christmas';value=fmtLong(xmas-now)}
-  else if(end&&now<end){label='The coal pot closes in';value=fmtLong(end-now)}
-  else{label='The coal pot is settled';value='Happy Boxing Day!'}
-  $('countdown').innerHTML=`<p class="muted" style="font-size:13px">${label}</p><p style="font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:800;color:#fcd34d;margin-top:4px">${value}</p>`;
+  const now=Date.now();
+  const ny=new Date('2027-01-01T00:00:00+01:00').getTime();
+  const claimEnd=new Date('2027-01-08T00:00:00+01:00').getTime();
+  const el=$('countdown'); if(!el)return;
+  if(now<ny){
+    const d=Math.floor((ny-now)/86400000),h=Math.floor((ny-now)%86400000/3600000),m=Math.floor((ny-now)%3600000/60000),sec=Math.floor((ny-now)%60000/1000);
+    const box=(n,l)=>`<div class="ny-box"><div class="ny-num">${String(n).padStart(2,'0')}</div><div class="ny-lab">${l}</div></div>`;
+    el.innerHTML=`<p class="muted" style="font-size:13px">🎆 ${L('Countdown to New Year — money rain drops Jan 1','Countdown to New Year — money rain go drop Jan 1')}</p>
+      <div class="ny-boxes">${box(d,'days')}${box(h,'hours')}${box(m,'mins')}${box(sec,'secs')}</div>
+      <button class="btn ny-claim" disabled>💸 ${L('Claim opens Jan 1','Claim go open Jan 1')}</button>`;
+  }else if(now<claimEnd){
+    el.innerHTML=`<p style="font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:800;color:#fcd34d">🎆 Happy New Year!</p>
+      <p class="muted" style="margin:6px 0 12px">${L('Your one-time New Year money rain is ready.','Your one-time New Year money rain don ready.')}</p>
+      <button class="btn ny-claim ny-glow" onclick="claimNewYear(this)">💸 ${L('Claim money rain','Collect money rain')}</button>`;
+  }else{
+    el.innerHTML=`<p class="muted" style="font-size:13px">🎆 ${L('New Year money rain has closed. Happy 2027!','New Year money rain don close. Happy 2027!')}</p>`;
+  }
+}
+async function claimNewYear(btn){
+  btn.disabled=true;
+  try{
+    const amount=await vault.claimNewYear();
+    burst(220);
+    toast(L(`Money rain! You collected ${fmt(amount)}`,'Money rain! You don collect '+fmt(amount)),'success');
+    await refresh();
+  }catch(err){
+    toast(/claim_new_year|function|schema cache/i.test(err.message)?'New Year claim is not switched on yet.':err.message,'error');
+    btn.disabled=false;
+  }
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
