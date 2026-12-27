@@ -234,6 +234,16 @@ img,canvas{max-width:100%}
       <p id="aErr" class="err"></p>
       <button id="aGo" class="btn" style="width:100%">Sign in</button>
     </form>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="document.getElementById('recoverBox').style.display='block'">🔑 Forgot password?</button>
+    <div id="recoverBox" style="display:none;text-align:left;margin-top:10px">
+      <p class="muted">Enter username + your recovery code + new password.</p>
+      <span class="label">Username</span><input id="rUser" maxlength="20">
+      <span class="label">Recovery code</span><input id="rCode" placeholder="VAULT-XXXX-XXXX">
+      <span class="label">New password (8+)</span><input id="rPass" type="password">
+      <p id="rErr" class="err"></p>
+      <button class="btn" style="width:100%" onclick="doRecover()">Reset password 🔑</button>
+      <p class="muted" style="font-size:12px">No recovery code? Ask admin (akizzy) for help.</p>
+    </div>
   </div>
 </section>
 
@@ -1425,6 +1435,23 @@ async function cancelPvp(id){
   catch(e){toast(e.message,'error')}
 }
 
+
+
+async function genRecoveryCode(){
+  const code='VAULT-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  try{await vault.setRecoveryCode(code);
+    $('recCodeOut').innerHTML=`<p style="font-size:20px"><b>${code}</b></p><button class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${code}');toast('Code copied 🔑','success')">📋 Copy code</button><p class="muted">Screenshot/write am down now — e no go show again.</p>`;
+    burst(80);
+  }catch(e){toast(e.message,'error')}
+}
+async function doRecover(){
+  const u=$('rUser').value.trim(),c=$('rCode').value.trim(),p=$('rPass').value;
+  if(!u||!c||p.length<8){$('rErr').textContent='Fill username, code, new password (8+).';return}
+  try{await vault.resetPassword(u,c,p);
+    $('rErr').textContent='';toast('Password don reset ✅ Sign in with new one.','success');
+    $('aUser').value=u;$('recoverBox').style.display='none';
+  }catch(e){$('rErr').textContent=e.message}
+}
 
 // ---------- My Tree ----------
 let myTree={style:'green',lights:'warm',topper:'⭐',ornaments:18,message:'Merry Christmas! Drop something for my tree 🎄',bg:'night',snow:true,garland:true,banner:''};

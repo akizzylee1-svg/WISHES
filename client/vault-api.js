@@ -52,6 +52,8 @@ const vault = {
   },
   createProfile: (username, avatar) => call('create_profile', { p_username: username, p_avatar: avatar }),
   signOut: () => sb.auth.signOut(),
+  setRecoveryCode: (c) => call('set_recovery_code', { p_code:c }),
+  resetPassword: (u,c,p) => call('reset_password_with_code', { p_username:u, p_code:c, p_new_password:p }),
 
   // ---- Profile ----
   updateProfile: (fields) => call('update_profile', {
