@@ -159,6 +159,18 @@ body{padding-bottom:86px}
 @keyframes simwalk{from{left:8%;transform:scaleX(1)}49%{transform:scaleX(1)}50%{left:68%;transform:scaleX(-1)}100%{left:68%;transform:scaleX(-1)}}
 .needbar{height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
 .needbar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+
+.city{position:relative;height:340px;border-radius:18px;overflow:hidden;border:2px solid rgba(252,211,77,.45);
+background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111827 100%)}
+.city .sun{position:absolute;top:26px;right:36px;width:54px;height:54px;border-radius:50%;background:#fde68a;box-shadow:0 0 44px 18px rgba(253,230,138,.55)}
+.city .bld{position:absolute;bottom:34%;text-align:center;cursor:pointer;transition:transform .2s}
+.city .bld:active{transform:scale(.94)}
+.city .bld .ic{font-size:58px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5));display:block}
+.city .bld span{background:rgba(0,0,0,.6);color:#fcd34d;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.city .road{position:absolute;left:0;right:0;bottom:0;height:34%;background:repeating-linear-gradient(90deg,#1f2937 0 46px,#fcd34d 46px 62px,#1f2937 62px 108px) bottom/100% 6px no-repeat,linear-gradient(#4b5563,#111827)}
+.city .walker{position:absolute;bottom:12%;text-align:center;animation:citywalk var(--d,11s) ease-in-out infinite alternate}
+.city .walker small{display:block;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;margin-top:-4px}
+@keyframes citywalk{from{left:2%}to{left:82%}}
 </style>
 </head>
 <body>
@@ -1377,6 +1389,18 @@ function renderSim(){
     <b style="width:36px;text-align:right">${v}</b></div>`;
   const furn=(simData.furniture||[]).map(k=>FURN[k]?`<span class="furn" style="${FURN[k][3]}" title="${FURN[k][1]}">${FURN[k][0]}</span>`:'').join('');
   el.innerHTML=`
+    <div class="city" style="margin-bottom:12px">
+      <div class="sun"></div>
+      <div class="bld" style="left:3%" onclick="showTab('shop')"><span class="ic">🏬</span><span>Gift Shop</span></div>
+      <div class="bld" style="left:24%" onclick="showTab('party')"><span class="ic">🎉</span><span>Party House</span></div>
+      <div class="bld" style="left:45%" onclick="showTab('games')"><span class="ic">🏟️</span><span>Stadium / Bet</span></div>
+      <div class="bld" style="left:66%" onclick="simAct('work')"><span class="ic">🏢</span><span>Work</span></div>
+      <div class="bld" style="left:85%" onclick="showTab('crossover')"><span class="ic">🎆</span><span>Crossover</span></div>
+      <div class="road"></div>
+      <div class="walker" style="--d:13s">${avHtml(me.avatar,72)}<small>@${esc(me.username)} (you)</small></div>
+      ${(players||[]).filter(p=>p.id!==uid).slice(0,5).map((p,i)=>`<div class="walker" style="--d:${9+i*2.3}s;bottom:${6+i*4}%;animation-delay:-${i*2.7}s" onclick="openSend({to:'${p.id}'})">${avHtml(p.avatar,54)}<small>@${esc(p.username)}</small></div>`).join('')}
+    </div>
+    <p class="muted" style="font-size:12px;text-align:center;margin-bottom:10px">🌆 Vault City — tap building to enter, tap person to send money/gift. Your Sim + other players dey waka street.</p>
     <div class="simroom"><div class="window"></div>${furn}
       <div class="simwalk">${avHtml(me.avatar,110)}</div>
       <div style="position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px"><b>${esc(me.username)}</b> · ${face} · Mood ${mood}</div>
