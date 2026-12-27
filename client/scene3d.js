@@ -150,6 +150,71 @@
     var snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.045, transparent: true, opacity: 0.85 }));
     scene.add(snow);
 
+
+    // ---- Gold name plate (canvas texture, layered for depth) ----
+    var nameCanvas = document.createElement('canvas');
+    nameCanvas.width = 1024; nameCanvas.height = 220;
+    var nameTex = new THREE.CanvasTexture(nameCanvas);
+    function drawName(text) {
+      var ctx = nameCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 220);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 118px Georgia, serif';
+      var grad = ctx.createLinearGradient(0, 30, 0, 190);
+      grad.addColorStop(0, '#fff7cc'); grad.addColorStop(0.45, '#fcd34d');
+      grad.addColorStop(0.75, '#d97706'); grad.addColorStop(1, '#92400e');
+      ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#7c4a03';
+      for (var d = 7; d > 0; d--) ctx.fillText(text, 512, 110 + d);
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = grad;
+      ctx.fillText(text, 512, 110);
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,240,180,.85)';
+      ctx.strokeText(text, 512, 110);
+      nameTex.needsUpdate = true;
+    }
+    drawName("SANTA'S VAULT");
+    var namePlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 1.2),
+      new THREE.MeshBasicMaterial({ map: nameTex, transparent: true })
+    );
+    namePlate.position.set(0, 2.85, -1.6);
+    scene.add(namePlate);
+    var shownName = '';
+    setInterval(function () {
+      var n = (window.__vaultName || '').toUpperCase();
+      if (n && n !== shownName) { shownName = n; drawName(n); }
+    }, 800);
+
+    // ---- Fireworks ----
+    var bursts = [];
+    var fwColors = [0xfcd34d, 0xef4444, 0x38bdf8, 0xf472b6, 0xa7f3d0, 0xc084fc];
+    function launchFirework() {
+      var count = 90;
+      var pos = new Float32Array(count * 3);
+      var vel = [];
+      var origin = new THREE.Vector3((Math.random() - 0.5) * 7, 2.6 + Math.random() * 1.6, -2.4 - Math.random());
+      for (var i = 0; i < count; i++) {
+        pos[i * 3] = origin.x; pos[i * 3 + 1] = origin.y; pos[i * 3 + 2] = origin.z;
+        var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        var sp = 0.9 + Math.random() * 1.1;
+        vel.push(new THREE.Vector3(
+          Math.sin(ph) * Math.cos(th) * sp,
+          Math.cos(ph) * sp,
+          Math.sin(ph) * Math.sin(th) * sp * 0.4));
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        color: fwColors[Math.floor(Math.random() * fwColors.length)],
+        size: 0.07, transparent: true, opacity: 1, depthWrite: false
+      }));
+      scene.add(pts);
+      bursts.push({ pts: pts, vel: vel, life: 0 });
+    }
+    launchFirework();
+    setInterval(launchFirework, 1900);
+
     var mx = 0, my = 0;
     addEventListener('pointermove', function (e) {
       mx = e.clientX / innerWidth - 0.5;
@@ -199,6 +264,28 @@
         if (arr[i * 3 + 1] < -1.4) arr[i * 3 + 1] = 4.6;
       }
       snowGeo.attributes.position.needsUpdate = true;
+
+      namePlate.position.y = 2.85 + Math.sin(t * 1.2) * 0.07;
+      for (var b = bursts.length - 1; b >= 0; b--) {
+        var burst = bursts[b];
+        burst.life += dt;
+        var arr2 = burst.pts.geometry.attributes.position.array;
+        for (var j = 0; j < burst.vel.length; j++) {
+          var v = burst.vel[j];
+          v.y -= dt * 0.55;
+          arr2[j * 3] += v.x * dt;
+          arr2[j * 3 + 1] += v.y * dt;
+          arr2[j * 3 + 2] += v.z * dt;
+        }
+        burst.pts.geometry.attributes.position.needsUpdate = true;
+        burst.pts.material.opacity = Math.max(0, 1 - burst.life / 1.7);
+        if (burst.life > 1.7) {
+          scene.remove(burst.pts);
+          burst.pts.geometry.dispose();
+          burst.pts.material.dispose();
+          bursts.splice(b, 1);
+        }
+      }
       camera.position.x += (mx * 1.6 - camera.position.x) * 0.04;
       camera.position.y += (2.4 - my * 0.9 - camera.position.y) * 0.04;
       camera.lookAt(0, 0.9, 0);

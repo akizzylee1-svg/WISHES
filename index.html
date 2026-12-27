@@ -106,15 +106,16 @@ h1{background:linear-gradient(180deg,#fef3c7,#fcd34d 55%,#d97706);-webkit-backgr
 .ny-glow{animation:nyGlow 1.6s ease-in-out infinite}
 @keyframes nyGlow{50%{box-shadow:0 6px 0 #92400e,0 0 34px rgba(252,211,77,.75)}}
 
-#scene3d{height:240px;border-radius:20px;overflow:hidden;margin-top:12px;position:relative;background:radial-gradient(700px 300px at 50% 0%,rgba(52,211,153,.28),transparent 65%),linear-gradient(180deg,#08382a,#04231a);border:1px solid rgba(252,211,77,.35);box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+#scene3d{height:340px;border-radius:20px;overflow:hidden;margin-top:12px;position:relative;background:radial-gradient(700px 300px at 50% 0%,rgba(52,211,153,.28),transparent 65%),linear-gradient(180deg,#08382a,#04231a);border:1px solid rgba(252,211,77,.35);box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
 #scene3d canvas{display:block}
 .scene-cap{position:absolute;left:14px;bottom:10px;font-family:Fraunces,Georgia,serif;font-weight:800;color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.8);font-size:18px;pointer-events:none}
-@media (max-width:480px){#scene3d{height:200px}}
+@media (max-width:480px){#scene3d{height:270px}}
 /* richer surfaces */
 .tabs button{border-radius:999px;padding:8px 14px}
 #shopGrid .card{background:linear-gradient(165deg,rgba(20,92,72,.95),rgba(6,38,29,.95))}
 .chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px rgba(0,0,0,.25)}
 input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+.avimg{border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(252,211,77,.7);box-shadow:0 6px 14px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -137,6 +138,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
       <input id="aPass" type="password" autocomplete="current-password">
       <div id="avRow" class="hide">
         <span class="label">Avatar</span>
+    <label class="btn" style="display:inline-block;margin-bottom:8px;cursor:pointer">📸 Upload your avatar<input type="file" accept="image/*" class="hide" onchange="uploadAvatar(this)"></label>
         <div id="avPick" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>
       </div>
       <p id="aErr" class="err"></p>
@@ -349,6 +351,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
 const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-US');
+const avHtml=(a,px=22)=>/^(data:|https?:)/.test(a||'')?`<img class="avimg" src="${a}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -687,7 +690,7 @@ function tick(){
 }
 function renderHeader(){
   $('hBal').textContent='💰 '+fmt(me.balance);
-  $('hUser').textContent=me.avatar+' '+me.username;
+  $('hUser').innerHTML=avHtml(me.avatar,20)+' '+esc(me.username);window.__vaultName=me.username;
   const inN=gifts.length+inviteList.filter(i=>i.to_id===uid).length+requestList.filter(r=>r.to_id===uid).length;
   $('inBadge').textContent=inN?`(${inN})`:'';
 }
@@ -732,7 +735,7 @@ function renderHome(){
   const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')">${e}</button>`).join('');
   $('homeBody').innerHTML=`<div class="card">
     <div style="display:flex;gap:12px;align-items:center">
-      <div style="font-size:48px">${me.avatar}</div>
+      <div>${avHtml(me.avatar,72)}</div>
       <div><h2 style="font-size:28px;color:#fcd34d">${esc(me.username)}</h2><p class="muted">Balance <span class="amt">${fmt(me.balance)}</span></p></div>
     </div>
     <div class="grid g2" style="margin-top:14px">
@@ -748,6 +751,17 @@ function renderHome(){
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
 }
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
+async function uploadAvatar(input){
+  const file=input.files&&input.files[0]; if(!file)return;
+  try{
+    const bmp=await createImageBitmap(file);
+    const size=160, c=document.createElement('canvas'); c.width=size; c.height=size;
+    const ctx=c.getContext('2d'), scale=Math.max(size/bmp.width,size/bmp.height);
+    ctx.drawImage(bmp,(size-bmp.width*scale)/2,(size-bmp.height*scale)/2,bmp.width*scale,bmp.height*scale);
+    await setAvatar(c.toDataURL('image/jpeg',0.85));
+  }catch(e){toast('That image no work. Try another one.','error')}
+  input.value='';
+}
 
 function renderShop(){
   if(!me)return;
@@ -779,7 +793,7 @@ function renderFind(){
   const list=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q));
   $('pList').innerHTML=list.map(p=>`<div class="card">
       <div style="display:flex;gap:10px;align-items:center">
-        <span style="font-size:30px">${p.avatar}</span>
+        <span>${avHtml(p.avatar,40)}</span>
         <div style="flex:1"><b>${esc(p.username)}</b><div class="muted" style="font-size:12px">${p.total_sent?'Sent '+fmt(p.total_sent):'New in the vault'}</div></div>
       </div>
       <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:4px">
@@ -807,7 +821,7 @@ function renderCircles(){
     const mine=mem.find(m=>m.player_id===uid);
     const isHost=c.host_id===uid;
     const locked=now>=Date.parse(c.lock_at);
-    const roster=mem.map(m=>{const p=byId(m.player_id);return `<span class="chip" style="display:inline-flex;margin:2px">${p?p.avatar+' '+esc(p.username):'?'} ${m.pledge>0?'✅':'⏳'}</span>`}).join('');
+    const roster=mem.map(m=>{const p=byId(m.player_id);return `<span class="chip" style="display:inline-flex;margin:2px">${p?avHtml(p.avatar)+' '+esc(p.username):'?'} ${m.pledge>0?'✅':'⏳'}</span>`}).join('');
     const pledgeBox=mine&&c.status==='open'?`<div style="margin-top:10px">
         <span class="label">Your pledge (up to ${fmt(c.budget)})</span>
         <input id="pl-${c.id}" type="number" min="0" value="${mine.pledge||''}" placeholder="0" ${locked?'disabled':''}>
@@ -833,7 +847,7 @@ function renderCircles(){
 function matchCard(m){
   return `<div class="card" style="background:#063328;text-align:center;padding:12px">
     <p class="muted">${L('You are Secret Santa for','You be Secret Santa for')}</p>
-    <div style="font-size:36px">${m.avatar}</div>
+    <div>${avHtml(m.avatar,48)}</div>
     <b style="font-size:18px">${esc(m.receiver)}</b>
     <p class="muted" style="font-size:13px">Hint: ${esc(m.hint||'none yet')}</p>
     <p class="amt">${fmt(m.amount)} goes to them from you, anonymously.</p></div>`;
@@ -886,7 +900,7 @@ function stayCard(st,asHost){
   const h=hungerNow(st),s=satNow(st);
   const feeds=asHost?FOOD.map(([id,label])=>`<button class="ghost" onclick="act(()=>vault.feedGuest('${st.guest_id}','${id}'),'Fed! 🍽️')">${label}</button>`).join(''):'';
   return `<div class="card" style="padding:12px;margin-top:8px;text-align:left">
-    <div style="display:flex;justify-content:space-between;gap:8px"><b>${who?who.avatar+' '+esc(who.username):'Someone'}</b><span class="muted" style="font-size:12px">${esc(st.room)}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${who?avHtml(who.avatar)+' '+esc(who.username):'Someone'}</b><span class="muted" style="font-size:12px">${esc(st.room)}</span></div>
     <p class="muted" style="font-size:12px;margin:8px 0 2px">Hunger ${h}%</p>${barBox(h,'#f97316')}
     <p class="muted" style="font-size:12px;margin:8px 0 2px">Well satisfied ${s}%</p>${barBox(s,'#fcd34d')}
     ${asHost?`<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${feeds}</div>`:''}
@@ -939,7 +953,7 @@ function jollofHtml(){
   const myVote=jollofVotes.find(v=>v.voter_id===uid);
   const myPot=jollofCooks.find(c=>c.player_id===uid);
   const cost=fmt(Number(cfg.jollof_cost||500000));
-  const pots=jollofCooks.map(c=>{const p=byId(c.player_id);return `<div class="chip"><span>${p?p.avatar+' '+esc(p.username):'?'}'s pot ${myVote&&myVote.target_id===c.player_id?'· your vote':''} · ${votes.get(c.player_id)||0} votes</span>${c.player_id===uid?'<span class="muted">Your pot</span>':`<button class="ghost" onclick="voteBtn('${c.player_id}')">Vote</button>`}</div>`}).join('');
+  const pots=jollofCooks.map(c=>{const p=byId(c.player_id);return `<div class="chip"><span>${p?avHtml(p.avatar)+' '+esc(p.username):'?'}'s pot ${myVote&&myVote.target_id===c.player_id?'· your vote':''} · ${votes.get(c.player_id)||0} votes</span>${c.player_id===uid?'<span class="muted">Your pot</span>':`<button class="ghost" onclick="voteBtn('${c.player_id}')">Vote</button>`}</div>`}).join('');
   return `<h2 style="color:#fcd34d">🥘 Jollof vs Fried Rice cook-off</h2>
     <p class="muted" style="margin:6px 0">Cook a pot for ${cost} in ingredients, then vote for your favourite. You can't vote for your own pot.</p>
     <button class="ghost" style="width:100%" onclick="cookBtn()">${myPot?'Cook a new pot':'Cook my jollof'} (${cost})</button>
@@ -947,7 +961,7 @@ function jollofHtml(){
 }
 function familyHtml(){
   const fam=(me.family||[]).map(id=>byId(id)).filter(Boolean);
-  const rows=fam.map(p=>`<div class="chip"><span>${p.avatar} ${esc(p.username)}</span><div style="display:flex;gap:6px">
+  const rows=fam.map(p=>`<div class="chip"><span>${avHtml(p.avatar)} ${esc(p.username)}</span><div style="display:flex;gap:6px">
       ${canChat(p.id)?`<button class="ghost" onclick="openChat('${p.id}')">💬 Chat</button>`:''}
       <button class="ghost" onclick="toggleFamily('${p.id}')">Remove</button></div></div>`).join('');
   const bday=me.birthday?'2000-'+me.birthday:'';
@@ -1000,13 +1014,13 @@ function renderRequestsInvites(){
   const restore=keepValues($('p-inbox'));
   const reqs=requestList.filter(r=>r.to_id===uid);
   $('requests').innerHTML=reqs.map(r=>{const f=byId(r.from_id);return `<div class="card" style="text-align:left">
-      <b>${f?f.avatar+' '+esc(f.username):'Someone'}</b> is asking for ${fmt(r.amount)} chop money 🙏
+      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> is asking for ${fmt(r.amount)} chop money 🙏
       <div style="display:flex;gap:6px;margin-top:8px">
         <button class="btn" style="flex:1" onclick="act(()=>vault.answerRequest('${r.id}',true),'Sent!')">Send ${fmt(r.amount)}</button>
         <button class="ghost" style="flex:1" onclick="act(()=>vault.answerRequest('${r.id}',false),'Declined')">Not this time</button></div></div>`}).join('');
   const invs=inviteList.filter(i=>i.to_id===uid);
   $('invites').innerHTML=invs.map(i=>{const f=byId(i.from_id);return `<div class="card" style="text-align:left">
-      <b>${f?f.avatar+' '+esc(f.username):'Someone'}</b> invited you to a Christmas party 🎄
+      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> invited you to a Christmas party 🎄
       <p class="muted" style="font-size:13px;margin:6px 0">Pick a room. You get the first Mystery box when you move in.</p>
       <select id="room-${i.id}">${ROOMS.map(r=>`<option>${r}</option>`).join('')}</select>
       <div style="display:flex;gap:6px;margin-top:8px">
@@ -1114,11 +1128,11 @@ function renderRoom(){
   const party=events.some(e=>e.kind==='owambe_party'&&e.status==='active');
   const dance=roomGiftCount>=0&&gifts.length>roomGiftCount;
   roomGiftCount=gifts.length;
-  const sitters=guests.slice(0,4).map((g,i)=>`<span class="person" style="left:${60+i*9}%;font-size:30px">${g.avatar}</span>`).join('');
+  const sitters=guests.slice(0,4).map((g,i)=>`<span class="person" style="left:${60+i*9}%;font-size:30px">${avHtml(g.avatar)}</span>`).join('');
   const crowd=party?['🎉','🕺','💃','🥳','👯','🎶'].map((c,i)=>`<span class="person" style="left:${3+i*15}%;font-size:30px;animation:dance .6s ease-in-out ${i*0.1}s infinite">${c}</span>`).join(''):'';
   $('roomBox').innerHTML=`<div class="room">
       <div class="fire"></div><div class="tree">🎄</div>
-      <span class="person ${dance?'dance':'wave'}" style="left:40%">${me.avatar}</span>
+      <span class="person ${dance?'dance':'wave'}" style="left:40%">${avHtml(me.avatar)}</span>
       ${sitters}${crowd}<div class="floor"></div>
     </div>
     <p class="muted" style="font-size:12px;margin-top:6px">${guests.length?`${guests.length} guest${guests.length>1?'s':''} in your lodge`:'Invite someone to fill the room'}${party?' · The owambe party is on! 🎉':''}</p>`;
@@ -1447,10 +1461,10 @@ function renderBoard(){
   const banner=top&&top.id===uid?`<p class="amt" style="font-size:13px;margin-bottom:6px">${L('Top Gifter! Official Detty December MVP.','Odogwu! You finish work this December.')}</p>`:'';
   $('board').innerHTML=banner+`<table style="width:100%;border-collapse:collapse;font-size:14px">
     <tr class="muted"><th align="left">#</th><th align="left">Person</th><th align="right">Sent</th></tr>
-    ${byValue.slice(0,20).map((p,i)=>`<tr style="${p.id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${p.avatar} ${esc(p.username)}</td><td align="right">${fmt(p.total_sent)}</td></tr>`).join('')}</table>`;
+    ${byValue.slice(0,20).map((p,i)=>`<tr style="${p.id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${avHtml(p.avatar)} ${esc(p.username)}</td><td align="right">${fmt(p.total_sent)}</td></tr>`).join('')}</table>`;
   $('sweet').innerHTML=sweet.length?`<table style="width:100%;border-collapse:collapse;font-size:14px">
     <tr class="muted"><th align="left">#</th><th align="left">Person</th><th align="right">People gifted</th></tr>
-    ${sweet.map((s,i)=>`<tr style="${s.player_id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${s.avatar} ${esc(s.username)}</td><td align="right">${s.people}</td></tr>`).join('')}</table>`
+    ${sweet.map((s,i)=>`<tr style="${s.player_id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${avHtml(s.avatar)} ${esc(s.username)}</td><td align="right">${s.people}</td></tr>`).join('')}</table>`
     :`<p class="muted">${L('Nobody has gifted yet.','Nobody don gift yet.')}</p>`;
   $('feed').innerHTML=feedRows.slice(0,25).map(f=>`<div class="chip">${esc(f.text)}</div>`).join('');
 }
@@ -1467,13 +1481,13 @@ function pickTo(id){SC.to=id;$('sSearch').value='';renderPicker();renderOpts()}
 function renderPicker(){
   const to=byId(SC.to);
   if(to){
-    $('sChip').innerHTML=`<div class="chip"><span>${to.avatar} <b>${esc(to.username)}</b></span><button class="ghost" onclick="SC.to=null;renderPicker();renderOpts()">Change</button></div>`;
+    $('sChip').innerHTML=`<div class="chip"><span>${avHtml(to.avatar)} <b>${esc(to.username)}</b></span><button class="ghost" onclick="SC.to=null;renderPicker();renderOpts()">Change</button></div>`;
     $('sResults').innerHTML='';
   }else{
     const q=$('sSearch').value.trim().toLowerCase();
     $('sChip').innerHTML='';
     $('sResults').innerHTML=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
-      .map(p=>`<button class="pick" onclick="pickTo('${p.id}')"><span>${p.avatar}</span><b>${esc(p.username)}</b></button>`).join('')
+      .map(p=>`<button class="pick" onclick="pickTo('${p.id}')"><span>${avHtml(p.avatar)}</span><b>${esc(p.username)}</b></button>`).join('')
       ||'<p class="muted">No one matches. Check the spelling.</p>';
   }
   updSum();
