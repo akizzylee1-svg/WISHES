@@ -540,6 +540,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 <script src="client/avatars.js"></script>
 <script src="client/avatar-builder.js"></script>
 <script src="client/scene3d.js"></script>
+<script src="client/city3d.js"></script>
 <script>
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
@@ -1389,18 +1390,8 @@ function renderSim(){
     <b style="width:36px;text-align:right">${v}</b></div>`;
   const furn=(simData.furniture||[]).map(k=>FURN[k]?`<span class="furn" style="${FURN[k][3]}" title="${FURN[k][1]}">${FURN[k][0]}</span>`:'').join('');
   el.innerHTML=`
-    <div class="city" style="margin-bottom:12px">
-      <div class="sun"></div>
-      <div class="bld" style="left:3%" onclick="showTab('shop')"><span class="ic">🏬</span><span>Gift Shop</span></div>
-      <div class="bld" style="left:24%" onclick="showTab('party')"><span class="ic">🎉</span><span>Party House</span></div>
-      <div class="bld" style="left:45%" onclick="showTab('games')"><span class="ic">🏟️</span><span>Stadium / Bet</span></div>
-      <div class="bld" style="left:66%" onclick="simAct('work')"><span class="ic">🏢</span><span>Work</span></div>
-      <div class="bld" style="left:85%" onclick="showTab('crossover')"><span class="ic">🎆</span><span>Crossover</span></div>
-      <div class="road"></div>
-      <div class="walker" style="--d:13s">${avHtml(me.avatar,72)}<small>@${esc(me.username)} (you)</small></div>
-      ${(players||[]).filter(p=>p.id!==uid).slice(0,5).map((p,i)=>`<div class="walker" style="--d:${9+i*2.3}s;bottom:${6+i*4}%;animation-delay:-${i*2.7}s" onclick="openSend({to:'${p.id}'})">${avHtml(p.avatar,54)}<small>@${esc(p.username)}</small></div>`).join('')}
-    </div>
-    <p class="muted" style="font-size:12px;text-align:center;margin-bottom:10px">🌆 Vault City — tap building to enter, tap person to send money/gift. Your Sim + other players dey waka street.</p>
+    <div id="city3d" style="height:340px;border-radius:18px;overflow:hidden;border:2px solid rgba(252,211,77,.45);margin-bottom:8px"></div>
+    <p class="muted" style="font-size:12px;text-align:center;margin-bottom:10px">🌆 Vault City 3D — drag to look around, tap building to enter, tap person to send money/gift.</p>
     <div class="simroom"><div class="window"></div>${furn}
       <div class="simwalk">${avHtml(me.avatar,110)}</div>
       <div style="position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px"><b>${esc(me.username)}</b> · ${face} · Mood ${mood}</div>
@@ -1423,6 +1414,13 @@ function renderSim(){
         const own=(simData.furniture||[]).includes(k);
         return `<button class="ghost" ${own?'disabled':''} onclick="simBuy('${k}')" style="padding:12px">${icon} ${name}<br><small>${own?'✅ For house':fmt(price)}</small></button>`}).join('')}
     </div>`;
+  setTimeout(initCity,60);
+}
+function initCity(){
+  const c=$('city3d');if(!c||!window.initCity3D)return;
+  initCity3D(c,me,players,
+    a=>{if(a==='work')simAct('work');else showTab(a)},
+    id=>openSend({to:id}));
 }
 async function simAct(x){
   try{const r=await vault.simAction(x);simData=r;
