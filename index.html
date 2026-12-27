@@ -406,7 +406,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
         <span class="muted">Stake ₦</span>
         <input id="betAmt" type="number" value="100000" min="10000" max="2000000" step="10000" style="width:140px;text-align:center">
       </div>
-      <div id="betList" style="display:grid;gap:10px"></div>
+      <div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
     </div>
     <div class="card" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">🎰 Solo wager games</h2>
@@ -1297,13 +1297,13 @@ async function playSolo(game,choice){
 
 // ---------- Football betting ----------
 let matchData=[];
-async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches()}
+async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches();loadSlips()}
 function renderMatches(){
   const el=$('betList');if(!el||!me)return;
   el.innerHTML=matchData.map(m=>{
     const ko=m.kickoff?new Date(m.kickoff).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'TBA';
     const closed=m.result||(m.kickoff&&Date.now()>=Date.parse(m.kickoff));
-    const btn=(pick,label,odds)=>`<button class="${m.my_bet&&m.my_bet.pick===pick?'btn':'ghost'}" style="flex:1" ${closed||m.my_bet?'disabled':''} onclick="placeBet(${m.id},'${pick}')">${label}<br><b>${Number(odds).toFixed(2)}</b></button>`;
+    const btn=(pick,label,odds)=>`<button class="${(slipSel[m.id]&&slipSel[m.id].pick===pick)?'btn':'ghost'}" style="flex:1" ${closed?'disabled':''} onclick="toggleSlip(${m.id},'${pick}',${Number(odds)})">${label}<br><b>${Number(odds).toFixed(2)}</b></button>`;
     let status='';
     if(m.result)status=`<p>Result: <b>${m.result==='home'?esc(m.home)+' win':m.result==='away'?esc(m.away)+' win':'Draw'}</b>${m.my_bet?(m.my_bet.payout>0?` · <b style="color:#4ade80">You win ${fmt(m.my_bet.payout)} 🎉</b>`:' · <span style="color:#f87171">Your bet cut 😩</span>'):''}</p>`;
     else if(m.my_bet)status=`<p class="muted">Your bet: <b class="amt">${fmt(m.my_bet.amount)}</b> on ${m.my_bet.pick} @ ${Number(m.my_bet.odds).toFixed(2)} — fit win ${fmt(Math.floor(m.my_bet.amount*m.my_bet.odds))}</p>`;
@@ -1313,7 +1313,52 @@ function renderMatches(){
       <h3 style="margin:6px 0">${esc(m.home)} <span class="muted">vs</span> ${esc(m.away)}</h3>
       <div style="display:flex;gap:6px">${btn('home','1 · '+esc(m.home),m.odds_home)}${btn('draw','X · Draw',m.odds_draw)}${btn('away','2 · '+esc(m.away),m.odds_away)}</div>
       ${status}</div>`;
-  }).join('')||'<p class="muted" style="text-align:center">No match yet. Admin go post fixtures soon.</p>';
+  }).join('')||'<p class="muted" style="text-align:center">No match yet. Bot dey arrange fixtures.</p>';
+  renderSlip();
+}
+
+let slipSel={}, slipData=[];
+function toggleSlip(id,pick,odds){
+  if(slipSel[id]&&slipSel[id].pick===pick)delete slipSel[id];
+  else slipSel[id]={pick,odds};
+  SFX.pop();renderMatches();
+}
+function renderSlip(){
+  const el=$('slipBox');if(!el)return;
+  const legs=Object.entries(slipSel);
+  if(!legs.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">Tap odds to build your slip — combine many games, one stake, big odds 🔥</p>';return}
+  const total=legs.reduce((a,[,l])=>a*l.odds,1);
+  const amt=parseInt(($('betAmt')||{}).value,10)||0;
+  el.innerHTML=`<div class="card" style="border:2px solid #fcd34d;padding:12px;margin-bottom:10px">
+    <b>🧾 Your slip: ${legs.length} game(s)</b> · Total odds <b class="amt">${total.toFixed(2)}</b>
+    ${amt?`· Stake ${fmt(amt)} fit win <b class="amt">${fmt(Math.floor(amt*total))}</b>`:''}
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="ghost" style="flex:1" onclick="slipSel={};renderMatches()">Clear</button>
+      <button class="btn" style="flex:2" onclick="placeSlipUI()">${legs.length===1?'Place single bet':'Place slip ('+legs.length+' games)'}</button>
+    </div></div>`;
+}
+async function placeSlipUI(){
+  const amt=parseInt($('betAmt').value,10);
+  const legs=Object.entries(slipSel).map(([match,l])=>({match:+match,pick:l.pick}));
+  if(!amt||amt<10000||amt>2000000){toast('Stake na ₦10,000 to ₦2,000,000.','error');return}
+  try{
+    if(legs.length===1)await vault.placeBet(legs[0].match,legs[0].pick,amt);
+    else await vault.placeSlip(amt,legs);
+    SFX.coin();burst(120);toast(`Slip locked: ${legs.length} game(s), ${fmt(amt)} ⚽`,'success');
+    slipSel={};await refresh();await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
+async function loadSlips(){try{slipData=await vault.mySlips()||[]}catch(e){slipData=[]}renderSlips()}
+function renderSlips(){
+  const el=$('mySlips');if(!el)return;
+  el.innerHTML=slipData.length?'<h3 style="color:#fcd34d">🧾 My slips</h3>'+slipData.map(s=>{
+    const legs=(s.legs||[]).map(l=>{
+      const st=!l.result?'⏳':l.result===l.pick?'✅':'❌';
+      return `<div class="chip"><span>${st} ${esc(l.home)} vs ${esc(l.away)} — ${l.pick} @ ${Number(l.odds).toFixed(2)}</span></div>`}).join('');
+    const status=s.payout===null||s.payout===undefined?'<span class="muted">Running…</span>'
+      :s.payout>0?`<b style="color:#4ade80">Won ${fmt(s.payout)} 🎉</b>`:'<span style="color:#f87171">Slip cut 😩</span>';
+    return `<div class="card" style="padding:12px;margin-top:8px"><b>${fmt(s.amount)}</b> @ ${Number(s.total_odds).toFixed(2)} · ${status}${legs}</div>`;
+  }).join(''):'';
 }
 async function placeBet(id,pick){
   const amt=parseInt($('betAmt').value,10);

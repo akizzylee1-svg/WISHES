@@ -104,6 +104,8 @@ const vault = {
   simAction: (x) => call('sim_action', { p_action: x }),
   simBuy: (x) => call('sim_buy', { p_item: x }),
   placeBet: (m,pick,amt) => call('place_bet', { p_match: m, p_pick: pick, p_amount: amt }),
+  placeSlip: (amt,legs) => call('place_slip', { p_amount: amt, p_legs: legs }),
+  mySlips: () => call('my_slips'),
   createMatch: (h,aw,ko,oh,od,oa) => call('create_match', { p_home:h, p_away:aw, p_kickoff:ko, p_odds_home:oh, p_odds_draw:od, p_odds_away:oa }),
   settleMatch: (m,r) => call('settle_match', { p_match: m, p_result: r }),
 
