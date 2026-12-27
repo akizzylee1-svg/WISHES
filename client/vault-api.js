@@ -83,6 +83,10 @@ const vault = {
   postShout: (msg) => call('post_shout', { p_msg: msg }),
   crossoverBoard: () => call('crossover_board'),
   crossoverShouts: () => call('crossover_shouts'),
+  postResolution: (t) => call('post_resolution', { p_text: t }),
+  wagerResolution: (id, side, amt) => call('wager_resolution', { p_id: id, p_side: side, p_amount: amt }),
+  resolveResolution: (id, kept) => call('resolve_resolution', { p_id: id, p_kept: kept }),
+  listResolutions: () => call('list_resolutions'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),

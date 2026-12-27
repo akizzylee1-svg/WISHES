@@ -240,6 +240,15 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     </div>
   </section>
 
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="color:#fcd34d">📝 Resolution board + wager</h3>
+      <p class="muted" style="font-size:13px">Post your 2027 resolution. Friends wager chop money: you go keep am, or you go break am? Winners split the pot when you mark am kept/broken.</p>
+      <div style="display:flex;gap:6px;margin:10px 0"><input id="resText" maxlength="140" placeholder="For 2027, I go..." onkeydown="if(event.key==='Enter')postRes()"><button class="btn" onclick="postRes()">Post</button></div>
+      <div id="resList" style="display:grid;gap:10px"></div>
+    </div>
+  </section>
+
   <section class="pane hide" id="p-shop">
     <div id="shopCats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"></div>
     <div id="shopGrid" class="grid g3"></div>
@@ -710,7 +719,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadCrossover();
+    loadCrossover();loadResolutions();
     subscribe();
     setInterval(tick,1000);
     showTab('home');
@@ -840,7 +849,7 @@ function renderAll(){
   if(!me)return;
   renderHeader();renderHome();loadRefStats();renderShop();renderFind();renderCircles();
   renderDrops();renderWheel();renderInbox();renderBoard();renderCountdown();renderEvents();
-  renderParty();renderCrossover();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
+  renderParty();renderCrossover();renderResolutions();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
   if(chatPartner)loadChat();
   translateDOM();
 }
@@ -935,6 +944,46 @@ async function shareXo(){
   const text=`🎆 Crossover Night for New Year Vault! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
   if(navigator.share){try{await navigator.share({title:'Crossover Night',text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite copied!','success')}catch(e){prompt('Copy:',text)}}
+}
+
+// ---------- Resolutions ----------
+let resData=[];
+async function loadResolutions(){try{resData=await vault.listResolutions()||[]}catch(e){resData=[]}renderResolutions()}
+function renderResolutions(){
+  const el=$('resList');if(!el||!me)return;
+  el.innerHTML=resData.map(r=>{
+    const pot=(+r.yes_pot||0)+(+r.no_pot||0);
+    const status=r.status==='open'?'<span class="amt">OPEN</span>':r.status==='kept'?'✅ KEPT':'💔 BROKEN';
+    let actions='';
+    if(r.status==='open'&&r.mine)actions=`<div style="display:flex;gap:6px"><button class="btn" onclick="resolveRes(${r.id},true)">✅ I keep am</button><button class="ghost" onclick="resolveRes(${r.id},false)">💔 I break am</button></div>`;
+    else if(r.status==='open'&&r.my_wager)actions=`<p class="muted">Your wager: <b class="amt">${fmt(r.my_wager.amount)}</b> say ${r.my_wager.side?'e go keep am ✅':'e go break am 💔'}</p>`;
+    else if(r.status==='open')actions=`<div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" onclick="wagerRes(${r.id},true)">✅ E go keep am</button>
+      <button class="ghost" onclick="wagerRes(${r.id},false)">💔 E go break am</button></div>`;
+    return `<div class="card" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>@${esc(r.username)}</b><span>${status}</span></div>
+      <p style="margin:6px 0;font-size:16px">“${esc(r.text)}”</p>
+      <p class="muted" style="font-size:13px">Pot: <b class="amt">${fmt(pot)}</b> · ✅ Keep: ${fmt(r.yes_pot)} · 💔 Break: ${fmt(r.no_pot)}</p>
+      ${actions}</div>`;
+  }).join('')||'<p class="muted">No resolution yet. Post the first one!</p>';
+}
+async function postRes(){
+  const t=$('resText').value.trim();if(t.length<3){toast('Write your resolution first.','error');return}
+  try{await vault.postResolution(t);$('resText').value='';burst(80);toast('Resolution posted! Make people wager.','success');await loadResolutions()}
+  catch(e){toast(e.message,'error')}
+}
+async function wagerRes(id,side){
+  const raw=prompt(`Wager amount (₦) say ${side?'e go keep am':'e go break am'}:`,'100000');
+  if(raw===null)return;
+  const amt=parseInt(String(raw).replace(/[^0-9]/g,''),10);
+  if(!amt||amt<=0){toast('Enter valid amount.','error');return}
+  try{await vault.wagerResolution(id,side,amt);SFX.coin();toast(`Wager locked: ${fmt(amt)}`,'success');await refresh();await loadResolutions()}
+  catch(e){toast(e.message,'error')}
+}
+async function resolveRes(id,kept){
+  if(!confirm(kept?'Mark as KEPT? Winners go collect pot.':'Mark as BROKEN? Winners go collect pot.'))return;
+  try{await vault.resolveResolution(id,kept);burst(160);toast(kept?'✅ Kept! Pot don share.':'💔 Broken. Pot don share.','success');await refresh();await loadResolutions()}
+  catch(e){toast(e.message,'error')}
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
