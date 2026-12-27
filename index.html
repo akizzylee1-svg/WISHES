@@ -277,6 +277,7 @@ img,canvas{max-width:100%}
     <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
     <button class="ghost tabbtn" data-tab="sim" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>
+    <button class="ghost tabbtn" data-tab="tree" onclick="showTab('tree');loadMyTree()">🎄 My Tree</button>
     <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
     <button class="ghost tabbtn" data-tab="find" data-en="🔎 Find people" data-pg="🔎 Find pipo" onclick="showTab('find')">🔎 Find people</button>
     <button class="ghost tabbtn" data-tab="circles" data-en="🎁 Circles" data-pg="🎁 Circles" onclick="showTab('circles')">🎁 Circles</button>
@@ -297,6 +298,7 @@ img,canvas{max-width:100%}
         <button onclick="showTab('sim');loadSim()"><span class="ic">🏡</span><b>Sim Life</b><span>City, house, needs, work</span></button>
         <button onclick="showTab('crossover')"><span class="ic">🎆</span><b>Crossover Night</b><span>Countdown, RSVP, shout wall, money rain</span></button>
         <button onclick="showTab('games')"><span class="ic">🎲</span><b>Games</b><span>Ayo, Whot, dice, coin, guess — win money</span></button>
+        <button onclick="showTab('tree');loadMyTree()"><span class="ic">🎄</span><b>My Tree</b><span>Design tree, share link, collect gifts</span></button>
         <button onclick="showTab('shop')"><span class="ic">🛍️</span><b>Gift Shop</b><span>Christmas + New Year gifts</span></button>
         <button onclick="showTab('wheel')"><span class="ic">🎡</span><b>Bonus Wheel</b><span>Spin win up to ₦1M</span></button>
         <button onclick="showTab('find')"><span class="ic">🔎</span><b>Find People</b><span>Send money/gifts, chat</span></button>
@@ -358,6 +360,23 @@ img,canvas{max-width:100%}
     </div>
   </section>
 
+
+  <section class="pane hide" id="p-tree">
+    <div class="card">
+      <h2>🎄 Design your Christmas tree</h2>
+      <p class="muted">Design am your way, share your tree link — people fit send you <b>gift, money, or only written message</b> for your tree.</p>
+      <div id="treePreview"></div>
+      <div id="treeDesigner"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" style="flex:1" onclick="saveMyTree()">💾 Save my tree</button>
+        <button class="ghost" style="flex:1" onclick="shareTreeLink()">🔗 Share tree link</button>
+        <button class="ghost" style="flex:1" onclick="copyTreeLink()">📋 Copy link</button>
+      </div>
+      <p class="muted" id="treeLinkText" style="font-size:12px;word-break:break-all"></p>
+    </div>
+    <div class="card" id="treeVisitor" style="display:none"></div>
+    <div class="card"><h3>💌 For my tree</h3><div id="myTreeNotes"><p class="muted">Loading…</p></div></div>
+  </section>
   <section class="pane hide" id="p-shop">
     <div id="shopCats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"></div>
     <div id="shopGrid" class="grid g3"></div>
@@ -911,6 +930,8 @@ async function enterApp(session){
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
     showTab('home');
+    const treeU=new URLSearchParams(location.search).get('tree');
+    if(treeU)setTimeout(()=>openTree(treeU),500);
     const pay=new URLSearchParams(location.search).get('pay');
     if(pay){const t=players.find(p=>p.username.toLowerCase()===pay.toLowerCase()&&p.id!==uid);
       if(t)setTimeout(()=>openSend({to:t.id}),600);else toast('Pay link person no dey vault yet.','error');}
@@ -1399,6 +1420,107 @@ async function respondPvp(id,acc,choice){
 }
 async function cancelPvp(id){
   try{await vault.cancelPvp(id);toast('Challenge cancelled, stake refunded.','success');await refresh();await loadPvp()}
+  catch(e){toast(e.message,'error')}
+}
+
+
+// ---------- My Tree ----------
+let myTree={style:'green',lights:'warm',topper:'⭐',ornaments:18,message:'Merry Christmas! Drop something for my tree 🎄'};
+let visitTree=null;
+const TREE_STYLES={green:['#14532d','#22c55e'],gold:['#713f12','#eab308'],blue:['#1e3a8a','#38bdf8'],pink:['#831843','#f472b6'],white:['#475569','#f8fafc'],purple:['#4c1d95','#a78bfa']};
+const TREE_LIGHTS={warm:['#fde68a','#f59e0b'],rainbow:['#f87171','#4ade80','#60a5fa','#facc15','#e879f9'],blue:['#93c5fd','#2563eb'],red:['#fca5a5','#dc2626'],gold:['#fde68a','#d97706']};
+function treeSvg(t,big){
+  const c=TREE_STYLES[t.style]||TREE_STYLES.green, cols=TREE_LIGHTS[t.lights]||TREE_LIGHTS.warm;
+  let orn='';const n=Math.max(0,Math.min(40,t.ornaments||18));
+  for(let i=0;i<n;i++){const y=70+((i*37)%190),w=18+((y-60)/200)*95,x=150+(((i*53)%100)/100-0.5)*2*w;
+    orn+=`<circle cx="${x.toFixed(0)}" cy="${y}" r="${i%3?5:7}" fill="${cols[i%cols.length]}"><animate attributeName="opacity" values="1;.35;1" dur="${1.2+(i%5)*0.3}s" repeatCount="indefinite"/></circle>`}
+  return `<div style="text-align:center"><svg viewBox="0 0 300 330" style="width:${big?'min(88vw,340px)':'min(72vw,260px)'};max-width:100%">
+    <defs><linearGradient id="tg${big?'b':'s'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs>
+    <text x="150" y="42" font-size="38" text-anchor="middle">${esc(t.topper||'⭐')}</text>
+    <polygon points="150,45 205,135 95,135" fill="url(#tg${big?'b':'s'})"/>
+    <polygon points="150,95 230,205 70,205" fill="url(#tg${big?'b':'s'})" opacity=".94"/>
+    <polygon points="150,150 255,280 45,280" fill="url(#tg${big?'b':'s'})"/>
+    ${orn}<rect x="136" y="280" width="28" height="34" rx="4" fill="#7c4a21"/>
+    <text x="70" y="322" font-size="26">🎁</text><text x="205" y="322" font-size="26">🎁</text></svg></div>`;
+}
+function treeLink(){return location.origin+location.pathname+'?tree='+encodeURIComponent(me?me.username:'')}
+function renderTreeDesigner(){
+  $('treePreview').innerHTML=treeSvg(myTree,false)+`<p style="text-align:center"><b>${esc(myTree.message||'')}</b></p>`;
+  const btn=(k,v,label)=>`<button class="ghost ${myTree[k]===v?'on':''}" onclick="myTree.${k}='${v}';renderTreeDesigner()">${label}</button>`;
+  $('treeDesigner').innerHTML=`
+   <p class="muted">Tree colour</p><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(TREE_STYLES).map(s=>btn('style',s,s)).join('')}</div>
+   <p class="muted">Lights</p><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(TREE_LIGHTS).map(s=>btn('lights',s,s)).join('')}</div>
+   <p class="muted">Topper</p><div style="display:flex;gap:6px;flex-wrap:wrap">${['⭐','👑','🎀','🔔','🕊️','🎅'].map(s=>btn('topper',s,s)).join('')}</div>
+   <p class="muted">Ornaments: <b>${myTree.ornaments}</b></p>
+   <input type="range" min="0" max="40" value="${myTree.ornaments}" style="width:100%" oninput="myTree.ornaments=+this.value;renderTreeDesigner()">
+   <p class="muted">Your tree message</p>
+   <input id="treeMsg" maxlength="160" value="${esc(myTree.message||'')}" style="width:100%" oninput="myTree.message=this.value;$('treePreview').innerHTML=treeSvg(myTree,false)+'<p style=text-align:center><b>'+esc(myTree.message)+'</b></p>'">`;
+  $('treeLinkText').textContent=me?('Your link: '+treeLink()):'';
+}
+async function loadMyTree(){
+  renderTreeDesigner();
+  if(!me)return;
+  try{const t=await vault.getTree(me.username);
+    myTree={style:t.style,lights:t.lights,topper:t.topper,ornaments:t.ornaments,message:t.message};
+    renderTreeDesigner();renderTreeNotes(t.notes,'myTreeNotes');
+  }catch(e){$('myTreeNotes').innerHTML='<p class="muted">Tree never ready — admin never run tree SQL yet.</p>'}
+}
+function renderTreeNotes(notes,elId){
+  const el=$(elId);if(!el)return;
+  el.innerHTML=(notes&&notes.length)?notes.map(n=>`<div class="chip"><span>${n.kind==='money'?'💸':n.kind==='gift'?'🎁':'💌'} <b>${esc(n.sender)}</b>${n.amount?' · '+fmt(n.amount):''}<br>${esc(n.body||'')}</span></div>`).join('')
+    :'<p class="muted">Nothing yet. Share your tree link make people drop something 🎄</p>';
+}
+async function saveMyTree(){
+  try{await vault.saveTree(myTree);SFX.coin();burst(80);toast('Your tree don save 🎄 Share the link!','success');loadMyTree()}
+  catch(e){toast(e.message,'error')}
+}
+async function copyTreeLink(){try{await navigator.clipboard.writeText(treeLink());toast('Tree link copied 🔗','success')}catch(e){prompt('Copy your tree link:',treeLink())}}
+async function shareTreeLink(){
+  const text='🎄 Na my Christmas tree be this! Send me gift, money or written message for my tree 👇';
+  if(navigator.share){try{await navigator.share({title:'My Christmas Tree',text,url:treeLink()});return}catch(e){}}
+  copyTreeLink();
+}
+async function openTree(username){
+  showTab('tree');
+  try{visitTree=await vault.getTree(username);renderVisitTree();loadMyTree()}
+  catch(e){toast(e.message,'error')}
+}
+function renderVisitTree(){
+  const t=visitTree,el=$('treeVisitor');if(!el||!t)return;el.style.display='block';
+  const gifts=catalog.filter(g=>g.kind==='nice').slice(0,12);
+  el.innerHTML=`<h2 style="text-align:center">🎄 ${esc(t.username)}'s tree</h2>${treeSvg(t,true)}
+   <p style="text-align:center"><b>${esc(t.message||'')}</b></p>
+   <h3>💌 Written message</h3>
+   <input id="tvName" placeholder="Your name" style="width:100%;margin-bottom:6px" value="${me?esc(me.username):''}">
+   <input id="tvMsg" placeholder="Write something sweet…" maxlength="240" style="width:100%">
+   <button class="btn" style="width:100%;margin-top:6px" onclick="sendTreeMessage()">Send message 💌</button>
+   <h3>💸 Send money</h3>
+   <div style="display:flex;gap:6px"><input id="tvAmt" type="number" value="100000" style="flex:1"><button class="btn" onclick="sendTreeMoney()">Send money</button></div>
+   <h3>🎁 Send gift</h3>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
+   ${gifts.map(g=>`<button class="gift" onclick="sendTreeGift('${g.id}')">${g.icon} ${esc(g.name)}<br><span class="amt">${fmt(g.price)}</span></button>`).join('')||'<p class="muted">Shop dey load…</p>'}</div>
+   <h3>💌 For this tree</h3><div id="visitTreeNotes"></div>`;
+  renderTreeNotes(t.notes,'visitTreeNotes');
+  el.scrollIntoView({behavior:'smooth'});
+}
+async function sendTreeMessage(){
+  try{await vault.sendTreeNote(visitTree.username,$('tvName').value.trim(),'message',$('tvMsg').value.trim(),0);
+    burst(80);toast('Message don land for tree 💌','success');openTree(visitTree.username)}
+  catch(e){toast(e.message,'error')}
+}
+async function sendTreeMoney(){
+  const amt=parseInt($('tvAmt').value,10);
+  if(!amt||amt<1000)return toast('Enter amount first.','error');
+  try{await vault.sendCash(visitTree.owner_id,amt,'🎄 For your tree!',false);
+    await vault.sendTreeNote(visitTree.username,me?me.username:'','money','Money for your tree 🎄',amt);
+    SFX.coin();burst(120);toast('Money don land for tree 💸','success');await refresh();openTree(visitTree.username)}
+  catch(e){toast(e.message,'error')}
+}
+async function sendTreeGift(gid){
+  const g=G(gid);
+  try{await vault.sendGift(visitTree.owner_id,gid,{note:'🎄 For your tree!'});
+    await vault.sendTreeNote(visitTree.username,me?me.username:'','gift',(g.icon||'🎁')+' '+g.name,g.price||0);
+    SFX.coin();burst(120);toast('Gift don land under tree 🎁','success');await refresh();openTree(visitTree.username)}
   catch(e){toast(e.message,'error')}
 }
 
