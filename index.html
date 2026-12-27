@@ -151,6 +151,14 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 #bottomNav button .ic{display:block;font-size:22px}
 #bottomNav button.on{color:#fcd34d;background:rgba(252,211,77,.12);font-weight:800}
 body{padding-bottom:86px}
+
+.simroom{position:relative;height:300px;border-radius:18px;overflow:hidden;background:linear-gradient(#3b2f63 0 62%,#8b5e34 62% 100%);border:2px solid rgba(252,211,77,.4)}
+.simroom .window{position:absolute;top:24px;left:24px;width:84px;height:84px;background:linear-gradient(#0ea5e9,#bae6fd);border:6px solid #f8fafc;border-radius:8px}
+.simroom .furn{position:absolute;font-size:52px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.simwalk{position:absolute;bottom:26px;left:8%;animation:simwalk 9s ease-in-out infinite alternate}
+@keyframes simwalk{from{left:8%;transform:scaleX(1)}49%{transform:scaleX(1)}50%{left:68%;transform:scaleX(-1)}100%{left:68%;transform:scaleX(-1)}}
+.needbar{height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.needbar i{display:block;height:100%;border-radius:99px;transition:width .6s}
 </style>
 </head>
 <body>
@@ -220,6 +228,7 @@ body{padding-bottom:86px}
     <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
     <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
+    <button class="ghost tabbtn" data-tab="sim" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>
     <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
     <button class="ghost tabbtn" data-tab="find" data-en="🔎 Find people" data-pg="🔎 Find pipo" onclick="showTab('find')">🔎 Find people</button>
     <button class="ghost tabbtn" data-tab="circles" data-en="🎁 Circles" data-pg="🎁 Circles" onclick="showTab('circles')">🎁 Circles</button>
@@ -415,6 +424,14 @@ body{padding-bottom:86px}
           <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap"><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','1')">1</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','2')">2</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','3')">3</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','4')">4</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','5')">5</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','6')">6</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','7')">7</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','8')">8</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','9')">9</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','10')">10</button></div></div>
       </div>
       <div id="soloResult" style="margin-top:14px;font-size:18px"></div>
+    </div>
+  </section>
+
+  <section class="pane hide" id="p-sim">
+    <div class="card">
+      <h2 style="color:#fcd34d;text-align:center">🏡 Sim Life</h2>
+      <p class="muted" style="text-align:center;font-size:13px">Your live avatar, him house, him needs. Keep am happy, send am work, decorate him room.</p>
+      <div id="simBody"><p class="muted" style="text-align:center">Loading your Sim…</p></div>
     </div>
   </section>
   <section class="pane hide" id="p-admin">
@@ -820,7 +837,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();
+    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
     subscribe();
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
@@ -1340,6 +1357,59 @@ async function botRun(silent){
     if(!silent)toast(`🤖 Bot done: fixtures checked, ${settled} match(es) settled.`,'success');
     else if(settled)toast(`🤖 Bot settle ${settled} match(es), winners paid.`,'success');
   }catch(e){if(!silent)toast('Bot error: '+e.message,'error')}
+}
+
+// ---------- Sims mode ----------
+let simData=null;
+const FURN={bed:['🛏️','Bed',300000,'left:4%;bottom:8%'],tv:['📺','TV',500000,'right:6%;top:16%'],
+sofa:['🛋️','Sofa',400000,'left:30%;bottom:6%'],fridge:['🧊','Fridge',350000,'right:4%;bottom:10%'],
+plant:['🪴','Plant',100000,'left:16%;bottom:34%'],rug:['🟥','Rug',150000,'left:42%;bottom:2%'],
+console:['🎮','Game console',600000,'right:22%;bottom:8%'],aquarium:['🐠','Aquarium',800000,'left:6%;top:38%'],
+piano:['🎹','Piano',1200000,'right:34%;bottom:16%'],pool:['🏊','Pool',2000000,'left:56%;bottom:30%']};
+async function loadSim(){try{simData=await vault.simStatus()}catch(e){simData=null}renderSim()}
+function renderSim(){
+  const el=$('simBody');if(!el||!me)return;
+  if(!simData){el.innerHTML='<p class="muted" style="text-align:center">Sim Life never ready — admin need run sims SQL.</p>';return}
+  const mood=simData.mood,face=mood>=70?'😄 Happy':mood>=45?'😐 Okay':mood>=25?'😩 Stressed':'😤 Vexing';
+  const bar=(label,icon,v)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0">
+    <span style="width:110px;font-size:13px">${icon} ${label}</span>
+    <div class="needbar" style="flex:1"><i style="width:${v}%;background:${v>=60?'#4ade80':v>=35?'#fcd34d':'#f87171'}"></i></div>
+    <b style="width:36px;text-align:right">${v}</b></div>`;
+  const furn=(simData.furniture||[]).map(k=>FURN[k]?`<span class="furn" style="${FURN[k][3]}" title="${FURN[k][1]}">${FURN[k][0]}</span>`:'').join('');
+  el.innerHTML=`
+    <div class="simroom"><div class="window"></div>${furn}
+      <div class="simwalk">${avHtml(me.avatar,110)}</div>
+      <div style="position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px"><b>${esc(me.username)}</b> · ${face} · Mood ${mood}</div>
+    </div>
+    <div style="margin:14px 0">
+      ${bar('Hunger','🍗',simData.hunger)}${bar('Energy','😴',simData.energy)}${bar('Fun','🎉',simData.fun)}
+      ${bar('Hygiene','🛁',simData.hygiene)}${bar('Social','💬',simData.social)}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+      <button class="btn" onclick="simAct('eat')">🍗 Chop food<br><small>₦20k</small></button>
+      <button class="btn" onclick="simAct('sleep')">😴 Sleep</button>
+      <button class="btn" onclick="simAct('party')">🎉 Party<br><small>₦50k</small></button>
+      <button class="btn" onclick="simAct('bath')">🛁 Baff</button>
+      <button class="btn" onclick="simAct('chat')">💬 Chat friends</button>
+      <button class="btn" ${simData.work_ready?'':'disabled'} onclick="simAct('work')">💼 Go work<br><small>${simData.work_ready?'earn ₦150k–₦450k':'resting…'}</small></button>
+    </div>
+    <h3 style="color:#fcd34d;margin-top:18px">🛋️ Decorate house</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px">
+      ${Object.entries(FURN).map(([k,[icon,name,price]])=>{
+        const own=(simData.furniture||[]).includes(k);
+        return `<button class="ghost" ${own?'disabled':''} onclick="simBuy('${k}')" style="padding:12px">${icon} ${name}<br><small>${own?'✅ For house':fmt(price)}</small></button>`}).join('')}
+    </div>`;
+}
+async function simAct(x){
+  try{const r=await vault.simAction(x);simData=r;
+    if(x==='work'&&r.pay){burst(160);SFX.coin();toast(`Work done! Your Sim earn ${fmt(r.pay)} 💼`,'success')}
+    else{SFX.pop();toast('Done ✅','success')}
+    await refresh();renderSim();
+  }catch(e){toast(e.message,'error')}
+}
+async function simBuy(k){
+  try{simData=await vault.simBuy(k);burst(100);toast(FURN[k][1]+' don enter house 🛋️','success');await refresh();renderSim()}
+  catch(e){toast(e.message,'error')}
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
