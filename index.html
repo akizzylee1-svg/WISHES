@@ -1430,10 +1430,32 @@ function toggleSlip(id,pick,odds){
   else slipSel[id]={pick,odds};
   SFX.pop();renderMatches();
 }
+function saveLastSlip(amt){
+  try{const legs=Object.entries(slipSel).map(([id,l])=>{const m=matchData.find(x=>x.id==id);return m?{home:m.home,away:m.away,pick:l.pick}:null}).filter(Boolean);
+  localStorage.setItem('vault_last_slip',JSON.stringify({amt,legs}))}catch(e){}
+}
+function reuseSlip(legs,amt){
+  slipSel={};let found=0;
+  (legs||[]).forEach(l=>{
+    let m=matchData.find(x=>!x.result&&x.home===l.home&&x.away===l.away);
+    if(!m&&l.pick!=='draw'){const team=l.pick==='home'?l.home:l.away;m=matchData.find(x=>!x.result&&(x.home===team||x.away===team));if(m)l={...l,pick:m.home===team?'home':'away'}}
+    if(m&&!slipSel[m.id]){slipSel[m.id]={pick:l.pick,odds:Number(l.pick==='home'?m.odds_home:l.pick==='away'?m.odds_away:m.odds_draw)};found++}
+  });
+  if(amt&&$('betAmt'))$('betAmt').value=amt;
+  renderMatches();
+  toast(found?('Reused '+found+' selection(s) ♻️ Check am, then place slip.'):'Those teams no dey current fixtures.',found?'success':'error');
+  const el=$('slipBox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function reuseLastSlip(){
+  try{const d=JSON.parse(localStorage.getItem('vault_last_slip')||'null');
+  if(!d||!d.legs||!d.legs.length)return toast('No saved slip yet. Place one first.','error');
+  reuseSlip(d.legs,d.amt)}catch(e){toast('No saved slip yet.','error')}
+}
+function reuseMySlip(i){const s=slipData[i];if(s)reuseSlip(s.legs,s.amount)}
 function renderSlip(){
   const el=$('slipBox');if(!el)return;
   const legs=Object.entries(slipSel);
-  if(!legs.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">Tap odds to build your slip — combine many games, one stake, big odds 🔥</p>';return}
+  if(!legs.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">Tap odds to build your slip — combine many games, one stake, big odds 🔥</p><div style="text-align:center;margin-bottom:10px"><button class="ghost" onclick="reuseLastSlip()">♻️ Reuse last slip</button></div>';return}
   const total=legs.reduce((a,[,l])=>a*l.odds,1);
   const amt=parseInt(($('betAmt')||{}).value,10)||0;
   el.innerHTML=`<div class="card" style="border:2px solid #fcd34d;padding:12px;margin-bottom:10px">
@@ -1451,7 +1473,7 @@ async function placeSlipUI(){
   try{
     if(legs.length===1)await vault.placeBet(legs[0].match,legs[0].pick,amt);
     else await vault.placeSlip(amt,legs);
-    SFX.coin();burst(120);toast(`Slip locked: ${legs.length} game(s), ${fmt(amt)} ⚽`,'success');
+    saveLastSlip(amt);SFX.coin();burst(120);toast(`Slip locked: ${legs.length} game(s), ${fmt(amt)} ⚽`,'success');
     slipSel={};await refresh();await loadMatches();var ob=$('openBets');if(ob)ob.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){toast(e.message,'error')}
 }
@@ -1482,7 +1504,7 @@ function renderSlips(){
       return `<div class="chip"><span>${st} ${esc(l.home)} vs ${esc(l.away)} — ${l.pick} @ ${Number(l.odds).toFixed(2)}</span></div>`}).join('');
     const status=s.payout===null||s.payout===undefined?'<span class="muted">Running…</span>'
       :s.payout>0?`<b style="color:#4ade80">Won ${fmt(s.payout)} 🎉</b>`:'<span style="color:#f87171">Slip cut 😩</span>';
-    return `<div class="card" style="padding:12px;margin-top:8px"><b>${fmt(s.amount)}</b> @ ${Number(s.total_odds).toFixed(2)} · ${status}${legs}</div>`;
+    return `<div class="card" style="padding:12px;margin-top:8px"><b>${fmt(s.amount)}</b> @ ${Number(s.total_odds).toFixed(2)} · ${status}${legs}<button class="ghost" style="width:100%;margin-top:8px" onclick="reuseMySlip(${slipData.indexOf(s)})">♻️ Reuse this slip</button></div>`;
   }).join(''):'';
 }
 async function placeBet(id,pick){
