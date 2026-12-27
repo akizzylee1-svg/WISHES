@@ -603,7 +603,8 @@ async function refresh(){
   drops=d.data||[];
   feedRows=f.data||[];
   activity=a.data||[];
-  catalog=cat.data||[];
+  catalog=[...new Map((cat.data||[]).map(g=>[(g.kind+'|'+g.name+'|'+g.price).toLowerCase(),g])).values()]
+    .sort((a,b)=>a.price-b.price);
   cfg=Object.fromEntries((st.data||[]).map(r=>[r.key,r.value]));
   sweet=sw.data||[];
   circles=ci.data||[];
