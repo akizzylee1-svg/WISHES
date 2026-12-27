@@ -533,7 +533,7 @@ const timed=(p,ms=12000,fallback={data:[]})=>Promise.race([p,new Promise(r=>setT
 async function refresh(){
   if(!uid)return;
   const [p,pl,g,d,f,a,cat,st,sw,ci,cm,ev,fv,oc,oclaim,jc,jv,sty,inv,req,coal,tc,dp,hg]=await Promise.all([
-    sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
+    timed(sb.from('profiles').select('*').eq('id',uid).maybeSingle(),20000,{data:null,error:{message:'Your profile took too long to load. Try again.'}}),
     timed(vault.players()),
     timed(vault.myGifts(uid)),
     timed(vault.drops()),
@@ -601,7 +601,8 @@ sb.auth.onAuthStateChange((event,session)=>{
     showAuth();
     return;
   }
-  if(session)enterApp(session);
+  // Defer: calling Supabase queries inside the auth callback can deadlock on its lock.
+  if(session)setTimeout(()=>enterApp(session),0);
   else showAuth();
 });
 
