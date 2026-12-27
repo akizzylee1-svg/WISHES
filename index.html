@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vault Sim Life</title>
+<title>New Year Vault</title>
 <meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Money Circles, bid in Flash drops, spin the bonus wheel.">
 <meta name="theme-color" content="#12100a">
 <link rel="manifest" href="/manifest.json">
@@ -12,17 +12,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Vault Sim Life">
+<meta name="apple-mobile-web-app-title" content="New Year Vault">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Vault Sim Life">
-<meta property="og:title" content="🏡 Vault Sim Life — live your Sim life, collect ₦10,000,000 chop money">
+<meta property="og:site_name" content="New Year Vault">
+<meta property="og:title" content="🎆 New Year Vault — collect ₦10,000,000 New Year money">
 <meta property="og:description" content="Send gifts and chop money, run Money Circles, spin the bonus wheel. New Year money rain drops Jan 1.">
 <meta property="og:url" content="https://wishes-teal-ten.vercel.app/">
 <meta property="og:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🏡 Vault Sim Life">
+<meta name="twitter:title" content="🎆 New Year Vault">
 <meta name="twitter:description" content="Collect ₦10,000,000 New Year money. Send gifts, spin the wheel, chop invite bonus.">
 <meta name="twitter:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -181,7 +181,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 <section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
   <div class="card" style="text-align:center">
     <div class="floaty" style="font-size:56px">🎅</div>
-    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">Vault Sim Life</h1>
+    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">New Year Vault</h1>
     <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
       <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
       <button id="tabUp" class="ghost" onclick="authMode('up')">Sign up</button>
@@ -220,7 +220,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 <main id="appScreen" class="wrap hide">
   <header class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
     <div>
-      <h1 style="font-size:30px;color:#fcd34d">🏡 Vault Sim Life</h1>
+      <h1 style="font-size:30px;color:#fcd34d">🎆 New Year Vault</h1>
       <p class="muted" data-en="Naija New Year edition" data-pg="Naija New Year, we dey" style="font-size:11px">Naija New Year edition</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -232,15 +232,15 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
     </div>
   </header>
 
-  <div id="scene3d"><div class="scene-cap">🏡 Vault Sim Life</div></div>
+  <div id="scene3d"><div class="scene-cap">🎆 New Year Vault</div></div>
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
   <nav class="tabs">
-    <button class="ghost tabbtn" data-tab="home" data-en="🌆 City" data-pg="🌆 City" onclick="showTab('home')">🌆 City</button>
+    <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
     <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
-    <button class="ghost tabbtn" data-tab="sim" onclick="showTab('sim');loadSim()">🏡 My House</button>
+    <button class="ghost tabbtn" data-tab="sim" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>
     <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
     <button class="ghost tabbtn" data-tab="find" data-en="🔎 Find people" data-pg="🔎 Find pipo" onclick="showTab('find')">🔎 Find people</button>
     <button class="ghost tabbtn" data-tab="circles" data-en="🎁 Circles" data-pg="🎁 Circles" onclick="showTab('circles')">🎁 Circles</button>
@@ -255,10 +255,10 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
   <section class="pane" id="p-home">
     <div id="announceBanner"></div>
     <div class="card">
-      <h3 style="color:#fcd34d">🧭 Explore Vault City</h3>
+      <h3 style="color:#fcd34d">🧭 Explore New Year Vault</h3>
       <p class="muted" style="font-size:13px">Everything dey here — tap where you wan go.</p>
       <div class="explore">
-        <button onclick="showTab('sim');loadSim()"><span class="ic">🏡</span><b>My House</b><span>Needs, work, decorate</span></button>
+        <button onclick="showTab('sim');loadSim()"><span class="ic">🏡</span><b>Sim Life</b><span>City, house, needs, work</span></button>
         <button onclick="showTab('crossover')"><span class="ic">🎆</span><b>Crossover Night</b><span>Countdown, RSVP, shout wall, money rain</span></button>
         <button onclick="showTab('games')"><span class="ic">🎲</span><b>Games</b><span>Ayo, Whot, dice, coin, guess — win money</span></button>
         <button onclick="showTab('shop')"><span class="ic">🛍️</span><b>Gift Shop</b><span>Christmas + New Year gifts</span></button>
@@ -442,7 +442,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 
   <section class="pane hide" id="p-sim">
     <div class="card">
-      <h2 style="color:#fcd34d;text-align:center">🏡 My House</h2>
+      <h2 style="color:#fcd34d;text-align:center">🏡 Sim Life</h2>
       <p class="muted" style="text-align:center;font-size:13px">Your live avatar, him house, him needs. Keep am happy, send am work, decorate him room.</p>
       <div id="simBody"><p class="muted" style="text-align:center">Loading your Sim…</p></div>
     </div>
@@ -770,13 +770,13 @@ async function sharePlayerCard(btn){
       x.textAlign='center';
     });
     x.fillStyle='#f8fafc';x.font='700 38px "DM Sans",sans-serif';
-    x.fillText('Join me, live your Sim life, collect ₦10,000,000 chop money',W/2,1265);
+    x.fillText('Join me, collect ₦10,000,000 New Year money',W/2,1265);
     x.fillStyle='#94a3b8';x.font='500 32px "DM Sans",sans-serif';
     x.fillText(inviteLink().replace('https://',''),W/2,1315);
     const blob=await new Promise(res=>c.toBlob(res,'image/png'));
     const file=new File([blob],'new-year-vault-card.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Vault Sim Life",text:`🎆 Na me be ${me.username} for Vault Sim Life. Join through my link make we both collect invite bonus: ${inviteLink()}`});
+      await navigator.share({files:[file],title:"New Year Vault",text:`🎆 Na me be ${me.username} for New Year Vault. Join through my link make we both collect invite bonus: ${inviteLink()}`});
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='new-year-vault-card.png';a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -790,8 +790,8 @@ async function copyInvite(){
   catch(e){prompt('Copy your invite link:',inviteLink())}
 }
 async function shareInvite(){
-  const text=`🎆 Join me for Vault Sim Life! Collect ₦10,000,000 New Year money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
-  if(navigator.share){try{await navigator.share({title:"Vault Sim Life",text,url:inviteLink()})}catch(e){}}
+  const text=`🎆 Join me for New Year Vault! Collect ₦10,000,000 New Year money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
@@ -1077,7 +1077,7 @@ async function postShout(){
   try{await vault.postShout(msg);$('xoMsg').value='';SFX.pop();await loadCrossover()}catch(e){toast(e.message,'error')}
 }
 async function shareXo(){
-  const text=`🎆 Crossover Night for Vault Sim Life! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
+  const text=`🎆 Crossover Night for New Year Vault! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
   if(navigator.share){try{await navigator.share({title:'Crossover Night',text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite copied!','success')}catch(e){prompt('Copy:',text)}}
 }
@@ -1443,11 +1443,7 @@ function renderHome(){
   const acts=activity.map(a=>`<div class="chip"><span>${esc(a.text)}</span><span class="muted" style="font-size:11px">${new Date(a.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
     ||`<p class="muted">${L('Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.')}</p>`;
   const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
-  $('homeBody').innerHTML=`<div class="card" style="padding:8px">
-    <div id="city3dHome" style="height:340px;border-radius:16px;overflow:hidden"></div>
-    <p class="muted" style="font-size:12px;text-align:center;margin:8px 0 2px">🌆 Vault City 3D — drag look around · tap building enter · tap person send money</p>
-    <div id="homeNeeds" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px"></div>
-  </div><div class="card" style="text-align:center">
+  $('homeBody').innerHTML=`<div class="card" style="text-align:center">
     <p class="muted" style="font-size:13px">Your balance</p>
     <div style="font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:800;color:#fcd34d">${fmt(me.balance)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
@@ -1523,7 +1519,7 @@ async function avbSave(){
 function renderHomeNeeds(){const el=$('homeNeeds');if(!el||!simData)return;
   const item=(i,v)=>`<span class="chip" style="font-size:12px">${i} ${v}</span>`;
   el.innerHTML=item('😄 Mood',simData.mood)+item('🍗',simData.hunger)+item('😴',simData.energy)+item('🎉',simData.fun)+item('🛁',simData.hygiene)+item('💬',simData.social)
-    +`<button class="ghost" style="font-size:12px" onclick="showTab('sim');loadSim()">🏡 My House</button>`}
+    +`<button class="ghost" style="font-size:12px" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>`}
 function initCityHome(){renderHomeNeeds();const c=$('city3dHome');if(!c||!window.initCity3D||!me)return;initCity3D(c,me,players,a=>{if(a==='work'){showTab('sim');loadSim()}else showTab(a)},id=>openSend({to:id}))}
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
 
@@ -1599,7 +1595,7 @@ function renderCircles(){
         <button class="btn" style="flex:1" ${locked?'':'disabled'} onclick="drawBtn('${c.id}')">Draw names</button>
         <button class="ghost" style="flex:1" onclick="cancelBtn('${c.id}')">Cancel and refund</button></div>`:'';
     const revealBox=mine&&c.status==='drawn'?`<div style="margin-top:10px">${matchCache[c.id]?matchCard(matchCache[c.id]):`<button class="btn" style="width:100%" onclick="revealMatch('${c.id}')">Reveal my match 🎅</button>`}</div>`:'';
-    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Money Circle','Join my Money Circle')} "${c.name}" ${L('in Vault Sim Life. Code','for Vault Sim Life. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
+    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Money Circle','Join my Money Circle')} "${c.name}" ${L('in New Year Vault. Code','for New Year Vault. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
     const status={open:L('open','open'),drawn:L('names drawn','names don come out'),cancelled:L('cancelled','cancelled')}[c.status];
     return `<div class="card" style="text-align:left">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="color:#fcd34d">${esc(c.name)}</h3><span class="muted">Code ${c.code}</span></div>
@@ -2209,7 +2205,7 @@ async function shareReceipt(){
   const g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#2a2107');g.addColorStop(1,'#050505');
   x.fillStyle=g;x.fillRect(0,0,1080,1080);
   x.textAlign='center';
-  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("Vault Sim Life receipt",540,140);
+  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("New Year Vault receipt",540,140);
   x.font='200px sans-serif';x.fillText(r.icon,540,460);
   x.fillStyle='#fde68a';x.font='bold 60px Georgia';x.fillText(r.title,540,580);
   x.fillStyle='#ecfdf5';x.font='44px sans-serif';x.fillText(r.line.slice(0,48),540,680);
@@ -2219,7 +2215,7 @@ async function shareReceipt(){
   const file=new File([blob],'new-year-vault-receipt.png',{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Vault Sim Life",text:`${r.line} ${location.origin}`});
+      await navigator.share({files:[file],title:"New Year Vault",text:`${r.line} ${location.origin}`});
       return;
     }
   }catch(e){if(e&&e.name==='AbortError')return}
@@ -2268,8 +2264,8 @@ function openReceive(){
 }
 async function copyPay(){try{await navigator.clipboard.writeText(payLink());toast('Pay link copied!','success')}catch(e){prompt('Copy your pay link:',payLink())}}
 async function sharePay(){
-  const text=`💸 Send me chop money for Vault Sim Life (@${me.username}): ${payLink()}`;
-  if(navigator.share){try{await navigator.share({title:"Vault Sim Life",text,url:payLink()})}catch(e){}}
+  const text=`💸 Send me chop money for New Year Vault (@${me.username}): ${payLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:payLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Pay message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 let reqTo=null,reqAmt=100000;
@@ -2401,7 +2397,7 @@ authMode('in');
 $('avPick').innerHTML=avatarButtons('av','pickAv');
 $('oAv').innerHTML=avatarButtons('av2','pickAv2');
 </script>
-<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install Vault Sim Life app</button>
+<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install New Year Vault app</button>
 <script>
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block'});
@@ -2411,11 +2407,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script>
 
 <nav id="bottomNav" style="display:none">
-  <button data-btab="home" onclick="showTab('home')"><span class="ic">🌆</span>City</button>
+  <button data-btab="home" onclick="showTab('home')"><span class="ic">🏠</span>Home</button>
   <button data-btab="crossover" onclick="showTab('crossover')"><span class="ic">🎆</span>Crossover</button>
   <button data-btab="games" onclick="showTab('games')"><span class="ic">🎲</span>Games</button>
   <button data-btab="shop" onclick="showTab('shop')"><span class="ic">🛍️</span>Shop</button>
-  <button data-btab="sim" onclick="showTab('sim');loadSim()"><span class="ic">🏡</span>My House</button>
+  <button data-btab="sim" onclick="showTab('sim');loadSim()"><span class="ic">🏡</span>Sim Life</button>
   <button data-btab="inbox" onclick="showTab('inbox')"><span class="ic">📬</span>Inbox</button>
 </nav>
 </body>
