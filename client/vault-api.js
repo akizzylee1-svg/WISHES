@@ -54,6 +54,7 @@ const vault = {
   signOut: () => sb.auth.signOut(),
   setRecoveryCode: (c) => call('set_recovery_code', { p_code:c }),
   resetPassword: (u,c,p) => call('reset_password_with_code', { p_username:u, p_code:c, p_new_password:p }),
+  adminResetPassword: (u,p) => call('admin_reset_password', { p_username:u, p_new_password:p }),
 
   // ---- Profile ----
   updateProfile: (fields) => call('update_profile', {

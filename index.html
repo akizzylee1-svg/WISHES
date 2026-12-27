@@ -1340,6 +1340,11 @@ async function loadAdmin(){
         <input id="adjAmt" type="number" placeholder="amount (+/-)" style="flex:1;min-width:120px">
         <button class="btn" onclick="doAdjust()">Apply</button></div>
       
+      <h3 style="color:#fcd34d;margin-top:16px">🔑 Reset player password</h3>
+      <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">
+        <input id="rstUser" placeholder="username" style="flex:1;min-width:120px">
+        <input id="rstPass" placeholder="new password (8+)" style="flex:1;min-width:120px">
+        <button class="btn" onclick="doAdminReset()">Reset</button></div>
       <h3 style="color:#fcd34d;margin-top:16px">🤖 Betting bot</h3>
       <p class="muted" style="font-size:13px">Bot dey import fixtures (EPL, La Liga, UCL, Serie A, Bundesliga) + settle results automatic when you open app.</p>
       <button class="btn" style="margin:8px 0" onclick="botRun(false)">🤖 Run bot now</button>
@@ -1370,6 +1375,11 @@ async function doAdjust(){const u=$('adjUser').value.trim(),amt=parseInt($('adjA
   if(!confirm(`Adjust @${u} balance by ${fmt(amt)}?`))return;
   try{await vault.adminAdjust(u,amt);toast('Balance adjusted ✅','success');await refresh();loadAdmin()}catch(e){toast(e.message,'error')}}
 
+async function doAdminReset(){const u=$('rstUser').value.trim(),p=$('rstPass').value;
+  if(!u||p.length<8){toast('Enter username + new password (8+).','error');return}
+  if(!confirm('Reset @'+u+' password?'))return;
+  try{await vault.adminResetPassword(u,p);toast('Password reset for @'+u+' 🔑 Tell am the new one.','success')}
+  catch(e){toast(e.message,'error')}}
 // ---------- Solo wager games ----------
 async function playSolo(game,choice){
   const amt=parseInt($('soloAmt').value,10);
