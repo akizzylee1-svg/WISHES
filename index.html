@@ -444,6 +444,23 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
       </div>
       <div id="soloResult" style="margin-top:14px;font-size:18px"></div>
     </div>
+    <div class="card" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">⚔️ PvP Wager vs Friend</h2>
+      <p class="muted" style="font-size:13px">Challenge your guy: dice, coin or rock-paper-scissors. Stake ₦10k–₦2M, winner collect 1.9x. Tie = refund both.</p>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0">
+        <input id="pvpOpp" placeholder="Friend username" style="width:160px;text-align:center">
+        <input id="pvpAmt" type="number" value="100000" min="10000" max="2000000" step="10000" style="width:130px;text-align:center">
+      </div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="challengePvp('dice',null)">🎲 Dice challenge</button>
+        <button class="ghost" onclick="challengePvp('coin','heads')">🪙 Heads</button>
+        <button class="ghost" onclick="challengePvp('coin','tails')">🪙 Tails</button>
+        <button class="ghost" onclick="challengePvp('rps','rock')">✊</button>
+        <button class="ghost" onclick="challengePvp('rps','paper')">✋</button>
+        <button class="ghost" onclick="challengePvp('rps','scissors')">✌️</button>
+      </div>
+      <div id="pvpList" style="margin-top:12px;text-align:left"></div>
+    </div>
   </section>
 
   <section class="pane hide" id="p-sim">
@@ -1301,9 +1318,58 @@ async function playSolo(game,choice){
   }catch(e){box.innerHTML='';toast(e.message,'error')}
 }
 
+
+// ---------- PvP wager ----------
+let pvpData=[];
+async function loadPvp(){try{pvpData=await vault.listPvp()||[]}catch(e){pvpData=[]}renderPvp()}
+function renderPvp(){
+  const el=$('pvpList');if(!el)return;
+  if(!pvpData.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">No challenge yet. Challenge your guy above ⚔️</p>';return}
+  el.innerHTML=pvpData.map(c=>{
+    const icon=c.game==='dice'?'🎲':c.game==='coin'?'🪙':'✊';
+    let line='',btns='';
+    if(c.status==='open'&&!c.mine){
+      line='🔥 <b>@'+esc(c.challenger_name)+'</b> challenge you '+icon+' '+c.game+' for <b class="amt">'+fmt(c.stake)+'</b> — win collect '+fmt(Math.floor(c.stake*1.9));
+      if(c.game==='dice')btns='<button class="btn" style="flex:1" onclick="respondPvp('+c.id+',true,null)">Accept 🎲</button>';
+      else if(c.game==='coin')btns='<button class="btn" style="flex:1" onclick="respondPvp('+c.id+',true,\'heads\')">Heads</button><button class="ghost" style="flex:1" onclick="respondPvp('+c.id+',true,\'tails\')">Tails</button>';
+      else btns='<button class="btn" style="flex:1" onclick="respondPvp('+c.id+',true,\'rock\')">✊</button><button class="ghost" style="flex:1" onclick="respondPvp('+c.id+',true,\'paper\')">✋</button><button class="ghost" style="flex:1" onclick="respondPvp('+c.id+',true,\'scissors\')">✌️</button>';
+      btns+='<button class="ghost" style="flex:1" onclick="respondPvp('+c.id+',false,null)">Decline</button>';
+    }else if(c.status==='open'&&c.mine){
+      line='⏳ You challenge <b>@'+esc(c.opponent_name)+'</b> '+icon+' '+c.game+(c.challenger_choice?' ('+c.challenger_choice+')':'')+' for <b class="amt">'+fmt(c.stake)+'</b> — dey wait';
+      btns='<button class="ghost" style="flex:1" onclick="cancelPvp('+c.id+')">Cancel + refund</button>';
+    }else if(c.status==='done'){
+      const res=c.winner_side==='me'?'<b style="color:#4ade80">You win '+fmt(Math.floor(c.stake*1.9))+' 🎉</b>':c.winner_side==='them'?'<span style="color:#f87171">You lose 😩</span>':'Tie — refund';
+      line=icon+' @'+esc(c.challenger_name)+' vs @'+esc(c.opponent_name)+' · '+esc(c.detail||'')+' · '+res;
+    }else{
+      line=icon+' @'+esc(c.challenger_name)+' vs @'+esc(c.opponent_name)+' · '+c.status;
+    }
+    return '<div class="card" style="padding:12px;margin-top:8px"><p style="margin:0">'+line+'</p>'+(btns?'<div style="display:flex;gap:6px;margin-top:8px">'+btns+'</div>':'')+'</div>';
+  }).join('');
+}
+async function challengePvp(game,choice){
+  const opp=$('pvpOpp').value.trim(),amt=parseInt($('pvpAmt').value,10);
+  if(!opp){toast('Enter friend username.','error');return}
+  if(!amt||amt<10000||amt>2000000){toast('Stake na 10,000 to 2,000,000.','error');return}
+  try{await vault.createPvp(opp,game,amt,choice);SFX.coin();toast('Challenge sent to @'+opp+' ⚔️','success');await refresh();await loadPvp()}
+  catch(e){toast(e.message,'error')}
+}
+async function respondPvp(id,acc,choice){
+  try{const r=await vault.respondPvp(id,acc,choice);
+    if(r.status==='declined')toast('Challenge declined, stake refunded to challenger.','success');
+    else if(r.winner_side==='me'){SFX.fanfare();burst(180);toast(r.detail+' — You win '+fmt(r.payout)+' 🎉','success')}
+    else if(r.winner_side==='tie')toast(r.detail+' — Tie, refund '+fmt(r.payout),'success');
+    else{SFX.error();toast(r.detail+' — You lose 😩','error')}
+    await refresh();await loadPvp();
+  }catch(e){toast(e.message,'error')}
+}
+async function cancelPvp(id){
+  try{await vault.cancelPvp(id);toast('Challenge cancelled, stake refunded.','success');await refresh();await loadPvp()}
+  catch(e){toast(e.message,'error')}
+}
+
 // ---------- Football betting ----------
 let matchData=[];
-async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches();loadSlips()}
+async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches();loadSlips();loadPvp()}
 function renderMatches(){
   const el=$('betList');if(!el||!me)return;
   el.innerHTML=matchData.map(m=>{
