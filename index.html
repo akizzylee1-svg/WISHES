@@ -485,7 +485,7 @@ async function authSubmit(e){
     }
     status('Step 3 of 3: opening the vault…');
     const {data:{session}}=await withTimeout(sb.auth.getSession(),20000,'opening the vault');
-    if(session)await withTimeout(enterApp(session),20000,'opening the vault');
+    if(session)await withTimeout(enterApp(session),45000,'opening the vault');
     $('aErr').textContent='';
   }catch(err){
     signingUp=false;
@@ -527,36 +527,38 @@ async function enterApp(session){
 
 // The circle, leaderboard and gift-pair data can be missing until the v2 database files are applied, so they're optional here.
 const optional=(p,fallback)=>p.then(r=>r).catch(()=>fallback);
+// Slow tables must not block entry: after 12s, fall back to empty and let realtime refresh fill in.
+const timed=(p,ms=12000,fallback={data:[]})=>Promise.race([p,new Promise(r=>setTimeout(()=>r(fallback),ms))]).catch(()=>fallback);
 
 async function refresh(){
   if(!uid)return;
   const [p,pl,g,d,f,a,cat,st,sw,ci,cm,ev,fv,oc,oclaim,jc,jv,sty,inv,req,coal,tc,dp,hg]=await Promise.all([
     sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
-    vault.players(),
-    vault.myGifts(uid),
-    vault.drops(),
-    vault.feed(),
-    vault.myActivity(uid),
-    vault.catalog(),
-    vault.settings(),
-    optional(vault.sweetestBoard().then(d=>({data:d||[]})),{data:[]}),
-    optional(vault.circles(),{data:[]}),
-    optional(vault.circleMembers(),{data:[]}),
-    optional(vault.events(),{data:[]}),
-    optional(vault.factionVotes(),{data:[]}),
-    optional(vault.owambeContribs(),{data:[]}),
-    optional(vault.owambeClaims(uid),{data:[]}),
-    optional(vault.jollofCooks(),{data:[]}),
-    optional(vault.jollofVotes(),{data:[]}),
-    optional(vault.stays(),{data:[]}),
-    optional(vault.invites(),{data:[]}),
-    optional(vault.requests(),{data:[]}),
-    optional(vault.coal(),{data:[]}),
-    optional(vault.todaysChallenges().then(d=>({data:d||[]})),{data:[]}),
-    optional(vault.myProgress(uid),{data:[]}),
-    optional(vault.myHaggles(uid),{data:[]}),
+    timed(vault.players()),
+    timed(vault.myGifts(uid)),
+    timed(vault.drops()),
+    timed(vault.feed()),
+    timed(vault.myActivity(uid)),
+    timed(vault.catalog()),
+    timed(vault.settings()),
+    timed(vault.sweetestBoard().then(d=>({data:d||[]})),{data:[]}),
+    timed(vault.circles(),{data:[]}),
+    timed(vault.circleMembers(),{data:[]}),
+    timed(vault.events(),{data:[]}),
+    timed(vault.factionVotes(),{data:[]}),
+    timed(vault.owambeContribs(),{data:[]}),
+    timed(vault.owambeClaims(uid),{data:[]}),
+    timed(vault.jollofCooks(),{data:[]}),
+    timed(vault.jollofVotes(),{data:[]}),
+    timed(vault.stays(),{data:[]}),
+    timed(vault.invites(),{data:[]}),
+    timed(vault.requests(),{data:[]}),
+    timed(vault.coal(),{data:[]}),
+    timed(vault.todaysChallenges().then(d=>({data:d||[]})),{data:[]}),
+    timed(vault.myProgress(uid),{data:[]}),
+    timed(vault.myHaggles(uid),{data:[]}),
   ]);
-  const core=[p,pl,g,d,f,a,cat,st].find(x=>x.error);
+  const core=[p].find(x=>x.error);
   if(core)throw new Error(core.error.message);
   me=p.data;
   if(!me){showOnboard();return}
