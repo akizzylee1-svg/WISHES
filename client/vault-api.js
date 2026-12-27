@@ -107,7 +107,7 @@ const vault = {
   feedGuest: (guestId, foodId) => call('feed_guest', { p_guest: guestId, p_food: foodId }),
   visitStay: (guestId) => call('visit_stay', { p_guest: guestId }),
   endStay: (guestId) => call('end_stay', { p_guest: guestId }),
-  askMoney: (toId) => call('ask_money', { p_to: toId }),
+  askMoney: (toId, amount) => amount ? call('ask_money_amount', { p_to: toId, p_amount: amount }) : call('ask_money', { p_to: toId }),
   answerRequest: (requestId, pay) => call('answer_request', { p_id: requestId, p_pay: pay }),
   sendChat: (toId, body) => call('send_chat', { p_to: toId, p_body: body }),
 

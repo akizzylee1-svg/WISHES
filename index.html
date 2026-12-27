@@ -30,6 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -322,6 +323,15 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     <label class="muted" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px"><input id="sAnon" type="checkbox" style="width:auto"> Send anonymously as Secret Santa</label>
     <p id="sSum" class="muted" style="margin:10px 0"></p>
     <div style="display:flex;gap:8px"><button class="ghost" style="flex:1;padding:10px" onclick="close_('mSend')">Cancel</button><button class="btn" style="flex:2" onclick="submitSend()">Wrap and send 🎁</button></div>
+  </div>
+</div>
+
+<!-- RECEIVE / REQUEST -->
+<div id="mMoney" class="modal">
+  <div class="card">
+    <h2 id="moneyTitle" style="color:#fcd34d">📥 Receive money</h2>
+    <div id="moneyBody" style="margin-top:10px"></div>
+    <button class="ghost" style="width:100%;margin-top:14px;padding:10px" onclick="close_('mMoney')">Close</button>
   </div>
 </div>
 
@@ -680,6 +690,9 @@ async function enterApp(session){
     subscribe();
     setInterval(tick,1000);
     showTab('home');
+    const pay=new URLSearchParams(location.search).get('pay');
+    if(pay){const t=players.find(p=>p.username.toLowerCase()===pay.toLowerCase()&&p.id!==uid);
+      if(t)setTimeout(()=>openSend({to:t.id}),600);else toast('Pay link person no dey vault yet.','error');}
   }catch(e){
     started=false;
     toast(e.message,'error');
@@ -859,7 +872,15 @@ function renderHome(){
   const acts=activity.map(a=>`<div class="chip"><span>${esc(a.text)}</span><span class="muted" style="font-size:11px">${new Date(a.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
     ||`<p class="muted">${L('Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.')}</p>`;
   const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
-  $('homeBody').innerHTML=`<div class="card">
+  $('homeBody').innerHTML=`<div class="card" style="text-align:center">
+    <p class="muted" style="font-size:13px">Your balance</p>
+    <div style="font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:800;color:#fcd34d">${fmt(me.balance)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+      <button class="btn" style="padding:16px 4px;font-size:16px" onclick="SFX.pop();openSend()">💸<br>Send money</button>
+      <button class="btn" style="padding:16px 4px;font-size:16px" onclick="openReceive()">📥<br>Receive money</button>
+      <button class="btn" style="padding:16px 4px;font-size:16px" onclick="openRequest()">🙏<br>Request money</button>
+    </div>
+  </div><div class="card">
     <div style="display:flex;gap:12px;align-items:center">
       <div>${avHtml(me.avatar,72)}</div>
       <div><h2 style="font-size:28px;color:#fcd34d">${esc(me.username)}</h2><p class="muted">Balance <span class="amt">${fmt(me.balance)}</span></p></div>
@@ -1604,6 +1625,65 @@ function renderBoard(){
 }
 
 // ---------- Send window ----------
+
+function payLink(){return location.origin+location.pathname+'?pay='+encodeURIComponent(me.username)}
+function openReceive(){
+  SFX.pop();
+  $('moneyTitle').textContent='📥 Receive money';
+  $('moneyBody').innerHTML=`
+    <div>${avHtml(me.avatar,72)}</div>
+    <h3 style="color:#fcd34d;font-size:26px;margin:6px 0">@${esc(me.username)}</h3>
+    <p class="muted">Anybody wey open your pay link fit send you chop money sharp sharp.</p>
+    <div id="payQr" style="display:flex;justify-content:center;margin:14px auto;background:#fff;padding:12px;border-radius:14px;width:fit-content"></div>
+    <p style="word-break:break-all;background:rgba(0,0,0,.25);padding:10px;border-radius:10px;font-size:13px">${payLink()}</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" style="flex:1" onclick="sharePay()">Share pay link 📲</button>
+      <button class="ghost" style="flex:1" onclick="copyPay()">Copy link</button>
+    </div>`;
+  open_('mMoney');
+  const q=$('payQr');q.innerHTML='';
+  if(window.QRCode)new QRCode(q,{text:payLink(),width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+  else q.innerHTML='<p class="muted">QR no load, use the link below.</p>';
+}
+async function copyPay(){try{await navigator.clipboard.writeText(payLink());toast('Pay link copied!','success')}catch(e){prompt('Copy your pay link:',payLink())}}
+async function sharePay(){
+  const text=`💸 Send me chop money for Santa's Vault (@${me.username}): ${payLink()}`;
+  if(navigator.share){try{await navigator.share({title:"Santa's Vault",text,url:payLink()})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);toast('Pay message copied!','success')}catch(e){prompt('Copy:',text)}}
+}
+let reqTo=null,reqAmt=100000;
+function openRequest(){
+  SFX.pop();reqTo=null;
+  $('moneyTitle').textContent='🙏 Request money';
+  $('moneyBody').innerHTML=`
+    <span class="label">Who you wan ask?</span>
+    <input id="rSearch" placeholder="Type a username..." autocomplete="off" oninput="renderReqPicker()">
+    <div id="rResults" style="max-height:170px;overflow-y:auto"></div>
+    <div id="rChip" style="margin-top:6px"></div>
+    <span class="label">How much?</span>
+    <div style="display:flex;gap:6px;margin-bottom:6px">${[50000,100000,500000,1000000].map(v=>`<button class="ghost" style="flex:1" onclick="reqAmt=${v};document.getElementById('rAmt').value=${v}">${fmt(v)}</button>`).join('')}</div>
+    <input id="rAmt" type="number" min="1" value="100000" oninput="reqAmt=Number(this.value)">
+    <button class="btn" style="width:100%;margin-top:12px;padding:14px" onclick="submitRequest()">Send request 🙏</button>
+    <p class="muted" style="font-size:12px;margin-top:8px">Dem go see am for their inbox. If dem approve, money land your balance.</p>`;
+  open_('mMoney');renderReqPicker();
+}
+function renderReqPicker(){
+  const to=byId(reqTo);
+  if(to){$('rChip').innerHTML=`<div class="chip"><span>${avHtml(to.avatar)} <b>${esc(to.username)}</b></span><button class="ghost" onclick="reqTo=null;renderReqPicker()">Change</button></div>`;$('rResults').innerHTML='';return}
+  const q=($('rSearch')?.value||'').trim().toLowerCase();
+  $('rChip').innerHTML='';
+  $('rResults').innerHTML=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
+    .map(p=>`<button class="pick" onclick="reqTo='${p.id}';renderReqPicker()"><span>${avHtml(p.avatar)}</span><b>${esc(p.username)}</b></button>`).join('')
+    ||'<p class="muted">No one matches. Check the spelling.</p>';
+}
+async function submitRequest(){
+  if(!reqTo)return toast('Pick who to ask.','error');
+  const amt=Math.floor(Number(reqAmt));
+  if(!(amt>0))return toast('Enter an amount.','error');
+  const name=byId(reqTo)?.username||'them';
+  const r=await act(()=>vault.askMoney(reqTo,amt),`Request sent to ${name}: ${fmt(amt)} 🙏`);
+  if(r.ok)close_('mMoney');
+}
 function openSend({to=null,giftId=null,anon=false}={}){
   SC={to,mode:giftId?'gift':'cash',giftId,amount:100000,hamper:[],fillers:[]};
   $('sSearch').value='';
