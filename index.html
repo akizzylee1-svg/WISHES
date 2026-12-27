@@ -1355,9 +1355,16 @@ function renderOpenBets(){
   const total=singles.length+slips.length;
   if(!total){el.innerHTML='<div class="card" style="padding:12px;margin-bottom:10px;text-align:center"><b>🧾 My Open Bets (0)</b><p class="muted" style="font-size:13px">You no get open bet yet. Tap odds below, place slip, e go show here sharp.</p><button class="ghost" onclick="loadMatches()">🔄 Refresh my bets</button></div>';return}
   let h='<div class="card" style="border:2px solid #4ade80;padding:12px;margin-bottom:10px"><b>🧾 My Open Bets ('+total+')</b> <button class="ghost" style="float:right" onclick="loadMatches()">🔄 Refresh</button>';
-  singles.forEach(m=>{const b=m.my_bet;h+='<div class="chip"><span>⏳ SINGLE: '+esc(m.home)+' vs '+esc(m.away)+' — '+b.pick+' @ '+Number(b.odds).toFixed(2)+' · stake '+fmt(b.amount)+' · fit win <b class="amt">'+fmt(Math.floor(b.amount*b.odds))+'</b></span></div>'});
-  slips.forEach(x=>{h+='<div class="chip"><span>⏳ SLIP '+(x.legs?x.legs.length:0)+' games @ '+Number(x.total_odds).toFixed(2)+' · stake '+fmt(x.amount)+' · fit win <b class="amt">'+fmt(Math.floor(x.amount*x.total_odds))+'</b> — details below matches</span></div>'});
+  singles.forEach(m=>{const b=m.my_bet;const val=Math.floor(b.amount*0.9);h+='<div class="chip"><span>⏳ SINGLE: '+esc(m.home)+' vs '+esc(m.away)+' — '+b.pick+' @ '+Number(b.odds).toFixed(2)+' · stake '+fmt(b.amount)+' · fit win <b class="amt">'+fmt(Math.floor(b.amount*b.odds))+'</b> · 💵 Cash out value '+fmt(val)+'</span></div><div style="display:flex;gap:6px;margin:4px 0 8px"><button class="ghost" style="flex:1" onclick="cashOut(\'bet\','+m.id+',0.25)">Cash 25%</button><button class="ghost" style="flex:1" onclick="cashOut(\'bet\','+m.id+',0.5)">Cash 50%</button><button class="btn" style="flex:1" onclick="cashOut(\'bet\','+m.id+',1)">Cash 100%</button></div>'});
+  slips.forEach(x=>{let prob=1,lost=false;(x.legs||[]).forEach(l=>{if(l.result&&l.result!==l.pick)lost=true;else if(!l.result)prob/=Number(l.odds)});const val=lost?0:Math.floor(x.amount*x.total_odds*prob*0.9);h+='<div class="chip"><span>⏳ SLIP '+(x.legs?x.legs.length:0)+' games @ '+Number(x.total_odds).toFixed(2)+' · stake '+fmt(x.amount)+' · fit win <b class="amt">'+fmt(Math.floor(x.amount*x.total_odds))+'</b>'+(x.cashed_out?' · cashed '+fmt(x.cashed_out):'')+' · 💵 Cash out value '+fmt(val)+'</span></div>'+(val>0?'<div style="display:flex;gap:6px;margin:4px 0 8px"><button class="ghost" style="flex:1" onclick="cashOut(\'slip\','+x.id+',0.25)">Cash 25%</button><button class="ghost" style="flex:1" onclick="cashOut(\'slip\','+x.id+',0.5)">Cash 50%</button><button class="btn" style="flex:1" onclick="cashOut(\'slip\','+x.id+',1)">Cash 100%</button></div>':'')});
   el.innerHTML=h+'</div>';
+}
+async function cashOut(kind,id,f){
+  if(!confirm('Cash out '+Math.round(f*100)+'% of this '+(kind==='slip'?'slip':'bet')+' now? Remaining stake go still run.'))return;
+  try{const r=kind==='slip'?await vault.cashoutSlip(id,f):await vault.cashoutBet(id,f);
+    SFX.coin();burst(100);toast('Cashed out '+fmt(r.paid)+' 💵 Remaining stake '+fmt(r.remaining_amount),'success');
+    await refresh();await loadMatches();
+  }catch(e){toast(e.message,'error')}
 }
 async function loadSlips(){try{slipData=await vault.mySlips()||[]}catch(e){slipData=[]}renderSlips();renderOpenBets()}
 function renderSlips(){

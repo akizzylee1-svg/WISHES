@@ -106,6 +106,8 @@ const vault = {
   placeBet: (m,pick,amt) => call('place_bet', { p_match: m, p_pick: pick, p_amount: amt }),
   placeSlip: (amt,legs) => call('place_slip', { p_amount: amt, p_legs: legs }),
   mySlips: () => call('my_slips'),
+  cashoutBet: (m,f) => call('cashout_bet', { p_match: m, p_fraction: f }),
+  cashoutSlip: (id,f) => call('cashout_slip', { p_slip: id, p_fraction: f }),
   createMatch: (h,aw,ko,oh,od,oa) => call('create_match', { p_home:h, p_away:aw, p_kickoff:ko, p_odds_home:oh, p_odds_draw:od, p_odds_away:oa }),
   settleMatch: (m,r) => call('settle_match', { p_match: m, p_result: r }),
 
