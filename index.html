@@ -138,7 +138,6 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
       <input id="aPass" type="password" autocomplete="current-password">
       <div id="avRow" class="hide">
         <span class="label">Avatar</span>
-    <label class="btn" style="display:inline-block;margin-bottom:8px;cursor:pointer">📸 Upload your avatar<input type="file" accept="image/*" class="hide" onchange="uploadAvatar(this)"></label>
         <div id="avPick" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>
       </div>
       <p id="aErr" class="err"></p>
@@ -346,12 +345,13 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 </div>
 
 <script src="client/vault-api.js"></script>
+<script src="client/avatars.js"></script>
 <script src="client/scene3d.js"></script>
 <script>
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
 const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-US');
-const avHtml=(a,px=22)=>/^(data:|https?:)/.test(a||'')?`<img class="avimg" src="${a}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`;
+const avHtml=(a,px=22)=>{const src=(window.AVATAR_IMGS&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -360,7 +360,6 @@ const open_=id=>$(id).classList.add('open');
 const close_=id=>$(id).classList.remove('open');
 const byId=id=>players.find(p=>p.id===id);
 const G=id=>catalog.find(g=>g.id===id)||{};
-const AVATARS=[['🎅','Lagos Santa'],['🧝','Sparkle elf'],['🦌','Rudolph'],['☃️','Snowman'],['🍗','Turkey'],['🛵','Okada rider'],['🕶️','IJGB'],['💰','Rich Uncle']];
 const FILLERS=['Chin-chin','Agege bread','Groundnut oil','Pure water','Peak milk','Derica rice','Zobo','Gala'];
 let PIDGIN=false; try{PIDGIN=localStorage.getItem('sv_pidgin')==='1'}catch(e){}
 const L=(en,pg)=>PIDGIN?pg:en;
@@ -466,12 +465,12 @@ async function act(fn,msg){
   }
 }
 function avatarButtons(cls,fn){
-  return AVATARS.map(([e,n])=>`<button type="button" class="ghost ${cls}${e==='🎅'?' on':''}" title="${n}" onclick="${fn}(this)">${e}</button>`).join('');
+  return AVATARS.map(([e,n],i)=>`<button type="button" class="ghost ${cls}${i===0?' on':''}" title="${n}" data-av="${e}" onclick="${fn}(this)" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
 }
 
 // ---------- State ----------
 let uid=null, me=null, players=[], gifts=[], drops=[], feedRows=[], activity=[], catalog=[], cfg={}, circles=[], members=[], sweet=[];
-let started=false, signingUp=false, authMd='in', avatar='🎅', avatar2='🎅', vaultSession=null, lastReceipt=null;
+let started=false, signingUp=false, authMd='in', avatar='av1', avatar2='av1', vaultSession=null, lastReceipt=null;
 let SC={}, spinning=false, wRot=0, shopCat='nice', matchCache={};
 let events=[], factionVotes=[];
 let owambeAll=[], myClaims=[], jollofCooks=[], jollofVotes=[], stayList=[], inviteList=[], requestList=[], coalList=[], chatPartner=null, partyTicks=0;
@@ -495,8 +494,8 @@ function authMode(m){
   $('aGo').textContent=m==='up'?'Sign up':'Sign in';
   $('aErr').textContent='';
 }
-function pickAv(el){document.querySelectorAll('.av').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar=el.textContent}
-function pickAv2(el){document.querySelectorAll('.av2').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar2=el.textContent}
+function pickAv(el){document.querySelectorAll('.av').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar=el.dataset.av}
+function pickAv2(el){document.querySelectorAll('.av2').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar2=el.dataset.av}
 
 const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
 async function authSubmit(e){
@@ -732,7 +731,7 @@ function renderHome(){
     ||'<p class="muted">Pin up to 3 gifts in the shop. Anyone who sends you a pinned gift gets a 10% bonus.</p>';
   const acts=activity.map(a=>`<div class="chip"><span>${esc(a.text)}</span><span class="muted" style="font-size:11px">${new Date(a.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
     ||`<p class="muted">${L('Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.')}</p>`;
-  const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')">${e}</button>`).join('');
+  const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
   $('homeBody').innerHTML=`<div class="card">
     <div style="display:flex;gap:12px;align-items:center">
       <div>${avHtml(me.avatar,72)}</div>
@@ -751,17 +750,6 @@ function renderHome(){
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
 }
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
-async function uploadAvatar(input){
-  const file=input.files&&input.files[0]; if(!file)return;
-  try{
-    const bmp=await createImageBitmap(file);
-    const size=160, c=document.createElement('canvas'); c.width=size; c.height=size;
-    const ctx=c.getContext('2d'), scale=Math.max(size/bmp.width,size/bmp.height);
-    ctx.drawImage(bmp,(size-bmp.width*scale)/2,(size-bmp.height*scale)/2,bmp.width*scale,bmp.height*scale);
-    await setAvatar(c.toDataURL('image/jpeg',0.85));
-  }catch(e){toast('That image no work. Try another one.','error')}
-  input.value='';
-}
 
 function renderShop(){
   if(!me)return;
