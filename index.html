@@ -171,6 +171,36 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 .city .walker{position:absolute;bottom:12%;text-align:center;animation:citywalk var(--d,11s) ease-in-out infinite alternate}
 .city .walker small{display:block;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;margin-top:-4px}
 @keyframes citywalk{from{left:2%}to{left:82%}}
+
+/* phone fit */
+html,body{max-width:100%;overflow-x:hidden}
+img,canvas{max-width:100%}
+@media (max-width:640px){
+ .wrap{padding:10px 10px 96px}
+ .card{padding:14px;border-radius:16px}
+ h1{font-size:25px!important}h2{font-size:21px}h3{font-size:17px}
+ #scene3d{height:210px!important}
+ .tabs{margin:10px -10px;padding:8px 10px}
+ .tabs button{padding:8px 11px;font-size:12px}
+ .explore{grid-template-columns:1fr 1fr;gap:8px}
+ .explore button{padding:11px}.explore .ic{font-size:23px}
+ .g2,.g3{grid-template-columns:1fr}
+ #homeBody{grid-template-columns:1fr}
+ .modal{padding:8px;align-items:flex-end}
+ .modal .card{max-width:100%;max-height:94dvh;padding:14px;border-radius:20px 20px 14px 14px}
+ .wheel-wrap{width:min(78vw,260px);height:min(78vw,260px)}
+ .pit{width:11vw;height:11vw;max-width:46px;max-height:46px}
+ .card-btn{width:52px;height:70px}
+ table{font-size:12px!important}
+ #bottomNav{padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+ #bottomNav button{font-size:10px;padding:5px 1px}#bottomNav button .ic{font-size:19px}
+ #installBtn{bottom:84px!important;width:calc(100% - 32px);max-width:340px}
+ .toasts{left:10px;right:10px;max-width:none}
+ input,select{font-size:16px;padding:11px}
+ .btn,.ghost{min-height:42px}
+ .ny-box{min-width:56px}.ny-num{font-size:24px}
+ #xoClock{font-size:38px!important}
+}
 </style>
 </head>
 <body>
