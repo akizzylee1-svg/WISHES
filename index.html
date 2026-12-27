@@ -497,6 +497,25 @@ function authMode(m){
 function pickAv(el){document.querySelectorAll('.av').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar=el.dataset.av}
 function pickAv2(el){document.querySelectorAll('.av2').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar2=el.dataset.av}
 
+const REF_PARAM=new URLSearchParams(location.search).get('ref');
+if(REF_PARAM&&/^[A-Za-z0-9_]{3,20}$/.test(REF_PARAM))localStorage.setItem('vault_ref',REF_PARAM);
+async function claimStoredReferral(){
+  const ref=localStorage.getItem('vault_ref'); if(!ref)return;
+  localStorage.removeItem('vault_ref');
+  try{const amt=await vault.claimReferral(ref);
+    if(Number(amt)>0){toast(`🎉 Invite bonus: ${fmt(amt)} don enter!`,'success');burst(160);await refresh();}
+  }catch(e){/* already claimed / invalid ref: stay quiet */}
+}
+function inviteLink(){return location.origin+location.pathname+'?ref='+encodeURIComponent(me.username)}
+async function copyInvite(){
+  try{await navigator.clipboard.writeText(inviteLink());toast('Invite link copied!','success')}
+  catch(e){prompt('Copy your invite link:',inviteLink())}
+}
+async function shareInvite(){
+  const text=`🎄 Join me for Santa's Vault! Collect ₦10,000,000 Christmas money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
+  if(navigator.share){try{await navigator.share({title:"Santa's Vault",text,url:inviteLink()})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);toast('Invite message copied!','success')}catch(e){prompt('Copy:',text)}}
+}
 const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
 async function authSubmit(e){
   e.preventDefault();
@@ -515,6 +534,7 @@ async function authSubmit(e){
         if(!/already have a profile/i.test(err.message))throw err;
       }
       signingUp=false;
+      await claimStoredReferral();
     }else{
       status('Signing in…');
       await withTimeout(vault.signIn(u,p),20000,'signing in');
@@ -536,6 +556,7 @@ async function finishProfile(){
   const name=$('oUser').value.trim();
   try{
     await vault.createProfile(name,avatar2);
+    await claimStoredReferral();
     await refresh();
     toast(`Welcome, ${name}!`,'success');burst(140);
   }catch(err){
@@ -676,7 +697,7 @@ function applyLang(){
 // ---------- Rendering ----------
 function renderAll(){
   if(!me)return;
-  renderHeader();renderHome();renderShop();renderFind();renderCircles();
+  renderHeader();renderHome();loadRefStats();renderShop();renderFind();renderCircles();
   renderDrops();renderWheel();renderInbox();renderBoard();renderCountdown();renderEvents();
   renderParty();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
   if(chatPartner)loadChat();
@@ -727,6 +748,7 @@ async function claimNewYear(btn){
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
+function loadRefStats(){vault.referralStats().then(r=>{const el=$('refStats');if(el&&r)el.textContent=`${r.invited} friend(s) joined through you · ${fmt(r.earned)} earned from invites`;}).catch(()=>{})}
 function renderHome(){
   const wish=(me.wishlist||[]).map(id=>{const g=G(id);return `<div class="chip"><span>${g.icon||''} ${esc(g.name||id)} <span class="amt">${fmt(g.price)}</span></span><button class="ghost" onclick="togglePin('${id}')">Remove</button></div>`}).join('')
     ||'<p class="muted">Pin up to 3 gifts in the shop. Anyone who sends you a pinned gift gets a 10% bonus.</p>';
@@ -748,6 +770,12 @@ function renderHome(){
     <span class="label">Collection</span><p class="muted">${(me.collection||[]).map(esc).join(', ')||'Nothing yet. Win a Flash drop or open a gift.'}</p>
     <span class="label">Pranks received</span><p class="muted">${(me.pranks||[]).map(esc).join(' · ')||'None so far.'}</p>
   </div>
+  <div class="card"><h3 style="color:#fcd34d">🎁 Invite your people, chop bonus</h3>
+    <p class="muted">Share your link. When friend sign up through am, <b>you collect ₦500,000</b> and <b>them collect ₦250,000</b>.</p>
+    <p style="word-break:break-all;background:rgba(0,0,0,.25);padding:10px;border-radius:10px;font-size:13px">${inviteLink()}</p>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="shareInvite()">Share invite 📲</button>
+    <button class="ghost" style="flex:1" onclick="copyInvite()">Copy link</button></div>
+    <p class="muted" id="refStats" style="margin-top:8px"></p></div>
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
 }
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}

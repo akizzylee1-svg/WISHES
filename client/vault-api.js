@@ -76,6 +76,8 @@ const vault = {
   buyNow: (dropId) => call('buy_drop', { p_drop: dropId }),
   spinWheel: () => call('spin_wheel'),
   claimNewYear: () => call('claim_new_year'),
+  claimReferral: (ref) => call('claim_referral', { p_ref: ref }),
+  referralStats: () => call('referral_stats'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
