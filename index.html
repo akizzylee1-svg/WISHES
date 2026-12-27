@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Santa's Vault</title>
 <meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Secret Santa circles, bid in Flash drops, spin the bonus wheel.">
+<meta name="theme-color" content="#062b22">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/api/icon-192">
+<link rel="apple-touch-icon" href="/api/icon-192">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santa's Vault">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Santa's Vault">
+<meta property="og:title" content="🎄 Santa's Vault — collect ₦10,000,000 Christmas money">
+<meta property="og:description" content="Send gifts and chop money, run Secret Santa circles, spin the bonus wheel. New Year money rain drops Jan 1.">
+<meta property="og:url" content="https://wishes-teal-ten.vercel.app/">
+<meta property="og:image" content="https://wishes-teal-ten.vercel.app/api/og">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎄 Santa's Vault">
+<meta name="twitter:description" content="Collect ₦10,000,000 Christmas money. Send gifts, spin the wheel, chop invite bonus.">
+<meta name="twitter:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1593,6 +1613,14 @@ applyLang();
 authMode('in');
 $('avPick').innerHTML=avatarButtons('av','pickAv');
 $('oAv').innerHTML=avatarButtons('av2','pickAv2');
+</script>
+<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install Santa's Vault app</button>
+<script>
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block'});
+async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('installBtn').style.display='none'}
+window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
