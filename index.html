@@ -2081,6 +2081,45 @@ const barBox=(v,c)=>`<div style="background:#031c15;border-radius:99px;height:10
 function canChat(pid){
   return (me.family||[]).includes(pid)||stayList.some(s=>(s.host_id===uid&&s.guest_id===pid)||(s.guest_id===uid&&s.host_id===pid));
 }
+
+// Lodge vibes (Notdmt idea): AC, house descriptions, activities, heat rash debuff
+const lodgeVibe=()=>{try{return JSON.parse(localStorage.getItem('vault_lodge_vibe')||'{}')}catch(e){return{}}};
+const saveVibe=v=>localStorage.setItem('vault_lodge_vibe',JSON.stringify(v));
+const LODGE_ACTS=[
+ ['tv','📺 Watch TV together','Una dey watch film, AC dey blow, popcorn dey finish small small.'],
+ ['gist','🗣️ Gist for parlour','Gist don enter deep level — laughter dey shake the whole lodge.'],
+ ['cook','🍲 Cook together','Kitchen don smell like party jollof. Una chop belleful.'],
+ ['balcony','🌇 Balcony breeze','Evening breeze for balcony, una dey watch street dey pass.'],
+ ['sleep','🛏️ Rest for bed','AC dey blow as una rest for bed. Body don cool, mind don calm.'],
+ ['game','🎮 Play game','Controller war! Loser go wash plate.'],
+];
+function lodgeAct(key,id){
+  const v=lodgeVibe(); const st=v[key]||{ac:true};
+  const a=LODGE_ACTS.find(x=>x[0]===id);
+  let msg=a?a[2]:'';
+  if(!st.ac && id!=='balcony'){ msg+=' But heat dey worry una — rash don dey show small small 🥵 Turn AC on abeg.'; st.rash=(st.rash||0)+1; }
+  else if(st.ac){ st.rash=0; }
+  st.last=msg; v[key]=st; saveVibe(v); renderParty(); toast(msg);
+}
+function toggleAC(key){
+  const v=lodgeVibe(); const st=v[key]||{ac:true}; st.ac=!st.ac;
+  st.last=st.ac?'❄️ AC don on — room don cold, una fit rest well.':'🥵 AC don off — heat go dey build. Rash fit show if una stay long.';
+  if(st.ac)st.rash=0;
+  v[key]=st; saveVibe(v); renderParty(); toast(st.last);
+}
+function vibeHtml(key){
+  const v=lodgeVibe(); const st=v[key]||{ac:true,rash:0};
+  const desc=st.ac?'❄️ AC dey blow, room cool well well.':'🥵 No AC — heat dey, body dey sweat.';
+  const rash=st.rash?`<p style="color:#fca5a5;font-size:12px;margin:4px 0">🤒 Heat rash debuff x${st.rash} — satisfaction dey drop. Turn AC on make e clear.</p>`:'';
+  return `<div style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px;margin-top:8px">
+    <p class="muted" style="font-size:12px;margin:0">${desc}</p>${rash}
+    ${st.last?`<p style="font-size:13px;margin:6px 0">${esc(st.last)}</p>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button class="ghost" onclick="toggleAC('${key}')">${st.ac?'Turn AC off':'❄️ Turn AC on'}</button>
+      ${LODGE_ACTS.map(a=>`<button class="ghost" onclick="lodgeAct('${key}','${a[0]}')">${a[1]}</button>`).join('')}
+    </div></div>`;
+}
+
 function stayCard(st,asHost){
   const other=asHost?st.guest_id:st.host_id;
   const who=byId(other);
@@ -2090,7 +2129,7 @@ function stayCard(st,asHost){
     <div style="display:flex;justify-content:space-between;gap:8px"><b>${who?avHtml(who.avatar)+' '+esc(who.username):'Someone'}</b><span class="muted" style="font-size:12px">${esc(st.room)}</span></div>
     <p class="muted" style="font-size:12px;margin:8px 0 2px">Hunger ${h}%</p>${barBox(h,'#f97316')}
     <p class="muted" style="font-size:12px;margin:8px 0 2px">Well satisfied ${s}%</p>${barBox(s,'#fcd34d')}
-    ${asHost?`<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${feeds}</div>`:''}
+    ${asHost?`<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${feeds}</div>`:''}${vibeHtml(st.host_id+'_'+st.guest_id)}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button class="ghost" onclick="act(()=>vault.visitStay('${st.guest_id}'),'Visit counted 👋')">👋 Visit</button>
       <button class="ghost" onclick="openChat('${other}')">💬 Chat</button>
