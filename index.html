@@ -1404,10 +1404,30 @@ async function cancelPvp(id){
 
 // ---------- Football betting ----------
 let matchData=[];
+const TEAM_LEAGUE={
+'Arsenal':'Premier League','Man City':'Premier League','Liverpool':'Premier League','Chelsea':'Premier League','Man United':'Premier League','Tottenham':'Premier League','Newcastle':'Premier League','Aston Villa':'Premier League','Brighton':'Premier League','West Ham':'Premier League','Everton':'Premier League',
+'Real Madrid':'La Liga','Barcelona':'La Liga','Atlético Madrid':'La Liga','Real Sociedad':'La Liga','Sevilla':'La Liga','Valencia':'La Liga','Villarreal':'La Liga',
+'Inter':'Serie A','AC Milan':'Serie A','Juventus':'Serie A','Napoli':'Serie A','Roma':'Serie A','Lazio':'Serie A','Atalanta':'Serie A','Fiorentina':'Serie A',
+'Bayern Munich':'Bundesliga','Dortmund':'Bundesliga','Leverkusen':'Bundesliga','RB Leipzig':'Bundesliga','Frankfurt':'Bundesliga','Stuttgart':'Bundesliga','Wolfsburg':'Bundesliga',
+'PSG':'Ligue 1','Marseille':'Ligue 1','Monaco':'Ligue 1','Lille':'Ligue 1','Lyon':'Ligue 1',
+'Ajax':'Eredivisie','PSV':'Eredivisie','Feyenoord':'Eredivisie',
+'Porto':'Portugal','Benfica':'Portugal','Sporting CP':'Portugal',
+'Celtic':'Scotland','Rangers':'Scotland','Galatasaray':'Turkey','Fenerbahce':'Turkey',
+'Al Hilal':'Saudi','Al Nassr':'Saudi','Inter Miami':'MLS','LA Galaxy':'MLS',
+'Flamengo':'Brazil','Palmeiras':'Brazil','Boca Juniors':'Argentina','River Plate':'Argentina',
+'Super Eagles':'National Teams','Black Stars':'National Teams','Bafana Bafana':'National Teams','Atlas Lions':'National Teams','Indomitable Lions':'National Teams','Argentina':'National Teams','France':'National Teams','England':'National Teams','Spain':'National Teams','Brazil':'National Teams','Portugal':'National Teams','Germany':'National Teams','Netherlands':'National Teams','Italy':'National Teams','Belgium':'National Teams','Croatia':'National Teams','Uruguay':'National Teams','Morocco':'National Teams','Senegal':'National Teams','Egypt':'National Teams','Algeria':'National Teams','Mali':'National Teams','South Africa':'National Teams',
+'Eagles FC':'Naija League','Lagos City':'Naija League','Abuja United':'Naija League','PH Sharks':'Naija League','Kano Pillars':'Naija League','Enyimba':'Naija League','Rangers':'Naija League','Shooting Stars':'Naija League','Remo Stars':'Naija League','Plateau United':'Naija League','Bendel Insurance':'Naija League','Akwa United':'Naija League','Lobi Stars':'Naija League'};
+let leagueFilter='All';
+function matchLeague(m){const a=TEAM_LEAGUE[m.home],b=TEAM_LEAGUE[m.away];return a&&a===b?a:'World / Mixed'}
+function setLeague(l){leagueFilter=l;renderMatches()}
+
 async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches();loadSlips();loadPvp()}
 function renderMatches(){
   const el=$('betList');if(!el||!me)return;
-  el.innerHTML=matchData.map(m=>{
+  const leagues=['All',...new Set(matchData.map(matchLeague))];
+  const chips='<div style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px">'+leagues.map(l=>`<button class="ghost ${leagueFilter===l?'on':''}" style="flex:0 0 auto" onclick="setLeague('${l.replace(/'/g,"\'")}')">${l==='All'?'🌍 All':l}</button>`).join('')+'</div>';
+  const shown=leagueFilter==='All'?matchData:matchData.filter(m=>matchLeague(m)===leagueFilter);
+  el.innerHTML=chips+(shown.length?shown.map(m=>{
     const ko=m.kickoff?new Date(m.kickoff).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'TBA';
     const closed=m.result||(m.kickoff&&Date.now()>=Date.parse(m.kickoff));
     const btn=(pick,label,odds)=>`<button class="${(slipSel[m.id]&&slipSel[m.id].pick===pick)?'btn':'ghost'}" style="flex:1" ${closed?'disabled':''} onclick="toggleSlip(${m.id},'${pick}',${Number(odds)})">${label}<br><b>${Number(odds).toFixed(2)}</b></button>`;
@@ -1416,11 +1436,11 @@ function renderMatches(){
     else if(m.my_bet)status=`<p class="muted">Your bet: <b class="amt">${fmt(m.my_bet.amount)}</b> on ${m.my_bet.pick} @ ${Number(m.my_bet.odds).toFixed(2)} — fit win ${fmt(Math.floor(m.my_bet.amount*m.my_bet.odds))}</p>`;
     else if(closed)status='<p class="muted">Match don end — bot dey settle…</p>';
     return `<div class="card" style="padding:12px;text-align:center">
-      <p class="muted" style="font-size:12px">⚽ Ends ${ko} · ${m.bettors} bettor(s) · pool ${fmt(m.pool)}</p>
+      <p class="muted" style="font-size:12px">⚽ ${matchLeague(m)} · Ends ${ko} · ${m.bettors} bettor(s) · pool ${fmt(m.pool)}</p>
       <h3 style="margin:6px 0">${esc(m.home)} <span class="muted">vs</span> ${esc(m.away)}</h3>
       <div style="display:flex;gap:6px">${btn('home','1 · '+esc(m.home),m.odds_home)}${btn('draw','X · Draw',m.odds_draw)}${btn('away','2 · '+esc(m.away),m.odds_away)}</div>
       ${status}</div>`;
-  }).join('')||'<p class="muted" style="text-align:center">No match yet. Bot dey arrange fixtures.</p>';
+  }).join(''):'<p class="muted" style="text-align:center">No match for this league now. Check All 🌍</p>');
   renderSlip();renderOpenBets();
 }
 
