@@ -1690,7 +1690,8 @@ async function togglePin(id){
 function renderFind(){
   if(!me)return;
   const q=$('pSearch').value.trim().toLowerCase();
-  const list=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q));
+  const list=q?players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)):[];
+  if(!q){$('pList').innerHTML='<p class="muted" style="text-align:center;padding:18px">🔎 Search username first — na only person wey you search you fit send gift/money give.</p>';return}
   $('pList').innerHTML=list.map(p=>`<div class="card">
       <div style="display:flex;gap:10px;align-items:center">
         <span>${avHtml(p.avatar,40)}</span>
@@ -2429,7 +2430,7 @@ function renderReqPicker(){
   if(to){$('rChip').innerHTML=`<div class="chip"><span>${avHtml(to.avatar)} <b>${esc(to.username)}</b></span><button class="ghost" onclick="reqTo=null;renderReqPicker()">Change</button></div>`;$('rResults').innerHTML='';return}
   const q=($('rSearch')?.value||'').trim().toLowerCase();
   $('rChip').innerHTML='';
-  $('rResults').innerHTML=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
+  $('rResults').innerHTML=!q?'<p class="muted">🔎 Search username first.</p>':players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
     .map(p=>`<button class="pick" onclick="reqTo='${p.id}';renderReqPicker()"><span>${avHtml(p.avatar)}</span><b>${esc(p.username)}</b></button>`).join('')
     ||'<p class="muted">No one matches. Check the spelling.</p>';
 }
@@ -2457,7 +2458,7 @@ function renderPicker(){
   }else{
     const q=$('sSearch').value.trim().toLowerCase();
     $('sChip').innerHTML='';
-    $('sResults').innerHTML=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
+    $('sResults').innerHTML=!q?'<p class="muted">🔎 Search username first — pick from result before you fit send.</p>':players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
       .map(p=>`<button class="pick" onclick="pickTo('${p.id}')"><span>${avHtml(p.avatar)}</span><b>${esc(p.username)}</b></button>`).join('')
       ||'<p class="muted">No one matches. Check the spelling.</p>';
   }
