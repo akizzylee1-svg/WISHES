@@ -509,12 +509,13 @@ body{padding-bottom:86px}
 
 <script src="client/vault-api.js"></script>
 <script src="client/avatars.js"></script>
+<script src="client/avatar-builder.js"></script>
 <script src="client/scene3d.js"></script>
 <script>
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
 const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-US');
-const avHtml=(a,px=22)=>{const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
+const avHtml=(a,px=22)=>{if(typeof a==='string'&&a.startsWith('cx:')&&window.avbSvg)return window.avbSvg(a,px);const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1368,6 +1369,24 @@ function renderHome(){
     </div>
     <span class="label">Avatar</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${avs}</div>
+
+    <span class="label">🎨 Design your live avatar</span>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div id="avbPreview">${avbSvg('cx:'+avbState().join(','),110)}</div>
+      <div style="display:grid;gap:6px;flex:1;min-width:200px">
+        ${[['Skin tone',0,AVB.skins.map((c,i)=>'Tone '+(i+1))],['Hair style',1,AVB.hairStyles],['Hair colour',2,AVB.hairColors.map((c,i)=>'Colour '+(i+1))],['Outfit',3,AVB.outfitNames],['Accessory',4,AVB.accessories],['Background',5,AVB.bgs.map((c,i)=>'Bg '+(i+1))]].map(([label,idx,names])=>`
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="muted" style="width:92px;font-size:13px">${label}</span>
+          <button class="ghost" onclick="avbCycle(${idx},-1)">◀</button>
+          <b style="flex:1;text-align:center;font-size:13px" id="avbName${idx}">${names[avbState()[idx]%names.length]}</b>
+          <button class="ghost" onclick="avbCycle(${idx},1)">▶</button>
+        </div>`).join('')}
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button class="ghost" style="flex:1" onclick="avbRandom()">🎲 Random</button>
+          <button class="btn" style="flex:1" onclick="avbSave()">Save my avatar ✅</button>
+        </div>
+      </div>
+    </div>
     <span class="label">⭐ Wishlist (max 3)</span>${wish}
     <span class="label">Collection</span><p class="muted">${(me.collection||[]).map(esc).join(', ')||'Nothing yet. Win a Flash drop or open a gift.'}</p>
     <span class="label">Pranks received</span><p class="muted">${(me.pranks||[]).map(esc).join(' · ')||'None so far.'}</p>
@@ -1381,6 +1400,27 @@ function renderHome(){
     <p class="muted" id="refStats" style="margin-top:8px"></p></div>
   ${badgesHtml()}
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
+}
+
+// ---------- Live avatar builder ----------
+function avbState(){if(!window._avb)window._avb=avbParse(me&&me.avatar);return window._avb}
+function avbRefresh(){
+  const d=avbState(),names=[AVB.skins.map((c,i)=>'Tone '+(i+1)),AVB.hairStyles,AVB.hairColors.map((c,i)=>'Colour '+(i+1)),AVB.outfitNames,AVB.accessories,AVB.bgs.map((c,i)=>'Bg '+(i+1))];
+  const pv=$('avbPreview');if(pv)pv.innerHTML=avbSvg('cx:'+d.join(','),110);
+  names.forEach((n,i)=>{const el=$('avbName'+i);if(el)el.textContent=n[d[i]%n.length]});
+}
+function avbCycle(idx,dir){
+  const lens=[AVB.skins.length,AVB.hairStyles.length,AVB.hairColors.length,AVB.outfits.length,AVB.accessories.length,AVB.bgs.length];
+  const d=avbState();d[idx]=(d[idx]+dir+lens[idx])%lens[idx];SFX.pop();avbRefresh();
+}
+function avbRandom(){
+  const lens=[AVB.skins.length,AVB.hairStyles.length,AVB.hairColors.length,AVB.outfits.length,AVB.accessories.length,AVB.bgs.length];
+  window._avb=lens.map(n=>Math.floor(Math.random()*n));SFX.coin();avbRefresh();
+}
+async function avbSave(){
+  const code='cx:'+avbState().join(',');
+  await act(()=>vault.updateProfile({avatar:code}),'Your live avatar don save 🎨');
+  burst(120);
 }
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
 
