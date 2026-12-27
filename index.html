@@ -1559,7 +1559,7 @@ function renderSim(){
 }
 function initCity(){
   const c=$('city3d');if(!c||!window.initCity3D)return;
-  initCity3D(c,me,players,
+  initCity3D(c,me,[],
     a=>{if(a==='work')simAct('work');else showTab(a)},
     id=>openSend({to:id}));
 }
@@ -1660,7 +1660,7 @@ function renderHomeNeeds(){const el=$('homeNeeds');if(!el||!simData)return;
   const item=(i,v)=>`<span class="chip" style="font-size:12px">${i} ${v}</span>`;
   el.innerHTML=item('😄 Mood',simData.mood)+item('🍗',simData.hunger)+item('😴',simData.energy)+item('🎉',simData.fun)+item('🛁',simData.hygiene)+item('💬',simData.social)
     +`<button class="ghost" style="font-size:12px" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>`}
-function initCityHome(){renderHomeNeeds();const c=$('city3dHome');if(!c||!window.initCity3D||!me)return;initCity3D(c,me,players,a=>{if(a==='work'){showTab('sim');loadSim()}else showTab(a)},id=>openSend({to:id}))}
+function initCityHome(){renderHomeNeeds();const c=$('city3dHome');if(!c||!window.initCity3D||!me)return;initCity3D(c,me,[],a=>{if(a==='work'){showTab('sim');loadSim()}else showTab(a)},id=>openSend({to:id}))}
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
 
 function renderShop(){
@@ -2369,7 +2369,7 @@ async function shareReceipt(){
 // ---------- Leaderboards ----------
 function renderBoard(){
   if(!me)return;
-  const byValue=[...players].sort((a,b)=>Number(b.total_sent)-Number(a.total_sent));
+  const byValue=players.filter(p=>Number(p.total_sent)>0||p.id===uid).sort((a,b)=>Number(b.total_sent)-Number(a.total_sent));
   const top=byValue[0];
   const banner=top&&top.id===uid?`<p class="amt" style="font-size:13px;margin-bottom:6px">${L('Top Gifter! Official Detty December MVP.','Odogwu! You finish work this December.')}</p>`:'';
   $('board').innerHTML=banner+`<table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -2379,7 +2379,7 @@ function renderBoard(){
     <tr class="muted"><th align="left">#</th><th align="left">Person</th><th align="right">People gifted</th></tr>
     ${sweet.map((s,i)=>`<tr style="${s.player_id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${avHtml(s.avatar)} ${esc(s.username)}</td><td align="right">${s.people}</td></tr>`).join('')}</table>`
     :`<p class="muted">${L('Nobody has gifted yet.','Nobody don gift yet.')}</p>`;
-  $('feed').innerHTML=feedRows.slice(0,25).map(f=>`<div class="chip">${esc(f.text)}</div>`).join('');
+  $('feed').innerHTML=feedRows.filter(f=>!/joined|sign|welcome/i.test(f.text||'')).slice(0,25).map(f=>`<div class="chip">${esc(f.text)}</div>`).join('');
 }
 
 // ---------- Send window ----------
