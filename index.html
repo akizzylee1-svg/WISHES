@@ -989,7 +989,9 @@ function showTab(t){
   document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.btab===t));
   const active=document.querySelector('.tabbtn.on');if(active)active.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
-  window.scrollTo({top:0,behavior:'smooth'});
+  const sc=document.getElementById('scene3d');if(sc)sc.style.display=t==='home'?'':'none';
+  const cd=document.getElementById('countdown');if(cd)cd.style.display=t==='home'?'':'none';
+  const pane=document.getElementById('p-'+t);if(pane)pane.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function togglePidgin(){
   PIDGIN=!PIDGIN;
