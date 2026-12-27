@@ -87,6 +87,8 @@ const vault = {
   wagerResolution: (id, side, amt) => call('wager_resolution', { p_id: id, p_side: side, p_amount: amt }),
   resolveResolution: (id, kept) => call('resolve_resolution', { p_id: id, p_kept: kept }),
   listResolutions: () => call('list_resolutions'),
+  enterLucky: (n) => call('enter_lucky', { p_number: n }),
+  luckyStatus: () => call('lucky_status'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
