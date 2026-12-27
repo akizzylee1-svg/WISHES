@@ -12,7 +12,7 @@ declare b public.bets%rowtype; m public.bet_matches%rowtype; val bigint; pay big
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
   if p_fraction is null or p_fraction <= 0 or p_fraction > 1 then
-    raise exception 'Cash out fraction na 1% to 100%.'; end if;
+    raise exception 'Cash out fraction no correct.'; end if;
   select * into m from public.bet_matches where id = p_match for update;
   if not found then raise exception 'Match not found.'; end if;
   if m.result is not null then raise exception 'Match don settle, cash out don close.'; end if;
@@ -37,7 +37,7 @@ declare s public.bet_slips%rowtype; prob numeric := 1; val bigint; pay bigint; r
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
   if p_fraction is null or p_fraction <= 0 or p_fraction > 1 then
-    raise exception 'Cash out fraction na 1% to 100%.'; end if;
+    raise exception 'Cash out fraction no correct.'; end if;
   select * into s from public.bet_slips
    where id = p_slip and player_id = auth.uid() for update;
   if not found then raise exception 'Slip not found.'; end if;
