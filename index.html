@@ -406,7 +406,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
         <span class="muted">Stake ₦</span>
         <input id="betAmt" type="number" value="100000" min="10000" max="2000000" step="10000" style="width:140px;text-align:center">
       </div>
-      <div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
+      <div id="openBets"></div><div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
     </div>
     <div class="card" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">🎰 Solo wager games</h2>
@@ -1314,7 +1314,7 @@ function renderMatches(){
       <div style="display:flex;gap:6px">${btn('home','1 · '+esc(m.home),m.odds_home)}${btn('draw','X · Draw',m.odds_draw)}${btn('away','2 · '+esc(m.away),m.odds_away)}</div>
       ${status}</div>`;
   }).join('')||'<p class="muted" style="text-align:center">No match yet. Bot dey arrange fixtures.</p>';
-  renderSlip();
+  renderSlip();renderOpenBets();
 }
 
 let slipSel={}, slipData=[];
@@ -1345,10 +1345,21 @@ async function placeSlipUI(){
     if(legs.length===1)await vault.placeBet(legs[0].match,legs[0].pick,amt);
     else await vault.placeSlip(amt,legs);
     SFX.coin();burst(120);toast(`Slip locked: ${legs.length} game(s), ${fmt(amt)} ⚽`,'success');
-    slipSel={};await refresh();await loadMatches();
+    slipSel={};await refresh();await loadMatches();var ob=$('openBets');if(ob)ob.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){toast(e.message,'error')}
 }
-async function loadSlips(){try{slipData=await vault.mySlips()||[]}catch(e){slipData=[]}renderSlips()}
+function renderOpenBets(){
+  const el=$('openBets');if(!el)return;
+  const singles=(matchData||[]).filter(m=>m.my_bet&&!m.result);
+  const slips=(slipData||[]).filter(x=>x.payout===null||x.payout===undefined);
+  const total=singles.length+slips.length;
+  if(!total){el.innerHTML='<div class="card" style="padding:12px;margin-bottom:10px;text-align:center"><b>🧾 My Open Bets (0)</b><p class="muted" style="font-size:13px">You no get open bet yet. Tap odds below, place slip, e go show here sharp.</p><button class="ghost" onclick="loadMatches()">🔄 Refresh my bets</button></div>';return}
+  let h='<div class="card" style="border:2px solid #4ade80;padding:12px;margin-bottom:10px"><b>🧾 My Open Bets ('+total+')</b> <button class="ghost" style="float:right" onclick="loadMatches()">🔄 Refresh</button>';
+  singles.forEach(m=>{const b=m.my_bet;h+='<div class="chip"><span>⏳ SINGLE: '+esc(m.home)+' vs '+esc(m.away)+' — '+b.pick+' @ '+Number(b.odds).toFixed(2)+' · stake '+fmt(b.amount)+' · fit win <b class="amt">'+fmt(Math.floor(b.amount*b.odds))+'</b></span></div>'});
+  slips.forEach(x=>{h+='<div class="chip"><span>⏳ SLIP '+(x.legs?x.legs.length:0)+' games @ '+Number(x.total_odds).toFixed(2)+' · stake '+fmt(x.amount)+' · fit win <b class="amt">'+fmt(Math.floor(x.amount*x.total_odds))+'</b> — details below matches</span></div>'});
+  el.innerHTML=h+'</div>';
+}
+async function loadSlips(){try{slipData=await vault.mySlips()||[]}catch(e){slipData=[]}renderSlips();renderOpenBets()}
 function renderSlips(){
   const el=$('mySlips');if(!el)return;
   el.innerHTML=slipData.length?'<h3 style="color:#fcd34d">🧾 My slips</h3>'+slipData.map(s=>{
