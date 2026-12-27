@@ -201,6 +201,10 @@ img,canvas{max-width:100%}
  .ny-box{min-width:56px}.ny-num{font-size:24px}
  #xoClock{font-size:38px!important}
 }
+
+/* big balance fit */
+#homeBody .card,#homeBody{max-width:100%}
+@media(max-width:640px){h1,h2{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -633,7 +637,7 @@ img,canvas{max-width:100%}
 <script>
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
-const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-US');
+const fmt=n=>{const v=Number(n)||0,a=Math.abs(v);const sh=(x,u)=>'₦'+(v/x).toFixed(2).replace(/\.00$/,'')+u;if(a>=1e15)return sh(1e15,'Q');if(a>=1e12)return sh(1e12,'T');if(a>=1e9)return sh(1e9,'B');return '₦'+Math.round(v).toLocaleString('en-US')};
 const avHtml=(a,px=22)=>{if(typeof a==='string'&&a.startsWith('cx:')&&window.avbSvg)return window.avbSvg(a,px);const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
