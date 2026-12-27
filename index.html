@@ -1353,8 +1353,14 @@ function cooldownLeft(){
   const last=me?Date.parse(me.last_spin):0;
   return secs*1000-(Date.now()-last);
 }
+const WHEEL_PRIZES=[50000,100000,25000,200000,75000,500000,150000,1000000];
+function wheelLabels(){
+  const w=$('wheel'); if(!w||w.dataset.labels)return; w.dataset.labels='1';
+  w.innerHTML=WHEEL_PRIZES.map((amt,i)=>`<span class="seg" style="transform:rotate(${i*45+22.5}deg)">₦${amt>=1000000?(amt/1000000)+'M':(amt/1000)+'k'}</span>`).join('');
+}
 function renderWheel(){
   if(!me)return;
+  wheelLabels();
   const left=cooldownLeft();
   const nepa=events.some(e=>e.kind==='nepa');
   $('spinBtn').disabled=spinning||left>0||nepa;
@@ -1365,12 +1371,17 @@ async function spin(){
   if(spinning)return;
   if(cooldownLeft()>0)return toast('The wheel is still recharging.','error');
   spinning=true;
-  const i=Math.floor(Math.random()*8),seg=45;
-  wRot+=1800+(360-(i*seg+seg/2))-(wRot%360);
-  $('wheel').style.transform=`rotate(${wRot}deg)`;
-  const wait=new Promise(r=>setTimeout(r,4300));
   const r=await act(()=>vault.spinWheel());
-  await wait;
+  if(r.ok){
+    const mult=Math.min(2,(1+(me.streak||0)*0.1));
+    const base=Number(r.data)/mult;
+    let i=0,best=1e18;
+    WHEEL_PRIZES.forEach((amt,idx)=>{const d=Math.abs(amt-base);if(d<best){best=d;i=idx}});
+    const seg=45;
+    wRot+=1800+(360-(i*seg+seg/2))-(wRot%360);
+    $('wheel').style.transform=`rotate(${wRot}deg)`;
+    await new Promise(res=>setTimeout(res,4300));
+  }
   if(r.ok){toast(`You won ${fmt(r.data)}!`,'success');spray();burst(100)}
   spinning=false;
   renderWheel();
