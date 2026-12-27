@@ -99,6 +99,10 @@ const vault = {
   adminAnnounce: (m) => call('admin_announce', { p_msg: m }),
   latestAnnouncement: () => call('latest_announcement'),
   playSolo: (g,c,amt) => call('play_solo', { p_game: g, p_choice: c, p_amount: amt }),
+  listMatches: () => call('list_matches'),
+  placeBet: (m,pick,amt) => call('place_bet', { p_match: m, p_pick: pick, p_amount: amt }),
+  createMatch: (h,aw,ko,oh,od,oa) => call('create_match', { p_home:h, p_away:aw, p_kickoff:ko, p_odds_home:oh, p_odds_draw:od, p_odds_away:oa }),
+  settleMatch: (m,r) => call('settle_match', { p_match: m, p_result: r }),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
