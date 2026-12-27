@@ -1807,6 +1807,46 @@ plant:['🪴','Plant',100000,'left:16%;bottom:34%'],rug:['🟥','Rug',150000,'le
 console:['🎮','Game console',600000,'right:22%;bottom:8%'],aquarium:['🐠','Aquarium',800000,'left:6%;top:38%'],
 piano:['🎹','Piano',1200000,'right:34%;bottom:16%'],pool:['🏊','Pool',2000000,'left:56%;bottom:30%']};
 async function loadSim(){try{simData=await vault.simStatus()}catch(e){simData=null}renderSim();if(window.renderHomeNeeds)renderHomeNeeds()}
+
+// Sim house guest + AC vibes
+const houseState=()=>{try{return JSON.parse(localStorage.getItem('vault_house')||'{}')}catch(e){return{}}};
+const saveHouse=v=>localStorage.setItem('vault_house',JSON.stringify(v));
+function houseGuest(){const h=houseState();return h.guest?(players||[]).find(p=>p.username.toLowerCase()===String(h.guest).toLowerCase()):null}
+function inviteHouse(){
+  const q=($('houseInvite')||{}).value||''; const name=q.trim().replace(/^@/,'');
+  if(!name)return toast('Type username first.','error');
+  if(me&&name.toLowerCase()===me.username.toLowerCase())return toast('Na your own house be this 😂','error');
+  const found=(players||[]).find(p=>p.username.toLowerCase()===name.toLowerCase());
+  if(!found)return toast('No player with that username. Search exact name.','error');
+  const h=houseState(); h.guest=found.username; h.last='🚪 '+found.username+' don enter your house! Una dey together for Sim side now.'; saveHouse(h);
+  renderSim(); toast(h.last);
+}
+function sendHouseGuestHome(){const h=houseState();const g=h.guest;delete h.guest;h.last=g?('👋 '+g+' don go house.'):'';saveHouse(h);renderSim();toast(h.last||'Guest don go.')}
+function toggleHouseAC(){const h=houseState();h.ac=h.ac===false?true:false;h.last=h.ac?'❄️ AC dey blow as una rest for bed. Room don cold.':'🥵 AC don off — heat dey build, rash fit show.';if(h.ac)h.rash=0;saveHouse(h);renderSim();toast(h.last)}
+function houseAct(id){
+  const h=houseState(); const g=h.guest; const a=LODGE_ACTS.find(x=>x[0]===id);
+  let msg=(g?('You + '+g+': '):'')+(a?a[2]:'');
+  if(h.ac===false&&id!=='balcony'){msg+=' Heat dey worry una — rash don dey show 🥵';h.rash=(h.rash||0)+1}else if(h.ac!==false)h.rash=0;
+  h.last=msg;saveHouse(h);renderSim();toast(msg);
+}
+function houseHtml(){
+  const h=houseState(); const g=houseGuest(); const ac=h.ac!==false;
+  return `<div class="card" style="margin-top:14px;text-align:left">
+    <h3 style="color:#fcd34d;margin:0 0 6px">🏠 House guest + AC</h3>
+    <p class="muted" style="font-size:13px;margin:4px 0">${ac?'❄️ AC dey blow, house cool well well.':'🥵 No AC — heat dey, body dey sweat.'}${g?' <b>'+esc(g.username)+'</b> dey your house with you.':' Invite only one person come your house.'}</p>
+    ${h.rash?`<p style="color:#fca5a5;font-size:12px">🤒 Heat rash debuff x${h.rash} — turn AC on make e clear.</p>`:''}
+    ${h.last?`<p style="font-size:13px;margin:6px 0">${esc(h.last)}</p>`:''}
+    ${g?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="ghost" onclick="toggleHouseAC()">${ac?'Turn AC off':'❄️ Turn AC on'}</button>
+        ${LODGE_ACTS.map(a=>`<button class="ghost" onclick="houseAct('${a[0]}')">${a[1]}</button>`).join('')}
+        <button class="ghost" onclick="sendHouseGuestHome()">👋 Send guest home</button>
+      </div>`
+      :`<div style="display:flex;gap:6px;margin-top:8px"><input id="houseInvite" placeholder="Invite username (one person)" style="flex:1"><button class="btn" onclick="inviteHouse()">Invite</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ghost" onclick="toggleHouseAC()">${ac?'Turn AC off':'❄️ Turn AC on'}</button>
+        ${LODGE_ACTS.map(a=>`<button class="ghost" onclick="houseAct('${a[0]}')">${a[1]}</button>`).join('')}</div>`}
+  </div>`;
+}
+
 function renderSim(){
   const el=$('simBody');if(!el||!me)return;
   if(!simData){el.innerHTML='<p class="muted" style="text-align:center">Sim Life never ready — admin need run sims SQL.</p>';return}
@@ -1821,6 +1861,7 @@ function renderSim(){
     <p class="muted" style="font-size:12px;text-align:center;margin-bottom:10px">🌆 Vault City 3D — drag to look around, tap building to enter, tap person to send money/gift.</p>
     <div class="simroom"><div class="window"></div>${furn}
       <div class="simwalk">${avHtml(me.avatar,110)}</div>
+      ${houseGuest()?`<div style="position:absolute;bottom:18px;right:12%;text-align:center;animation:simwalk 7s ease-in-out infinite alternate">${avHtml(houseGuest().avatar,92)}<div style="background:rgba(0,0,0,.55);border-radius:99px;padding:2px 10px;font-size:12px"><b>${esc(houseGuest().username)}</b> · guest</div></div>`:''}
       <div style="position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px"><b>${esc(me.username)}</b> · ${face} · Mood ${mood}</div>
     </div>
     <div style="margin:14px 0">
@@ -1835,6 +1876,7 @@ function renderSim(){
       <button class="btn" onclick="simAct('chat')">💬 Chat friends</button>
       <button class="btn" ${simData.work_ready?'':'disabled'} onclick="simAct('work')">💼 Go work<br><small>${simData.work_ready?'earn ₦150k–₦450k':'resting…'}</small></button>
     </div>
+    ${houseHtml()}
     <h3 style="color:#fcd34d;margin-top:18px">🛋️ Decorate house</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px">
       ${Object.entries(FURN).map(([k,[icon,name,price]])=>{
