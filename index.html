@@ -1,330 +1,1558 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Santa's Vault</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎅</text></svg>" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <main class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="Santa's Vault home">
-          <span class="brand-mark">🎅</span>
-          <span>Santa's Vault</span>
-        </a>
-        <div class="header-actions">
-          <button class="icon-button" type="button" aria-label="Notifications">🔔</button>
-          <span class="account-label" id="accountLabel">Guest</span>
-          <button class="secondary-button sign-out-button" id="signOut" type="button" hidden>Sign out</button>
-        </div>
-      </header>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa's Vault</title>
+<meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Secret Santa circles, bid in Flash drops, spin the bonus wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;min-height:100vh;background:radial-gradient(circle at top,#0f4c3d 0%,#062b22 45%,#031712 100%)}
+h1,h2,h3{margin:0;font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:-.01em}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px}
+.card{background:rgba(11,59,47,.85);border:1px solid rgba(252,211,77,.22);border-radius:18px;padding:18px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.btn{background:linear-gradient(135deg,#f59e0b,#fcd34d 50%,#d97706);color:#1c1917;font-weight:700;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(245,158,11,.35)}
+.ghost{background:#063328;color:#fde68a;border:1px solid rgba(252,211,77,.35);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:36px}
+.ghost:hover{border-color:#fcd34d}
+.ghost.on{background:#fcd34d;color:#1c1917;font-weight:700}
+input,select{width:100%;background:#031c15;color:#fff;border:1px solid rgba(252,211,77,.35);border-radius:10px;padding:9px 11px;font-size:16px;font-family:inherit}
+.label{display:block;font-size:12px;color:#fde68a;margin:12px 0 6px;text-align:left}
+.muted{color:#a7f3d0;opacity:.85;font-size:13px}
+.amt{color:#fcd34d;font-weight:800}
+.err{color:#fca5a5;font-size:13px;min-height:18px;margin:8px 0;text-align:left}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#063328;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.pick{display:flex;align-items:center;gap:8px;width:100%;background:#031c15;border:1px solid rgba(252,211,77,.2);border-radius:10px;padding:8px;margin-top:6px;color:#fff;cursor:pointer;text-align:left}
+.gift{background:#031c15;border:1px solid rgba(252,211,77,.2);border-radius:12px;padding:8px;color:#fff;cursor:pointer;font-size:12px}
+.gift.on{border-color:#fcd34d;background:#0b3b2f}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch}
+.tabs button{flex:0 0 auto}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.modal .card{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border:2px solid rgba(251,191,36,.6);text-align:center}
+.wrapbox{height:56px;border-radius:12px 12px 0 0}
+.ribbon{height:12px}
+.wrap-red{background:linear-gradient(135deg,#b91c1c,#7f1d1d)}
+.wrap-emerald{background:linear-gradient(135deg,#047857,#064e3b)}
+.wrap-frost{background:linear-gradient(135deg,#0284c7,#1e3a8a)}
+.wrap-candy{background:repeating-linear-gradient(45deg,#dc2626 0 12px,#f8fafc 12px 24px)}
+.wrap-midnight{background:radial-gradient(circle at 20% 30%,#312e81,#0f172a)}
+.ribbon-gold{background:linear-gradient(90deg,#d97706,#fde68a,#d97706)}
+.ribbon-silver{background:linear-gradient(90deg,#94a3b8,#f8fafc,#94a3b8)}
+.ribbon-crimson{background:linear-gradient(90deg,#991b1b,#f87171,#991b1b)}
+.ribbon-mint{background:linear-gradient(90deg,#059669,#a7f3d0,#059669)}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+.shake{animation:shake .65s ease both}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+.spray{position:fixed;top:-40px;font-size:24px;animation:fall 2.4s linear forwards;z-index:80;pointer-events:none}
+.unwrapped{display:block;width:100%;padding:0;background:#0b3b2f;color:#fff;border:2px solid rgba(251,191,36,.7);border-radius:16px;overflow:hidden;text-align:center;cursor:pointer}
+.toasts{position:fixed;top:12px;right:12px;z-index:70;display:flex;flex-direction:column;gap:8px;max-width:320px}
+.toast{padding:10px 12px;border-radius:12px;border:1px solid;font-size:13px;font-weight:600;background:#052e24;animation:toastIn .25s ease-out;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}}
+.wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 18px}
+#wheel{width:100%;height:100%;border-radius:50%;border:8px solid #fcd34d;position:relative;overflow:hidden;transition:transform 4.2s cubic-bezier(.17,.67,.12,.99);background:conic-gradient(#b91c1c 0 45deg,#065f46 45deg 90deg,#d97706 90deg 135deg,#991b1b 135deg 180deg,#047857 180deg 225deg,#b45309 225deg 270deg,#dc2626 270deg 315deg,#064e3b 315deg 360deg)}
+.seg{position:absolute;left:50%;top:calc(50% - 8px);width:50%;height:16px;line-height:16px;transform-origin:0 50%;text-align:right;padding-right:12px;font-weight:800;font-size:11px;color:#fef3c7}
+.ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #fcd34d;z-index:5}
+.room{position:relative;height:200px;border-radius:14px;background:linear-gradient(#1b3b30,#0b2a22);overflow:hidden}
+.floor{position:absolute;left:0;right:0;bottom:0;height:40px;background:#2a1a10}
+.fire{position:absolute;left:12px;bottom:40px;width:90px;height:60px;background:radial-gradient(ellipse at bottom,#f97316,#fbbf24 40%,transparent 70%);border-radius:50% 50% 8px 8px;animation:flicker .6s infinite alternate}
+@keyframes flicker{to{transform:scale(1.08,.94)}}
+.tree{position:absolute;right:16px;bottom:40px;font-size:64px;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(2deg)}}
+.person{position:absolute;bottom:40px;font-size:38px;transition:transform .2s}
+.wave{animation:wave 1s ease-in-out 3}
+@keyframes wave{50%{transform:rotate(-12deg)}}
+.dance{animation:dance .5s ease-in-out 4}
+@keyframes dance{50%{transform:translateY(-14px) rotate(8deg)}}
+.pit{width:46px;height:46px;border-radius:50%;background:#5b3412;border:2px solid #fcd34d;color:#fff;font-weight:800;cursor:pointer}
+.pit:disabled{opacity:.7;cursor:default}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.card-btn{width:58px;height:78px;border-radius:10px;background:#fff8e7;color:#1c1917;border:2px solid #fcd34d;font-weight:800;cursor:pointer}
+.card-btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fcd34d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:480px){.wrap{padding:10px}h1{font-size:24px!important}.modal .card{padding:14px}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr 1fr}.wheel-wrap{width:240px;height:240px}}
 
-      <section class="hero">
-        <div>
-          <p class="eyebrow">Naija Christmas edition</p>
-          <h1>Pick a username and collect <span>₦10,000,000</span> in Christmas money.</h1>
-          <p class="online-status"><span class="online-dot"></span><strong id="onlineCount">0</strong> players online</p>
-        </div>
-        <button class="primary-button" id="openSend" type="button">Send a gift</button>
-      </section>
+/* ---- 3D polish + New Year ---- */
+body{background:radial-gradient(1200px 600px at 50% -10%,#14634d 0%,transparent 60%),radial-gradient(circle at top,#0f4c3d 0%,#062b22 45%,#031712 100%)}
+.grid,.pane{perspective:1100px}
+.card{background:linear-gradient(160deg,rgba(18,84,66,.92),rgba(7,44,34,.92));transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
+.card:hover{box-shadow:0 22px 44px rgba(0,0,0,.45),0 0 0 1px rgba(252,211,77,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn{box-shadow:0 6px 0 #92400e,0 14px 24px rgba(0,0,0,.35);transition:transform .12s ease,box-shadow .12s ease}
+.btn:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 #92400e,0 8px 14px rgba(0,0,0,.35)}
+.ghost{transition:transform .15s ease,border-color .15s ease}
+.ghost:hover{transform:translateY(-2px)}
+h1{background:linear-gradient(180deg,#fef3c7,#fcd34d 55%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+@keyframes floaty{50%{transform:translateY(-8px) rotate(-3deg)}}
+.floaty{display:inline-block;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+#shopGrid .card div:first-of-type{filter:drop-shadow(0 12px 12px rgba(0,0,0,.55))}
+.ny-boxes{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.ny-box{min-width:64px;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#0b3b2f 49%,#062b22 50%);border:1px solid rgba(252,211,77,.45);box-shadow:0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transform:rotateX(8deg)}
+.ny-num{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:800;color:#fcd34d;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.ny-lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a7f3d0;margin-top:4px}
+.ny-claim{font-size:16px;padding:14px 22px;border-radius:16px}
+.ny-glow{animation:nyGlow 1.6s ease-in-out infinite}
+@keyframes nyGlow{50%{box-shadow:0 6px 0 #92400e,0 0 34px rgba(252,211,77,.75)}}
 
-      <div class="dashboard-grid">
-        <aside class="profile-column">
-          <section class="card profile-card">
-            <div class="profile-heading">
-              <div class="avatar">🎅</div>
-              <div>
-                <h2>Akizzy</h2>
-                <p>Balance <strong id="balance">₦807,000</strong></p>
-              </div>
-            </div>
-            <div class="stat-grid">
-              <div><span>Total sent</span><strong id="totalSent">₦0</strong></div>
-              <div><span>Total received</span><strong id="totalReceived">₦0</strong></div>
-              <div><span>Nice streak</span><strong id="niceStreak">0 🔥</strong></div>
-              <div><span>Naughty points</span><strong id="naughtyPoints">0 🪨</strong></div>
-            </div>
-            <p class="prank-badges" id="prankBadges">No prank badges yet.</p>
-          </section>
+#scene3d{height:340px;border-radius:20px;overflow:hidden;margin-top:12px;position:relative;background:radial-gradient(700px 300px at 50% 0%,rgba(52,211,153,.28),transparent 65%),linear-gradient(180deg,#08382a,#04231a);border:1px solid rgba(252,211,77,.35);box-shadow:0 24px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+#scene3d canvas{display:block}
+.scene-cap{position:absolute;left:14px;bottom:10px;font-family:Fraunces,Georgia,serif;font-weight:800;color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.8);font-size:18px;pointer-events:none}
+@media (max-width:480px){#scene3d{height:270px}}
+/* richer surfaces */
+.tabs button{border-radius:999px;padding:8px 14px}
+#shopGrid .card{background:linear-gradient(165deg,rgba(20,92,72,.95),rgba(6,38,29,.95))}
+.chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px rgba(0,0,0,.25)}
+input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+.avimg{border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(252,211,77,.7);box-shadow:0 6px 14px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="toasts" id="toasts"></div>
 
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Wishlist</p>
-                <h2>Pin up to 3 gifts</h2>
-              </div>
-              <button class="text-button" id="editWishlist" type="button">Edit</button>
-            </div>
-            <ul class="feature-list" id="wishlistList"></ul>
-            <label class="feature-control">
-              <span>Choose up to 3 nice-list gifts</span>
-              <select id="wishlistPicker" multiple size="4" aria-label="Wishlist gifts"></select>
-            </label>
-            <button class="secondary-button" id="saveWishlist" type="button">Save wishlist</button>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Today's challenges</p>
-                <h2>Finish them for chop money</h2>
-              </div>
-            </div>
-            <ul class="challenge-list" id="challengeList"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Recent activity</p>
-                <h2>Latest transactions</h2>
-              </div>
-            </div>
-            <ul class="activity-list" id="activityList"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Inbox</p>
-                <h2>Gifts and money sent to you</h2>
-              </div>
-            </div>
-            <ul class="inbox-list" id="inboxList"></ul>
-          </section>
-        </aside>
-
-        <div class="main-column">
-          <section class="card send-card" id="send">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Send</p>
-                <h2>Find a player</h2>
-              </div>
-            </div>
-            <div class="send-grid">
-              <div class="wide send-modes" role="group" aria-label="Choose what to send">
-                <button class="secondary-button active" id="modeGift" type="button" aria-pressed="true">🎁 Gift</button>
-                <button class="secondary-button" id="modeCash" type="button" aria-pressed="false">💸 Send money</button>
-              </div>
-              <label>
-                <span>Find a person</span>
-                <input id="personSearch" type="search" placeholder="Search by username" autocomplete="off" list="playerNames" />
-                <datalist id="playerNames"></datalist>
-                <small class="field-hint" id="recipientStatus" aria-live="polite">Create another local player to try gifting.</small>
-              </label>
-              <label id="cashAmountField" hidden>
-                <span>Amount to send</span>
-                <input id="cashAmount" type="number" min="1" step="1" max="10000000" placeholder="Enter amount in naira" inputmode="numeric" />
-              </label>
-              <label>
-                <span>Wrapping paper</span>
-                <select id="paperSelect">
-                  <option>Classic red</option>
-                  <option>Ankara gold</option>
-                  <option>Snow white</option>
-                  <option>Jollof party</option>
-                </select>
-              </label>
-              <label class="wide">
-                <span>Note</span>
-                <textarea id="giftNote" rows="3" maxlength="200" placeholder="Add a festive note"></textarea>
-              </label>
-            </div>
-            <label class="checkbox-row">
-              <input id="anonymous" type="checkbox" />
-              <span>Send anonymously as Secret Santa</span>
-            </label>
-            <button class="primary-button" id="sendGift" type="button" disabled>Choose a gift</button>
-            <p class="privacy-note">Sending debits your balance right away. The recipient claims cash or adds a gift to their collection by opening it. Notes are visible to both players.</p>
-          </section>
-
-          <section class="card shop-card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Christmas shop</p>
-                <h2>Pick a gift</h2>
-              </div>
-            </div>
-            <div class="shop-grid" id="shop"></div>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Live auction</p>
-                <h2>Flash drops</h2>
-              </div>
-              <button class="secondary-button" id="createDrop" type="button">Start a drop</button>
-            </div>
-            <p class="muted">Your bid is reserved while you lead; it is refunded if you are outbid.</p>
-            <div class="feature-list" id="dropList"></div>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Owambe fund</p>
-                <h2>Chip in toward the Christmas owambe</h2>
-              </div>
-              <strong id="owambeTotal">₦0 of ₦20,000,000</strong>
-            </div>
-            <div class="progress"><span id="owambeProgress"></span></div>
-            <p class="muted" id="owambeContributed">You've chipped in ₦0</p>
-            <div class="inline-controls">
-              <input id="owambeAmount" type="number" min="1" step="1000" placeholder="Contribution amount" aria-label="Owambe contribution amount" />
-              <button class="secondary-button" id="chipOwambe" type="button">Chip in</button>
-              <button class="text-button" id="claimOwambe" type="button" hidden>Claim 10% thank-you</button>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Jollof cook-off</p>
-                <h2>Cook a pot for ₦500,000</h2>
-              </div>
-            </div>
-            <button class="secondary-button" id="cookJollof" type="button">Cook a pot</button>
-            <div class="feature-list" id="jollofList"></div>
-          </section>
-        </div>
-
-        <aside class="side-column">
-          <section class="card wheel-card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Bonus wheel</p>
-                <h2>Spin for a surprise</h2>
-              </div>
-            </div>
-            <div class="wheel" id="wheel">
-              <span>🎁</span>
-            </div>
-            <button class="primary-button" id="spinWheel" type="button">Spin · 1x</button>
-            <p class="muted" id="spinStatus">Next spin in 7:52</p>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Nice list</p>
-                <h2>Top givers</h2>
-              </div>
-            </div>
-            <table>
-              <thead><tr><th>#</th><th>Person</th><th>Sent</th><th>Balance</th></tr></thead>
-              <tbody id="leaderboard"></tbody>
-            </table>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Gist</p>
-                <h2>Vault activity</h2>
-              </div>
-            </div>
-            <ul class="gist-list" id="gist"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Family circle</p>
-                <h2>Add up to 8 people</h2>
-              </div>
-            </div>
-            <div class="inline-controls">
-              <input id="familySearch" type="search" placeholder="Search username" autocomplete="off" aria-label="Search family member" />
-              <button class="secondary-button" id="addFamily" type="button">Add</button>
-            </div>
-            <ul class="feature-list" id="familyList"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Holiday lodge</p>
-                <h2>Host a friend</h2>
-              </div>
-            </div>
-            <div class="inline-controls">
-              <input id="lodgeSearch" type="search" placeholder="Guest username" autocomplete="off" aria-label="Search lodge guest" />
-              <button class="secondary-button" id="inviteLodge" type="button">Invite</button>
-            </div>
-            <ul class="feature-list" id="lodgeInvites"></ul>
-            <ul class="feature-list" id="lodgeStays"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Family & lodge chat</p>
-                <h2>Send a message</h2>
-              </div>
-            </div>
-            <label class="feature-control">
-              <span>Chat with</span>
-              <select id="chatPartner"><option value="">Add family or join a lodge first</option></select>
-            </label>
-            <ul class="feature-list chat-list" id="chatMessages"></ul>
-            <div class="inline-controls">
-              <input id="chatMessage" type="text" maxlength="200" placeholder="Say something nice…" aria-label="Chat message" />
-              <button class="secondary-button" id="sendChat" type="button">Send</button>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Coal pot</p>
-                <h2>For the naughtiest player</h2>
-              </div>
-              <strong id="coalPotTotal">₦0</strong>
-            </div>
-            <p class="muted" id="coalPotStatus">The coal pot settles after Christmas.</p>
-            <button class="secondary-button" id="settleCoal" type="button">Check settlement</button>
-          </section>
-
-          <section class="card">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">Your collection</p>
-                <h2>Opened gifts</h2>
-              </div>
-            </div>
-            <ul class="collection-list" id="collectionList"></ul>
-          </section>
-        </aside>
+<!-- SIGN IN / SIGN UP -->
+<section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
+  <div class="card" style="text-align:center">
+    <div class="floaty" style="font-size:56px">🎅</div>
+    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">Santa's Vault</h1>
+    <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
+      <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
+      <button id="tabUp" class="ghost" onclick="authMode('up')">Sign up</button>
+    </div>
+    <form onsubmit="authSubmit(event)" style="text-align:left">
+      <span class="label">Username</span>
+      <input id="aUser" maxlength="20" autocomplete="username" placeholder="e.g. AuntyJollof">
+      <span class="label">Password (at least 8 characters)</span>
+      <input id="aPass" type="password" autocomplete="current-password">
+      <div id="avRow" class="hide">
+        <span class="label">Avatar</span>
+        <div id="avPick" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>
       </div>
-    </main>
-    <dialog class="player-dialog auth-dialog" id="authDialog" aria-labelledby="authTitle">
-      <div class="dialog-heading">
-        <div>
-          <p class="card-kicker">Join the vault</p>
-          <h2 id="authTitle">Sign in or create a player</h2>
-        </div>
+      <p id="aErr" class="err"></p>
+      <button id="aGo" class="btn" style="width:100%">Sign in</button>
+    </form>
+  </div>
+</section>
+
+<!-- FINISH PROFILE (signed in, no profile yet) -->
+<section id="onboardScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
+  <div class="card" style="text-align:center">
+    <h2 style="color:#fcd34d">Finish your profile</h2>
+    <p class="muted">Pick the name people will see in the vault.</p>
+    <span class="label">Username</span>
+    <input id="oUser" maxlength="20">
+    <span class="label">Avatar</span>
+    <div id="oAv" class="grid" style="grid-template-columns:repeat(4,1fr)"></div>
+    <p id="oErr" class="err"></p>
+    <button class="btn" style="width:100%" onclick="finishProfile()">Enter the vault 🎄</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>
+  </div>
+</section>
+
+<!-- THE APP -->
+<main id="appScreen" class="wrap hide">
+  <header class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+    <div>
+      <h1 style="font-size:30px;color:#fcd34d">🎄 Santa's Vault</h1>
+      <p class="muted" data-en="Naija Christmas edition" data-pg="Naija Christmas, we dey" style="font-size:11px">Naija Christmas edition</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="ghost" id="hBal"></span>
+      <span class="ghost" id="hUser"></span>
+      <button class="ghost" id="pgBtn" onclick="togglePidgin()">🇳🇬 Pidgin</button>
+      <button class="ghost" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <div id="scene3d"><div class="scene-cap">🎄 Santa's Vault</div></div>
+  <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
+  <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
+
+  <nav class="tabs">
+    <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
+    <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
+    <button class="ghost tabbtn" data-tab="find" data-en="🔎 Find people" data-pg="🔎 Find pipo" onclick="showTab('find')">🔎 Find people</button>
+    <button class="ghost tabbtn" data-tab="circles" data-en="🎁 Circles" data-pg="🎁 Circles" onclick="showTab('circles')">🎁 Circles</button>
+    <button class="ghost tabbtn" data-tab="party" data-en="🎉 Party" data-pg="🎉 Party" onclick="showTab('party')">🎉 Party</button>
+    <button class="ghost tabbtn" data-tab="flash" data-en="⚡ Flash drops" data-pg="⚡ Flash drops" onclick="showTab('flash')">⚡ Flash drops</button>
+    <button class="ghost tabbtn" data-tab="wheel" data-en="🎡 Wheel" data-pg="🎡 Wheel" onclick="showTab('wheel')">🎡 Wheel</button>
+    <button class="ghost tabbtn" data-tab="inbox" onclick="showTab('inbox')"><span data-en="📬 Inbox" data-pg="📬 Inbox">📬 Inbox</span> <span id="inBadge" class="amt"></span></button>
+    <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
+    <button class="ghost tabbtn" data-tab="board" data-en="🏆 Leaderboard" data-pg="🏆 Who dey win" onclick="showTab('board')">🏆 Leaderboard</button>
+  </nav>
+
+  <section class="pane" id="p-home"><div id="roomBox" class="card" style="margin-bottom:12px"></div><div id="homeBody" class="grid"></div><div id="dailyBox" class="card" style="margin-top:12px"></div></section>
+
+  <section class="pane hide" id="p-shop">
+    <div id="shopCats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"></div>
+    <div id="shopGrid" class="grid g3"></div>
+  </section>
+
+  <section class="pane hide" id="p-find">
+    <div class="card">
+      <h2 style="color:#fcd34d" data-en="Find a person" data-pg="Find pipo">Find a person</h2>
+      <input id="pSearch" placeholder="Search usernames..." autocomplete="off" oninput="renderFind()" style="margin-top:8px">
+    </div>
+    <div id="pList" class="grid g2" style="margin-top:12px"></div>
+  </section>
+
+  <section class="pane hide" id="p-circles">
+    <div class="card">
+      <h2 style="color:#fcd34d">🎁 Secret Santa circles</h2>
+      <p class="muted" id="circleSub" data-en="Pledge game money before the deadline. Names are drawn after it, so nobody is left empty-handed." data-pg="No dulling—start circle with your squad, pledge small small, names go draw after deadline.">Pledge game money before the deadline. Names are drawn after it, so nobody is left empty-handed.</p>
+      <span class="label">Start a circle</span>
+      <input id="cName" maxlength="40" placeholder="e.g. Uniben Squad '26">
+      <span class="label">Budget per person</span>
+      <select id="cBudget"><option value="500000">₦500,000</option><option value="1000000" selected>₦1,000,000</option><option value="2500000">₦2,500,000</option></select>
+      <span class="label">Pledge deadline</span>
+      <input id="cLock" type="datetime-local">
+      <span class="label">Draw date</span>
+      <input id="cDraw" type="datetime-local">
+      <button class="btn" style="width:100%;margin-top:10px" onclick="makeCircle()">Create circle</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <span class="label">Join with a code</span>
+      <div style="display:flex;gap:6px"><input id="jCode" maxlength="6" placeholder="6-character code" style="text-transform:uppercase"><button class="btn" onclick="joinCircleBtn()">Join</button></div>
+    </div>
+    <div id="circleList" class="grid" style="margin-top:12px"></div>
+  </section>
+
+  <section class="pane hide" id="p-flash">
+    <p class="muted" style="margin-bottom:10px">Bids don't lock your money. You pay only if you're still the top bid when the timer ends.</p>
+    <div id="drops" class="grid g3"></div>
+    <div style="margin-top:12px"><button class="ghost" id="newDropBtn" onclick="act(()=>vault.openDrop(),'New drop is live!')">+ Open a new drop</button></div>
+  </section>
+
+  <section class="pane hide" id="p-wheel">
+    <div class="card" style="text-align:center;max-width:420px;margin:0 auto">
+      <h2 style="color:#fcd34d">🎡 Bonus wheel</h2>
+      <p class="muted">Your streak boosts your win, up to 2.0x. One spin every 10 minutes.</p>
+      <div class="wheel-wrap"><div class="ptr"></div><div id="wheel"></div></div>
+      <p id="cool" class="muted"></p>
+      <button id="spinBtn" class="btn" style="margin-top:8px" onclick="spin()">Spin for chop money ✨</button>
+    </div>
+  </section>
+
+  <section class="pane hide" id="p-inbox">
+    <div id="requests" class="grid" style="margin-bottom:12px"></div>
+    <div id="invites" class="grid" style="margin-bottom:12px"></div>
+    <div id="inNew" class="grid g3"></div>
+    <p id="inEmpty" class="muted hide" style="text-align:center;margin:30px 0" data-en="Your stocking is empty. Send someone chop money or a gift and it will show up here." data-pg="No worry, your own Santa dey traffic.">Your stocking is empty.</p>
+  </section>
+
+  <section class="pane hide" id="p-party">
+    <div id="lodgeBox" class="card"></div>
+    <div id="owambeBox" class="card" style="margin-top:12px"></div>
+    <div id="jollofBox" class="card" style="margin-top:12px"></div>
+    <div id="familyBox" class="card" style="margin-top:12px"></div>
+  </section>
+
+  <section class="pane hide" id="p-games">
+    <div class="card">
+      <h2 style="color:#fcd34d">🎲 Holiday games</h2>
+      <p class="muted" style="font-size:13px">Play the computer. Three wins a day per game pay ₦100,000 each.</p>
+      <div style="display:flex;gap:8px;margin:10px 0"><button class="ghost on" id="gAyo" onclick="pickGame('ayo')">Ayo Olopon</button><button class="ghost" id="gWhot" onclick="pickGame('whot')">Whot</button></div>
+      <p class="muted" id="gameRules" style="font-size:12px"></p>
+      <div id="gameBox" style="margin-top:10px;text-align:center"></div>
+    </div>
+  </section>
+
+  <section class="pane hide" id="p-board" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+    <div class="card"><h2 style="color:#fcd34d;margin-bottom:6px" data-en="🏆 Biggest Odogwu" data-pg="🏆 Biggest Odogwu">🏆 Biggest Odogwu</h2><p class="muted" style="font-size:12px;margin-bottom:8px" data-en="Top gifters by value sent." data-pg="Who send the most money.">Top gifters by value sent.</p><div id="board"></div></div>
+    <div class="card"><h2 style="color:#fcd34d;margin-bottom:6px" data-en="💌 Sweetest Surprise" data-pg="💌 Sweetest Surprise">💌 Sweetest Surprise</h2><p class="muted" style="font-size:12px;margin-bottom:8px" data-en="Most different people gifted, not the biggest spend." data-pg="Who gift the most people, no be only big money.">Most different people gifted, not the biggest spend.</p><div id="sweet"></div></div>
+    <div class="card"><h2 style="color:#fcd34d;margin-bottom:8px">🪙 Coal pot</h2><div id="coal"></div></div>
+    <div class="card"><h2 style="color:#fcd34d;margin-bottom:8px" data-en="🔔 Gist" data-pg="🔔 Gist">🔔 Gist</h2><div id="feed" class="grid" style="gap:6px"></div></div>
+  </section>
+</main>
+
+<!-- SEND -->
+<div id="mSend" class="modal">
+  <div class="card">
+    <h2 style="color:#fcd34d">🎁 Send</h2>
+    <span class="label">Find a person by username</span>
+    <input id="sSearch" placeholder="Type a username..." autocomplete="off" oninput="renderPicker()">
+    <div id="sResults" style="max-height:170px;overflow-y:auto"></div>
+    <div id="sChip" style="margin-top:6px"></div>
+    <div id="sOpts" style="text-align:left"></div>
+    <span class="label">Wrapping paper</span>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+      <select id="sWrap"><option value="wrap-red">Classic Red</option><option value="wrap-emerald">Emerald Gold</option><option value="wrap-frost">Frost Blue</option><option value="wrap-candy">Candy Cane</option><option value="wrap-midnight">Midnight Star</option></select>
+      <select id="sRib"><option value="ribbon-gold">Gold ribbon</option><option value="ribbon-silver">Silver ribbon</option><option value="ribbon-crimson">Crimson ribbon</option><option value="ribbon-mint">Mint ribbon</option></select>
+    </div>
+    <span class="label">Note</span>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px">
+      <button class="ghost" onclick="$('sNote').value='Merry Christmas o! 🎄'">Merry Christmas o! 🎄</button>
+      <button class="ghost" onclick="$('sNote').value='Compliments of the season 🎁'">Compliments of the season</button>
+      <button class="ghost" onclick="$('sNote').value='God bless you well well 🙏'">God bless you well well 🙏</button>
+    </div>
+    <input id="sNote" maxlength="100" placeholder="Your own note (optional)">
+    <label class="muted" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px"><input id="sAnon" type="checkbox" style="width:auto"> Send anonymously as Secret Santa</label>
+    <p id="sSum" class="muted" style="margin:10px 0"></p>
+    <div style="display:flex;gap:8px"><button class="ghost" style="flex:1;padding:10px" onclick="close_('mSend')">Cancel</button><button class="btn" style="flex:2" onclick="submitSend()">Wrap and send 🎁</button></div>
+  </div>
+</div>
+
+<!-- HAGGLE -->
+<div id="mHaggle" class="modal">
+  <div class="card">
+    <h2 style="color:#fcd34d">🤝 Last price?</h2>
+    <p id="hgName" class="muted"></p>
+    <p class="muted" style="font-size:13px">Tap Make offer when the marker is in the green zone.</p>
+    <div style="position:relative;height:28px;background:#031c15;border-radius:99px;margin:18px 0;overflow:hidden">
+      <div style="position:absolute;left:40%;width:20%;top:0;bottom:0;background:#15803d"></div>
+      <div id="hgMark" style="position:absolute;top:-4px;bottom:-4px;width:6px;background:#fcd34d;border-radius:3px;left:0"></div>
+    </div>
+    <p id="hgMsg" class="err"></p>
+    <div style="display:flex;gap:8px"><button class="ghost" style="flex:1" onclick="closeHaggle()">Close</button><button class="btn" style="flex:2" onclick="offerBtn()">Make offer</button></div>
+  </div>
+</div>
+
+<!-- PRIVATE CHAT -->
+<div id="mChat" class="modal">
+  <div class="card" style="text-align:left;display:flex;flex-direction:column;max-height:88vh">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="chatTitle" style="color:#fcd34d;font-size:22px"></h2><button class="ghost" onclick="closeChat()">Close</button></div>
+    <p style="background:#3b1d0a;color:#fed7aa;border-radius:10px;padding:8px;font-size:12px;margin:8px 0">Only the two of you can read this. Keep it festive.</p>
+    <div id="chatMsgs" style="display:flex;flex-direction:column;gap:6px;min-height:200px;max-height:50vh;overflow-y:auto"></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><input id="chatIn" maxlength="200" placeholder="Say something nice..." onkeydown="if(event.key==='Enter')sendChatBtn()"><button class="btn" onclick="sendChatBtn()">Send</button></div>
+  </div>
+</div>
+
+<!-- REVEAL -->
+<div id="mReveal" class="modal">
+  <div class="card">
+    <div id="rvWrap" class="wrapbox"></div>
+    <div id="rvRib" class="ribbon"></div>
+    <div id="rvIcon" style="font-size:64px;margin-top:10px"></div>
+    <h2 id="rvTitle" style="color:#fcd34d;margin:6px 0"></h2>
+    <p id="rvFrom" class="muted"></p>
+    <p id="rvVal" class="amt" style="margin:8px 0"></p>
+    <p id="rvNote" class="muted" style="font-style:italic;background:#031c15;border-radius:10px;padding:10px"></p>
+    <button id="rvShare" class="ghost" style="width:100%;margin-top:6px" onclick="shareReceipt()">📸 Share my receipt</button>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="close_('mReveal')">Thank you o! Close</button>
+  </div>
+</div>
+
+<script src="client/vault-api.js"></script>
+<script src="client/avatars.js"></script>
+<script src="client/scene3d.js"></script>
+<script>
+// ---------- Helpers ----------
+const $=id=>document.getElementById(id);
+const fmt=n=>'₦'+Math.round(Number(n)||0).toLocaleString('en-US');
+const avHtml=(a,px=22)=>{const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const fmtLong=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`};
+const open_=id=>$(id).classList.add('open');
+const close_=id=>$(id).classList.remove('open');
+const byId=id=>players.find(p=>p.id===id);
+const G=id=>catalog.find(g=>g.id===id)||{};
+const FILLERS=['Chin-chin','Agege bread','Groundnut oil','Pure water','Peak milk','Derica rice','Zobo','Gala'];
+let PIDGIN=false; try{PIDGIN=localStorage.getItem('sv_pidgin')==='1'}catch(e){}
+const L=(en,pg)=>PIDGIN?pg:en;
+// English phrase → Pidgin. Longest phrases first, so "Send money" wins over "Send".
+const PG=[
+ ['Enter the vault 🎄','Enter the vault, Christmas don come 🎄'],
+ ['Finish your profile','Finish your profile small'],
+ ['Pick the name people will see in the vault.','Pick the name wey people go see for vault.'],
+ ['Naija Christmas edition','Naija Christmas, we dey'],
+ ['The coal pot closes in','Coal pot dey close for'],
+ ['The coal pot is settled','Coal pot don settle'],
+ ['Countdown to Christmas','Countdown to Christmas'],
+ ['Happy Boxing Day!','Happy Boxing Day o!'],
+ ['Sign out','Comot'],['Sign in','Enter'],['Sign up','Join'],
+ ['Username','Name'],['Password (at least 8 characters)','Password (at least 8 characters)'],
+ ['Find people','Find pipo'],['Find a person','Find person'],['Search usernames...','Search names...'],
+ ['Type a username...','Type name...'],
+ ['Leaderboard','Who dey win'],
+ ['Send money','Make we send chop money'],
+ ['Wrap and send','Wrap am and send'],
+ ['Share on WhatsApp','Share for WhatsApp'],
+ ['Reveal my match','Show my match'],
+ ['Your stocking is empty.','No worry, your own Santa dey traffic.'],
+ ['Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.'],
+ ['Total sent','Total wey you send'],['Total received','Total wey you collect'],
+ ['Balance','Money wey you get'],['Your balance','Your money'],
+ ['Pranks received','Pranks wey you collect'],
+ ['Claim my 10% thank-you','Collect my 10% thank-you'],
+ ['Chip in','Drop money'],
+ ['Family circle','Family pipo'],
+ ['Find me a pair','Find me pair'],
+ ['Not this time','No be this time'],
+ ['Open a new drop','Open new drop'],
+ ['Next spin in','Next spin for'],
+ ['Ends in','E go end for'],
+ ['Naughty list','Wicked list'],
+ ['Pin up to 3 gifts in the shop','Pin up to 3 gifts for shop'],
+ ['Withdraw','Comot'],
+ ['Cancel and refund','Cancel and refund'],
+ ['Pick who to send to.','Pick who you wan send to.'],
+ ['Enter an amount.','Enter amount.'],
+ ['Pick a gift.','Pick gift.'],
+ ['Not enough money','No enough money'],
+ ['Thank you o!','Thank you o!'],
+ ['Wishlist is full','Wishlist don full'],
+ ['Your jollof is cooking!','Your jollof dey cook!'],
+ ['Owambe thank-you collected!','Owambe thank-you don collect!'],
+ ['Welcome, ','Welcome, '],
+];
+PG.sort((a,b)=>b[0].length-a[0].length);
+const orig=new WeakMap();
+function tr(s){
+  if(!PIDGIN)return s;
+  let t=s;
+  for(const [a,b] of PG) if(t.includes(a)) t=t.split(a).join(b);
+  return t;
+}
+// Walks the page and swaps English text and placeholders. Turning Pidgin off restores the English.
+function translateDOM(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while((n=w.nextNode())){
+    const par=n.parentNode;
+    if(!par||/^(SCRIPT|STYLE)$/.test(par.tagName))continue;
+    if(!orig.has(n))orig.set(n,n.nodeValue);
+    const t=tr(orig.get(n));
+    if(n.nodeValue!==t)n.nodeValue=t;
+  }
+  document.querySelectorAll('[placeholder]').forEach(el=>{
+    if(!orig.has(el))orig.set(el,el.getAttribute('placeholder'));
+    const t=tr(orig.get(el));
+    if(el.getAttribute('placeholder')!==t)el.setAttribute('placeholder',t);
+  });
+}
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className='toast';
+  el.style.borderColor={success:'#fcd34d',error:'#f87171'}[type]||'#34d399';
+  el.textContent=tr(msg);
+  $('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+function burst(n=90){if(window.confetti)confetti({particleCount:n,spread:80,origin:{y:.6}})}
+function spray(){
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.className='spray';s.textContent='💸';
+    s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),3500);
+  }
+}
+// Runs a game action, shows the result, and reloads the data. Returns {ok, data}.
+async function act(fn,msg){
+  try{
+    const data=await fn();
+    if(msg)toast(msg,'success');
+    await refresh();
+    return {ok:true,data};
+  }catch(e){
+    toast(e.message||'Something went wrong','error');
+    return {ok:false};
+  }
+}
+function avatarButtons(cls,fn){
+  return AVATARS.map(([e,n],i)=>`<button type="button" class="ghost ${cls}${i===0?' on':''}" title="${n}" data-av="${e}" onclick="${fn}(this)" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
+}
+
+// ---------- State ----------
+let uid=null, me=null, players=[], gifts=[], drops=[], feedRows=[], activity=[], catalog=[], cfg={}, circles=[], members=[], sweet=[];
+let started=false, signingUp=false, authMd='in', avatar='av1', avatar2='av1', vaultSession=null, lastReceipt=null;
+let SC={}, spinning=false, wRot=0, shopCat='nice', matchCache={};
+let events=[], factionVotes=[];
+let owambeAll=[], myClaims=[], jollofCooks=[], jollofVotes=[], stayList=[], inviteList=[], requestList=[], coalList=[], chatPartner=null, partyTicks=0;
+let challengeList=[], progressList=[], haggleList=[], hgGift=null, hgPos=0, hgDir=1, hgTimer=null;
+
+// ---------- Screens ----------
+function showOnly(id){['authScreen','onboardScreen','appScreen'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+function showAuth(){showOnly('authScreen')}
+function showOnboard(){
+  const email=vaultSession?.user?.email||'';
+  $('oUser').value=email.split('@')[0]||'';
+  showOnly('onboardScreen');
+}
+
+// ---------- Sign in / sign up ----------
+function authMode(m){
+  authMd=m;
+  $('tabIn').classList.toggle('on',m==='in');
+  $('tabUp').classList.toggle('on',m==='up');
+  $('avRow').classList.toggle('hide',m!=='up');
+  $('aGo').textContent=m==='up'?'Sign up':'Sign in';
+  $('aErr').textContent='';
+}
+function pickAv(el){document.querySelectorAll('.av').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar=el.dataset.av}
+function pickAv2(el){document.querySelectorAll('.av2').forEach(b=>b.classList.remove('on'));el.classList.add('on');avatar2=el.dataset.av}
+
+const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
+async function authSubmit(e){
+  e.preventDefault();
+  const u=$('aUser').value.trim(), p=$('aPass').value;
+  const status=t=>{$('aErr').style.color='#a7f3d0';$('aErr').textContent=t};
+  $('aGo').disabled=true;
+  try{
+    if(authMd==='up'){
+      signingUp=true;
+      status('Step 1 of 3: creating your login…');
+      await withTimeout(vault.signUpLogin(u,p),20000,'creating your login');
+      status('Step 2 of 3: creating your profile…');
+      try{
+        await withTimeout(vault.createProfile(u,avatar),20000,'creating your profile');
+      }catch(err){
+        if(!/already have a profile/i.test(err.message))throw err;
+      }
+      signingUp=false;
+    }else{
+      status('Signing in…');
+      await withTimeout(vault.signIn(u,p),20000,'signing in');
+    }
+    status('Step 3 of 3: opening the vault…');
+    const {data:{session}}=await withTimeout(sb.auth.getSession(),20000,'opening the vault');
+    if(session)await withTimeout(enterApp(session),45000,'opening the vault');
+    $('aErr').textContent='';
+  }catch(err){
+    signingUp=false;
+    $('aErr').style.color='';
+    $('aErr').textContent=err.message||'Something went wrong.';
+  }finally{
+    $('aGo').disabled=false;
+  }
+}
+
+async function finishProfile(){
+  const name=$('oUser').value.trim();
+  try{
+    await vault.createProfile(name,avatar2);
+    await refresh();
+    toast(`Welcome, ${name}!`,'success');burst(140);
+  }catch(err){
+    $('oErr').textContent=err.message;
+  }
+}
+async function signOut(){await vault.signOut()}
+
+// ---------- Loading data ----------
+async function enterApp(session){
+  if(started||signingUp)return;
+  started=true;
+  vaultSession=session;
+  uid=session.user.id;
+  try{
+    await refresh();
+    subscribe();
+    setInterval(tick,1000);
+    showTab('home');
+  }catch(e){
+    started=false;
+    toast(e.message,'error');
+  }
+}
+
+// The circle, leaderboard and gift-pair data can be missing until the v2 database files are applied, so they're optional here.
+const optional=(p,fallback)=>p.then(r=>r).catch(()=>fallback);
+// Slow tables must not block entry: after 12s, fall back to empty and let realtime refresh fill in.
+const timed=(p,ms=12000,fallback={data:[]})=>Promise.race([p,new Promise(r=>setTimeout(()=>r(fallback),ms))]).catch(()=>fallback);
+
+async function refresh(){
+  if(!uid)return;
+  const [p,pl,g,d,f,a,cat,st,sw,ci,cm,ev,fv,oc,oclaim,jc,jv,sty,inv,req,coal,tc,dp,hg]=await Promise.all([
+    timed(sb.from('profiles').select('*').eq('id',uid).maybeSingle(),20000,{data:null,error:{message:'Your profile took too long to load. Try again.'}}),
+    timed(vault.players()),
+    timed(vault.myGifts(uid)),
+    timed(vault.drops()),
+    timed(vault.feed()),
+    timed(vault.myActivity(uid)),
+    timed(vault.catalog()),
+    timed(vault.settings()),
+    timed(vault.sweetestBoard().then(d=>({data:d||[]})),{data:[]}),
+    timed(vault.circles(),{data:[]}),
+    timed(vault.circleMembers(),{data:[]}),
+    timed(vault.events(),{data:[]}),
+    timed(vault.factionVotes(),{data:[]}),
+    timed(vault.owambeContribs(),{data:[]}),
+    timed(vault.owambeClaims(uid),{data:[]}),
+    timed(vault.jollofCooks(),{data:[]}),
+    timed(vault.jollofVotes(),{data:[]}),
+    timed(vault.stays(),{data:[]}),
+    timed(vault.invites(),{data:[]}),
+    timed(vault.requests(),{data:[]}),
+    timed(vault.coal(),{data:[]}),
+    timed(vault.todaysChallenges().then(d=>({data:d||[]})),{data:[]}),
+    timed(vault.myProgress(uid),{data:[]}),
+    timed(vault.myHaggles(uid),{data:[]}),
+  ]);
+  const core=[p].find(x=>x.error);
+  if(core)throw new Error(core.error.message);
+  me=p.data;
+  if(!me){showOnboard();return}
+  players=pl.data||[];
+  gifts=g.data||[];
+  drops=d.data||[];
+  feedRows=f.data||[];
+  activity=a.data||[];
+  catalog=cat.data||[];
+  cfg=Object.fromEntries((st.data||[]).map(r=>[r.key,r.value]));
+  sweet=sw.data||[];
+  circles=ci.data||[];
+  members=cm.data||[];
+  events=ev.data||[];
+  factionVotes=fv.data||[];
+  owambeAll=oc.data||[];
+  myClaims=oclaim.data||[];
+  jollofCooks=jc.data||[];
+  jollofVotes=jv.data||[];
+  stayList=sty.data||[];
+  inviteList=inv.data||[];
+  requestList=req.data||[];
+  coalList=coal.data||[];
+  challengeList=tc.data||[];
+  progressList=dp.data||[];
+  haggleList=hg.data||[];
+  showOnly('appScreen');
+  renderAll();
+}
+
+// Live updates. A burst of changes triggers one reload.
+let reloadT=null;
+const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(()=>refresh().catch(e=>toast(e.message,'error')),600)};
+function subscribe(){['gifts','drops','feed','profiles','circles','circle_members','stays','invites','requests','owambe_contribs','coal_contribs','jollof_cooks','jollof_votes','chat_messages'].forEach(t=>vault.watch(t,soon))}
+
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+    started=false;uid=null;me=null;vaultSession=null;
+    sb.removeAllChannels();
+    showAuth();
+    return;
+  }
+  // Defer: calling Supabase queries inside the auth callback can deadlock on its lock.
+  if(session)setTimeout(()=>enterApp(session),0);
+  else showAuth();
+});
+
+
+// 3D tilt on cards (fine pointers only)
+if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.addEventListener('pointermove',e=>{
+    const c=e.target.closest&&e.target.closest('.card'); if(!c)return;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`rotateX(${(-y*6).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-2px)`;
+  });
+  document.addEventListener('pointerout',e=>{
+    const c=e.target.closest&&e.target.closest('.card'); if(c)c.style.transform='';
+  });
+}
+
+// ---------- Tabs and language ----------
+function showTab(t){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+t));
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+}
+function togglePidgin(){
+  PIDGIN=!PIDGIN;
+  try{localStorage.setItem('sv_pidgin',PIDGIN?'1':'0')}catch(e){}
+  applyLang();
+  renderAll();
+}
+function applyLang(){
+  document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=PIDGIN?el.dataset.pg:el.dataset.en});
+  $('pgBtn').textContent=PIDGIN?'🇬🇧 English':'🇳🇬 Pidgin';
+  translateDOM();
+}
+
+// ---------- Rendering ----------
+function renderAll(){
+  if(!me)return;
+  renderHeader();renderHome();renderShop();renderFind();renderCircles();
+  renderDrops();renderWheel();renderInbox();renderBoard();renderCountdown();renderEvents();
+  renderParty();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
+  if(chatPartner)loadChat();
+  translateDOM();
+}
+function tick(){
+  if(!me)return;
+  renderCountdown();renderDrops();renderWheel();tickEvents();
+  if(++partyTicks%30===0)renderParty();
+  if(PIDGIN)translateDOM();
+}
+function renderHeader(){
+  $('hBal').textContent='💰 '+fmt(me.balance);
+  $('hUser').innerHTML=avHtml(me.avatar,20)+' '+esc(me.username);window.__vaultName=me.username;
+  const inN=gifts.length+inviteList.filter(i=>i.to_id===uid).length+requestList.filter(r=>r.to_id===uid).length;
+  $('inBadge').textContent=inN?`(${inN})`:'';
+}
+function renderCountdown(){
+  const now=Date.now();
+  const ny=new Date('2027-01-01T00:00:00+01:00').getTime();
+  const claimEnd=new Date('2027-01-08T00:00:00+01:00').getTime();
+  const el=$('countdown'); if(!el)return;
+  if(now<ny){
+    const d=Math.floor((ny-now)/86400000),h=Math.floor((ny-now)%86400000/3600000),m=Math.floor((ny-now)%3600000/60000),sec=Math.floor((ny-now)%60000/1000);
+    const box=(n,l)=>`<div class="ny-box"><div class="ny-num">${String(n).padStart(2,'0')}</div><div class="ny-lab">${l}</div></div>`;
+    el.innerHTML=`<p class="muted" style="font-size:13px">🎆 ${L('Countdown to New Year — money rain drops Jan 1','Countdown to New Year — money rain go drop Jan 1')}</p>
+      <div class="ny-boxes">${box(d,'days')}${box(h,'hours')}${box(m,'mins')}${box(sec,'secs')}</div>
+      <button class="btn ny-claim" disabled>💸 ${L('Claim opens Jan 1','Claim go open Jan 1')}</button>`;
+  }else if(now<claimEnd){
+    el.innerHTML=`<p style="font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:800;color:#fcd34d">🎆 Happy New Year!</p>
+      <p class="muted" style="margin:6px 0 12px">${L('Your one-time New Year money rain is ready.','Your one-time New Year money rain don ready.')}</p>
+      <button class="btn ny-claim ny-glow" onclick="claimNewYear(this)">💸 ${L('Claim money rain','Collect money rain')}</button>`;
+  }else{
+    el.innerHTML=`<p class="muted" style="font-size:13px">🎆 ${L('New Year money rain has closed. Happy 2027!','New Year money rain don close. Happy 2027!')}</p>`;
+  }
+}
+async function claimNewYear(btn){
+  btn.disabled=true;
+  try{
+    const amount=await vault.claimNewYear();
+    burst(220);
+    toast(L(`Money rain! You collected ${fmt(amount)}`,'Money rain! You don collect '+fmt(amount)),'success');
+    await refresh();
+  }catch(err){
+    toast(/claim_new_year|function|schema cache/i.test(err.message)?'New Year claim is not switched on yet.':err.message,'error');
+    btn.disabled=false;
+  }
+}
+function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
+
+function renderHome(){
+  const wish=(me.wishlist||[]).map(id=>{const g=G(id);return `<div class="chip"><span>${g.icon||''} ${esc(g.name||id)} <span class="amt">${fmt(g.price)}</span></span><button class="ghost" onclick="togglePin('${id}')">Remove</button></div>`}).join('')
+    ||'<p class="muted">Pin up to 3 gifts in the shop. Anyone who sends you a pinned gift gets a 10% bonus.</p>';
+  const acts=activity.map(a=>`<div class="chip"><span>${esc(a.text)}</span><span class="muted" style="font-size:11px">${new Date(a.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
+    ||`<p class="muted">${L('Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.')}</p>`;
+  const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
+  $('homeBody').innerHTML=`<div class="card">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div>${avHtml(me.avatar,72)}</div>
+      <div><h2 style="font-size:28px;color:#fcd34d">${esc(me.username)}</h2><p class="muted">Balance <span class="amt">${fmt(me.balance)}</span></p></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      ${stat('Total sent',fmt(me.total_sent))}${stat('Total received',fmt(me.total_received))}
+      ${stat('Nice streak',me.streak+' 🔥')}${stat('Naughty points',me.naughty+' 🪨')}
+    </div>
+    <span class="label">Avatar</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${avs}</div>
+    <span class="label">⭐ Wishlist (max 3)</span>${wish}
+    <span class="label">Collection</span><p class="muted">${(me.collection||[]).map(esc).join(', ')||'Nothing yet. Win a Flash drop or open a gift.'}</p>
+    <span class="label">Pranks received</span><p class="muted">${(me.pranks||[]).map(esc).join(' · ')||'None so far.'}</p>
+  </div>
+  <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
+}
+async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
+
+function renderShop(){
+  if(!me)return;
+  const cats=[['nice','✨ Nice'],['prank','😈 Prank'],['naughty','📜 Naughty list'],['mystery','📦 Mystery']];
+  $('shopCats').innerHTML=cats.map(([k,l])=>`<button class="ghost ${shopCat===k?'on':''}" onclick="shopCat='${k}';renderShop()">${l}</button>`).join('');
+  $('shopGrid').innerHTML=catalog.filter(g=>g.kind===shopCat).map(g=>{
+    const pinned=(me.wishlist||[]).includes(g.id);
+    return `<div class="card" style="text-align:center;position:relative;padding:12px">
+      ${g.kind==='nice'?`<button onclick="togglePin('${g.id}')" style="position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;cursor:pointer">${pinned?'⭐':'☆'}</button>`:''}
+      <div style="font-size:40px">${g.icon}</div><b>${esc(g.name)}</b>
+      <div class="amt">${fmt(g.price)}</div>
+      ${g.kind==='prank'?'<div class="muted" style="font-size:11px">Recipient gets no money</div>':''}
+      <button class="ghost" style="width:100%;margin-top:8px" onclick="openSend({giftId:'${g.id}'})">Send 🎁</button>
+      ${g.kind==='nice'?`<button class="ghost" style="width:100%;margin-top:6px" onclick="openHaggle('${g.id}')">🤝 Haggle</button>`:''}
+    </div>`;
+  }).join('');
+}
+async function togglePin(id){
+  const w=[...(me.wishlist||[])];
+  if(w.includes(id))w.splice(w.indexOf(id),1);
+  else if(w.length>=3)return toast('Wishlist is full (3 max). Unpin one first.','error');
+  else w.push(id);
+  await act(()=>vault.updateProfile({wishlist:w}));
+}
+
+function renderFind(){
+  if(!me)return;
+  const q=$('pSearch').value.trim().toLowerCase();
+  const list=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q));
+  $('pList').innerHTML=list.map(p=>`<div class="card">
+      <div style="display:flex;gap:10px;align-items:center">
+        <span>${avHtml(p.avatar,40)}</span>
+        <div style="flex:1"><b>${esc(p.username)}</b><div class="muted" style="font-size:12px">${p.total_sent?'Sent '+fmt(p.total_sent):'New in the vault'}</div></div>
       </div>
-      <p class="local-storage-note" id="authSetupMessage">Create and sign in with a username. No email is used or sent.</p>
-      <form id="signInForm" class="player-form">
-        <label for="signInUsername">Username</label>
-        <input id="signInUsername" type="text" autocomplete="username" placeholder="Username" required />
-        <input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required />
-        <button class="primary-button" type="submit">Sign in</button>
-      </form>
-      <form id="signUpForm" class="player-form">
-        <label for="signUpUsername">Username</label>
-        <input id="signUpUsername" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Username (3–20 letters, numbers or _)" autocomplete="username" required />
-        <input id="signUpPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (at least 8 characters)" required />
-        <button class="secondary-button" type="submit">Create account</button>
-        <small>New players start with ₦10,000,000 in demo currency. Keep your password safe: email verification and password recovery are unavailable.</small>
-      </form>
-      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
-    </dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="script.js"></script>
-  </body>
+      <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:4px">
+        ${(p.wishlist||[]).map(id=>{const g=G(id);return g.id?`<button class="ghost" onclick="openSend({to:'${p.id}',giftId:'${g.id}'})">${g.icon} ${esc(g.name)}</button>`:''}).join('')}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" style="flex:1" onclick="openSend({to:'${p.id}'})">💸 Send money</button>
+        <button class="btn" style="flex:1" onclick="openSend({to:'${p.id}',giftId:'cocoa'})">🎁 Send gift</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <button class="ghost" style="flex:1" onclick="inviteBtn('${p.id}')">🏠 Invite</button>
+        <button class="ghost" style="flex:1" onclick="askBtn('${p.id}')">🙏 Ask ₦100k</button>
+        <button class="ghost" style="flex:1" onclick="toggleFamily('${p.id}')">${(me.family||[]).includes(p.id)?'👪 Remove':'👪 Family'}</button>
+        ${canChat(p.id)?`<button class="ghost" style="flex:1" onclick="openChat('${p.id}')">💬 Chat</button>`:''}
+      </div>
+    </div>`).join('')||'<p class="muted">No one matches that search.</p>';
+}
+
+// ---------- Secret Santa circles ----------
+function renderCircles(){
+  if(!me)return;
+  const now=Date.now();
+  $('circleList').innerHTML=circles.map(c=>{
+    const mem=members.filter(m=>m.circle_id===c.id);
+    const mine=mem.find(m=>m.player_id===uid);
+    const isHost=c.host_id===uid;
+    const locked=now>=Date.parse(c.lock_at);
+    const roster=mem.map(m=>{const p=byId(m.player_id);return `<span class="chip" style="display:inline-flex;margin:2px">${p?avHtml(p.avatar)+' '+esc(p.username):'?'} ${m.pledge>0?'✅':'⏳'}</span>`}).join('');
+    const pledgeBox=mine&&c.status==='open'?`<div style="margin-top:10px">
+        <span class="label">Your pledge (up to ${fmt(c.budget)})</span>
+        <input id="pl-${c.id}" type="number" min="0" value="${mine.pledge||''}" placeholder="0" ${locked?'disabled':''}>
+        <span class="label">Hint for your Santa (optional)</span>
+        <input id="ph-${c.id}" maxlength="60" value="${esc(mine.hint||'')}" placeholder="e.g. MTN data please!" ${locked?'disabled':''}>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn" style="flex:1" ${locked?'disabled':''} onclick="pledgeBtn('${c.id}')">Save pledge</button>
+          <button class="ghost" style="flex:1" ${locked?'disabled':''} onclick="pledgeBtn('${c.id}',0)">Withdraw</button>
+        </div></div>`:'';
+    const hostBox=isHost&&c.status==='open'?`<div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn" style="flex:1" ${locked?'':'disabled'} onclick="drawBtn('${c.id}')">Draw names</button>
+        <button class="ghost" style="flex:1" onclick="cancelBtn('${c.id}')">Cancel and refund</button></div>`:'';
+    const revealBox=mine&&c.status==='drawn'?`<div style="margin-top:10px">${matchCache[c.id]?matchCard(matchCache[c.id]):`<button class="btn" style="width:100%" onclick="revealMatch('${c.id}')">Reveal my match 🎅</button>`}</div>`:'';
+    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Secret Santa circle','Join my Santa circle')} "${c.name}" ${L('in Santa\'s Vault. Code','for Santa\'s Vault. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
+    const status={open:L('open','open'),drawn:L('names drawn','names don come out'),cancelled:L('cancelled','cancelled')}[c.status];
+    return `<div class="card" style="text-align:left">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="color:#fcd34d">${esc(c.name)}</h3><span class="muted">Code ${c.code}</span></div>
+      <p class="muted" style="font-size:12px;margin:6px 0">Budget ${fmt(c.budget)} each · Pledges close ${new Date(c.lock_at).toLocaleString('en-GB')} · Draw ${new Date(c.draw_at).toLocaleString('en-GB')} · ${status}</p>
+      ${roster}${pledgeBox}${hostBox}${revealBox}${invite}
+    </div>`;
+  }).join('')||`<p class="muted">${L('No circles yet. Start one, or join with a code.','No circle yet. Start one or join with code.')}</p>`;
+}
+function matchCard(m){
+  return `<div class="card" style="background:#063328;text-align:center;padding:12px">
+    <p class="muted">${L('You are Secret Santa for','You be Secret Santa for')}</p>
+    <div>${avHtml(m.avatar,48)}</div>
+    <b style="font-size:18px">${esc(m.receiver)}</b>
+    <p class="muted" style="font-size:13px">Hint: ${esc(m.hint||'none yet')}</p>
+    <p class="amt">${fmt(m.amount)} goes to them from you, anonymously.</p></div>`;
+}
+async function makeCircle(){
+  const name=$('cName').value.trim(), budget=Number($('cBudget').value), lock=$('cLock').value, draw=$('cDraw').value;
+  if(name.length<2)return toast('Give the circle a name.','error');
+  if(!lock||!draw)return toast('Pick both dates.','error');
+  const r=await act(()=>vault.createCircle(name,budget,new Date(lock).toISOString(),new Date(draw).toISOString()),'Circle created! Share the code.');
+  if(r.ok)$('cName').value='';
+}
+async function joinCircleBtn(){
+  const code=$('jCode').value.trim();
+  if(code.length!==6)return toast('Codes are 6 characters.','error');
+  const r=await act(()=>vault.joinCircle(code),'You joined the circle!');
+  if(r.ok)$('jCode').value='';
+}
+async function pledgeBtn(cid,withdraw){
+  const amt=withdraw===0?0:Math.floor(Number($('pl-'+cid).value)||0);
+  const hint=$('ph-'+cid)?.value||'';
+  await act(()=>vault.pledge(cid,amt,hint),amt?'Pledge saved. The money is held until the draw.':'Pledge withdrawn and refunded.');
+}
+async function drawBtn(cid){await act(()=>vault.drawNow(cid),'Names drawn! Everyone can reveal their match now.')}
+async function cancelBtn(cid){await act(()=>vault.cancelCircle(cid),'Circle cancelled. Pledges refunded.')}
+async function revealMatch(cid){
+  const r=await act(()=>vault.myMatch(cid));
+  if(r.ok&&r.data){matchCache[cid]=r.data;renderCircles()}
+}
+
+// ---------- Form values survive a redraw ----------
+function keepValues(root){
+  const keep={};
+  root.querySelectorAll('input[id],select[id]').forEach(el=>{keep[el.id]=el.value});
+  return ()=>Object.entries(keep).forEach(([id,v])=>{const el=$(id);if(el)el.value=v});
+}
+
+// ---------- Lodges: hunger and satisfaction are worked out from the saved values and the time since ----------
+const ROOMS=['🛋️ Parlour','🌇 Balcony','🍲 Kitchen','🛏️ Guest room'];
+const FOOD=[['puff','🍩 Puff-puff plate · ₦5,000'],['jollof','🍚 Jollof hamper · ₦100,000'],['turkey','🦃 Christmas turkey · ₦150,000']];
+const hrsSince=st=>(Date.now()-Date.parse(st.based_at))/3600000;
+const hungerNow=st=>Math.min(100,Math.round(Number(st.hunger_base)+hrsSince(st)*8));
+const satNow=st=>Math.max(0,Math.round(Number(st.sat_base)-hrsSince(st)*3));
+const barBox=(v,c)=>`<div style="background:#031c15;border-radius:99px;height:10px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div>`;
+function canChat(pid){
+  return (me.family||[]).includes(pid)||stayList.some(s=>(s.host_id===uid&&s.guest_id===pid)||(s.guest_id===uid&&s.host_id===pid));
+}
+function stayCard(st,asHost){
+  const other=asHost?st.guest_id:st.host_id;
+  const who=byId(other);
+  const h=hungerNow(st),s=satNow(st);
+  const feeds=asHost?FOOD.map(([id,label])=>`<button class="ghost" onclick="act(()=>vault.feedGuest('${st.guest_id}','${id}'),'Fed! 🍽️')">${label}</button>`).join(''):'';
+  return `<div class="card" style="padding:12px;margin-top:8px;text-align:left">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${who?avHtml(who.avatar)+' '+esc(who.username):'Someone'}</b><span class="muted" style="font-size:12px">${esc(st.room)}</span></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 2px">Hunger ${h}%</p>${barBox(h,'#f97316')}
+    <p class="muted" style="font-size:12px;margin:8px 0 2px">Well satisfied ${s}%</p>${barBox(s,'#fcd34d')}
+    ${asHost?`<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${feeds}</div>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button class="ghost" onclick="act(()=>vault.visitStay('${st.guest_id}'),'Visit counted 👋')">👋 Visit</button>
+      <button class="ghost" onclick="openChat('${other}')">💬 Chat</button>
+      <button class="ghost" onclick="act(()=>vault.endStay('${st.guest_id}'),'Stay ended')">${asHost?'Send home':'Leave'}</button>
+    </div></div>`;
+}
+function lodgeHtml(){
+  const hosted=stayList.filter(s=>s.host_id===uid);
+  const staying=stayList.find(s=>s.guest_id===uid);
+  const badge=(me.badges||[]).includes('philanthropist')?'🕊️ Philanthropist':'none yet';
+  const busy=new Set([uid,...stayList.flatMap(s=>[s.host_id,s.guest_id])]);
+  const free=players.filter(p=>!busy.has(p.id));
+  return `<h2 style="color:#fcd34d">🏠 Kizzkizz Lodges</h2>
+    <p class="muted" style="font-size:13px;margin:6px 0">Host a guest and keep them fed and happy. Hunger creeps up over time. Feeding and visiting raise their satisfaction.</p>
+    <p class="muted" style="font-size:12px">Badges: ${badge}</p>
+    <span class="label">Your guests (${hosted.length}/4)</span>${hosted.map(s=>stayCard(s,true)).join('')||'<p class="muted">No guests yet. Invite someone from Find people.</p>'}
+    <button class="ghost" style="width:100%;margin-top:10px" ${free.length?'':'disabled'} onclick="findPair()">🎲 Find me a pair</button>
+    <span class="label">Where you're staying</span>${staying?stayCard(staying,false):'<p class="muted">Not staying with anyone yet. Check your invites in the Inbox.</p>'}`;
+}
+function findPair(){
+  const busy=new Set([uid,...stayList.flatMap(s=>[s.host_id,s.guest_id])]);
+  const pool=players.filter(p=>!busy.has(p.id));
+  if(!pool.length)return toast('No one free to pair with right now.','error');
+  inviteBtn(rnd(pool).id);
+}
+
+// ---------- Owambe fund, jollof cook-off, family ----------
+function owambeHtml(){
+  const goal=Number(cfg.owambe_goal||20000000);
+  const total=owambeAll.reduce((s,x)=>s+Number(x.amount||0),0);
+  const mine=owambeAll.filter(x=>x.player_id===uid).reduce((s,x)=>s+Number(x.amount||0),0);
+  const pct=Math.min(100,Math.round(total/goal*100));
+  const claimed=myClaims.length>0;
+  let action;
+  if(total<goal) action=`<div style="display:flex;gap:6px;margin-top:10px"><input id="oAmt" type="number" min="1" placeholder="Amount in ₦"><button class="btn" onclick="chipBtn()">Chip in</button></div>`;
+  else if(claimed) action='<p class="muted" style="margin-top:8px">Owambe thank-you collected. Enjoy the party!</p>';
+  else if(mine>0) action=`<button class="btn" style="width:100%;margin-top:8px" onclick="claimBtn()">Claim my 10% thank-you</button>`;
+  else action='<p class="muted" style="margin-top:8px">The owambe is full. Thank you to everyone who chipped in.</p>';
+  return `<h2 style="color:#fcd34d">🎉 Owambe fund</h2>
+    <p class="muted" style="margin:6px 0">${fmt(total)} of ${fmt(goal)} raised.</p>
+    <div style="background:#031c15;border-radius:99px;height:14px;overflow:hidden"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#d97706,#fcd34d)"></div></div>
+    <p class="muted" style="font-size:12px;margin-top:4px">You've chipped in ${fmt(mine)}</p>${action}`;
+}
+function jollofHtml(){
+  const votes=new Map();
+  jollofVotes.forEach(v=>votes.set(v.target_id,(votes.get(v.target_id)||0)+1));
+  const myVote=jollofVotes.find(v=>v.voter_id===uid);
+  const myPot=jollofCooks.find(c=>c.player_id===uid);
+  const cost=fmt(Number(cfg.jollof_cost||500000));
+  const pots=jollofCooks.map(c=>{const p=byId(c.player_id);return `<div class="chip"><span>${p?avHtml(p.avatar)+' '+esc(p.username):'?'}'s pot ${myVote&&myVote.target_id===c.player_id?'· your vote':''} · ${votes.get(c.player_id)||0} votes</span>${c.player_id===uid?'<span class="muted">Your pot</span>':`<button class="ghost" onclick="voteBtn('${c.player_id}')">Vote</button>`}</div>`}).join('');
+  return `<h2 style="color:#fcd34d">🥘 Jollof vs Fried Rice cook-off</h2>
+    <p class="muted" style="margin:6px 0">Cook a pot for ${cost} in ingredients, then vote for your favourite. You can't vote for your own pot.</p>
+    <button class="ghost" style="width:100%" onclick="cookBtn()">${myPot?'Cook a new pot':'Cook my jollof'} (${cost})</button>
+    <div style="margin-top:10px;display:grid;gap:6px">${pots||'<p class="muted">No pots cooked yet. Be the first!</p>'}</div>`;
+}
+function familyHtml(){
+  const fam=(me.family||[]).map(id=>byId(id)).filter(Boolean);
+  const rows=fam.map(p=>`<div class="chip"><span>${avHtml(p.avatar)} ${esc(p.username)}</span><div style="display:flex;gap:6px">
+      ${canChat(p.id)?`<button class="ghost" onclick="openChat('${p.id}')">💬 Chat</button>`:''}
+      <button class="ghost" onclick="toggleFamily('${p.id}')">Remove</button></div></div>`).join('');
+  const bday=me.birthday?'2000-'+me.birthday:'';
+  return `<h2 style="color:#fcd34d">👪 Family circle</h2>
+    <p class="muted" style="font-size:13px;margin:6px 0">Add up to 8 people from Find people. Birthdays of people in your circle are shown here.</p>
+    <span class="label">My birthday</span>
+    <div style="display:flex;gap:6px"><input id="bDay" type="date" value="${bday}"><button class="btn" onclick="birthdayBtn()">Save</button></div>
+    <div style="margin-top:10px">${rows||'<p class="muted">No family added yet.</p>'}</div>`;
+}
+function renderParty(){
+  if(!me)return;
+  const restore=keepValues($('p-party'));
+  $('lodgeBox').innerHTML=lodgeHtml();
+  $('owambeBox').innerHTML=owambeHtml();
+  $('jollofBox').innerHTML=jollofHtml();
+  $('familyBox').innerHTML=familyHtml();
+  restore();
+}
+async function chipBtn(){
+  const amt=Math.floor(Number($('oAmt').value));
+  if(!(amt>0))return toast('Enter an amount.','error');
+  await act(()=>vault.chipIn(amt),'Thank you o!');
+}
+async function claimBtn(){
+  const r=await act(()=>vault.claimOwambe(),'Owambe thank-you collected!');
+  if(r.ok)spray();
+}
+async function cookBtn(){await act(()=>vault.cookJollof(),'Your jollof is cooking!')}
+async function voteBtn(pid){await act(()=>vault.voteJollof(pid),'Vote counted!')}
+async function birthdayBtn(){
+  const v=$('bDay').value;
+  await act(()=>vault.updateProfile({birthday:v?v.slice(5):''}),'Birthday saved');
+}
+async function toggleFamily(pid){
+  const f=[...(me.family||[])];
+  if(f.includes(pid))f.splice(f.indexOf(pid),1);
+  else if(f.length>=8)return toast('Family circle is full (8 max).','error');
+  else f.push(pid);
+  await act(()=>vault.updateProfile({family:f}));
+}
+async function inviteBtn(pid){
+  if(stayList.filter(s=>s.host_id===uid).length>=4)return toast('Your lodge is full (4 guests).','error');
+  await act(()=>vault.invite(pid),`Invite sent to ${byId(pid)?.username||'them'}!`);
+}
+async function askBtn(pid){await act(()=>vault.askMoney(pid),'Request sent. 🙏')}
+
+// ---------- Requests and invites in the inbox ----------
+function renderRequestsInvites(){
+  if(!me)return;
+  const restore=keepValues($('p-inbox'));
+  const reqs=requestList.filter(r=>r.to_id===uid);
+  $('requests').innerHTML=reqs.map(r=>{const f=byId(r.from_id);return `<div class="card" style="text-align:left">
+      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> is asking for ${fmt(r.amount)} chop money 🙏
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn" style="flex:1" onclick="act(()=>vault.answerRequest('${r.id}',true),'Sent!')">Send ${fmt(r.amount)}</button>
+        <button class="ghost" style="flex:1" onclick="act(()=>vault.answerRequest('${r.id}',false),'Declined')">Not this time</button></div></div>`}).join('');
+  const invs=inviteList.filter(i=>i.to_id===uid);
+  $('invites').innerHTML=invs.map(i=>{const f=byId(i.from_id);return `<div class="card" style="text-align:left">
+      <b>${f?avHtml(f.avatar)+' '+esc(f.username):'Someone'}</b> invited you to a Christmas party 🎄
+      <p class="muted" style="font-size:13px;margin:6px 0">Pick a room. You get the first Mystery box when you move in.</p>
+      <select id="room-${i.id}">${ROOMS.map(r=>`<option>${r}</option>`).join('')}</select>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn" style="flex:1" onclick="moveIn('${i.id}')">Move in</button>
+        <button class="ghost" style="flex:1" onclick="act(()=>vault.declineInvite('${i.id}'),'Invite declined')">Decline</button></div></div>`}).join('');
+  restore();
+}
+async function moveIn(id){
+  const room=$('room-'+id).value;
+  await act(()=>vault.acceptInvite(id,room),'Welcome to the party! 🎄');
+}
+
+// ---------- Coal pot ----------
+function renderCoal(){
+  if(!me)return;
+  const pot=coalList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const top=[...players].filter(p=>p.naughty>0).sort((a,b)=>b.naughty-a.naughty)[0];
+  $('coal').innerHTML=`<p style="font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:800;color:#fcd34d">${fmt(pot)}</p>
+    <p class="muted" style="font-size:12px;margin-top:6px">Naughty list gifts add to the pot. The naughtiest player takes it at the deadline.</p>
+    <p class="muted" style="font-size:12px;margin-top:6px">Current naughtiest: ${top?esc(top.username)+' ('+top.naughty+')':'nobody yet'}</p>`;
+}
+
+// ---------- Private chat ----------
+function openChat(pid){
+  if(!canChat(pid))return toast('Add them to your family circle, or share a lodge, first.','error');
+  chatPartner=pid;
+  $('chatTitle').textContent='💬 '+(byId(pid)?.username||'Chat');
+  open_('mChat');
+  loadChat();
+}
+function closeChat(){chatPartner=null;close_('mChat')}
+async function loadChat(){
+  if(!chatPartner)return;
+  const r=await vault.chatMessages(chatPartner,uid).then(res=>res,e=>({error:e}));
+  if(r.error)return toast(r.error.message||'Could not load chat.','error');
+  const rows=(r.data||[]);
+  $('chatMsgs').innerHTML=rows.map(m=>`<div class="chip" style="display:block;${m.sender_id===uid?'background:#0b5c44':''}"><div>${esc(m.body)}</div></div>`).join('')
+    ||'<p class="muted">No messages yet. Say merry Christmas!</p>';
+  $('chatMsgs').scrollTop=$('chatMsgs').scrollHeight;
+}
+async function sendChatBtn(){
+  const text=$('chatIn').value.trim();
+  if(!text||!chatPartner)return;
+  $('chatIn').value='';
+  try{await vault.sendChat(chatPartner,text);await loadChat()}
+  catch(e){toast(e.message,'error')}
+}
+
+// ---------- Daily challenges ----------
+function renderDaily(){
+  if(!me)return;
+  const done=new Set(progressList.filter(p=>p.done).map(p=>p.key));
+  const prog=new Map(progressList.map(p=>[p.key,p.progress]));
+  const rows=challengeList.map(c=>{
+    const have=Math.min(prog.get(c.key)||0,c.target);
+    return `<div class="chip" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${done.has(c.key)?'✅':'⬜'} ${esc(c.text)}</span><span class="amt">+${fmt(c.reward)}</span></div><div class="muted" style="font-size:12px;margin-top:4px">${have} of ${c.target}</div></div>`;
+  }).join('');
+  $('dailyBox').innerHTML=`<h3 style="color:#fcd34d">📅 Today's challenges</h3>
+    <p class="muted" style="font-size:13px;margin:6px 0">New ones every day. Finish them for chop money.</p>
+    ${rows||'<p class="muted">No challenges today.</p>'}`;
+}
+
+// ---------- Haggling: the timing game decides whether you get to ask. The discount itself is decided on the server. ----------
+function openHaggle(giftId){
+  const g=G(giftId);
+  hgGift=giftId;hgPos=0;hgDir=1;
+  $('hgName').textContent=`${g.icon||''} ${g.name||''} · ${fmt(g.price)}`;
+  $('hgMsg').textContent='';
+  open_('mHaggle');
+  clearInterval(hgTimer);
+  hgTimer=setInterval(()=>{
+    hgPos+=hgDir*2.5;
+    if(hgPos>=100){hgPos=100;hgDir=-1}
+    if(hgPos<=0){hgPos=0;hgDir=1}
+    $('hgMark').style.left=hgPos+'%';
+  },30);
+}
+function closeHaggle(){
+  clearInterval(hgTimer);hgTimer=null;hgGift=null;
+  close_('mHaggle');
+}
+async function offerBtn(){
+  if(!hgGift)return;
+  if(hgPos<40||hgPos>60){
+    $('hgMsg').textContent='Seller no gree. Try again.';
+    return;
+  }
+  const gift=hgGift;
+  clearInterval(hgTimer);hgTimer=null;
+  try{
+    const pct=await vault.haggle(gift);
+    closeHaggle();
+    toast(`The seller say ${pct}% off your next ${G(gift).name}!`,'success');
+    await refresh();
+  }catch(e){
+    $('hgMsg').textContent=e.message;
+  }
+}
+
+// ---------- Our holiday room ----------
+let roomGiftCount=-1;
+function renderRoom(){
+  if(!me)return;
+  const guests=stayList.filter(s=>s.host_id===uid).map(s=>byId(s.guest_id)).filter(Boolean);
+  const party=events.some(e=>e.kind==='owambe_party'&&e.status==='active');
+  const dance=roomGiftCount>=0&&gifts.length>roomGiftCount;
+  roomGiftCount=gifts.length;
+  const sitters=guests.slice(0,4).map((g,i)=>`<span class="person" style="left:${60+i*9}%;font-size:30px">${avHtml(g.avatar)}</span>`).join('');
+  const crowd=party?['🎉','🕺','💃','🥳','👯','🎶'].map((c,i)=>`<span class="person" style="left:${3+i*15}%;font-size:30px;animation:dance .6s ease-in-out ${i*0.1}s infinite">${c}</span>`).join(''):'';
+  $('roomBox').innerHTML=`<div class="room">
+      <div class="fire"></div><div class="tree">🎄</div>
+      <span class="person ${dance?'dance':'wave'}" style="left:40%">${avHtml(me.avatar)}</span>
+      ${sitters}${crowd}<div class="floor"></div>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:6px">${guests.length?`${guests.length} guest${guests.length>1?'s':''} in your lodge`:'Invite someone to fill the room'}${party?' · The owambe party is on! 🎉':''}</p>`;
+}
+
+// ---------- Mini-games against the computer ----------
+let gameChoice='ayo', ayo=null, whot=null;
+function pickGame(g){
+  gameChoice=g;
+  $('gAyo').classList.toggle('on',g==='ayo');
+  $('gWhot').classList.toggle('on',g==='whot');
+  $('gameRules').textContent=g==='ayo'
+    ? 'Tap a pit on your side. Seeds go round one pit at a time. If your last seed lands on an even pit on the computer side, you take it. The side with the most seeds at the end wins.'
+    : 'Match the number or the shape. 1 Hold On: play again. 2 Pick Two: next player takes 2 unless they stack another 2. 8 Pick Three: computer takes 3. 14 General Market: computer takes 1.';
+  renderGames();
+}
+async function payWin(game){
+  try{
+    const amt=await vault.claimGameWin(game);
+    toast(`You won ${fmt(amt)} chop money!`,'success');spray();
+    await refresh();
+  }catch(e){
+    toast(/does not exist|could not find/i.test(e.message)?'Game wins pay out once the games update is switched on. Playing for fun for now.':e.message,'error');
+  }
+}
+// Ayo Olopon: pits 0–5 are yours (bottom row), 6–11 are the computer's (top row).
+function ayoNew(){return {b:Array(12).fill(4),store:[0,0],turn:0,over:false,msg:'Your turn. Tap a pit on your side.'}}
+function ayoSow(b,i,store,side){
+  let seeds=b[i];b[i]=0;let pos=i;
+  while(seeds>0){pos=(pos+1)%12;if(pos===i)continue;b[pos]++;seeds--}
+  const opp=side===0?[6,7,8,9,10,11]:[0,1,2,3,4,5];
+  if(opp.includes(pos)&&b[pos]%2===0){store[side]+=b[pos];b[pos]=0}
+}
+const ayoSideEmpty=(b,side)=>(side===0?[0,1,2,3,4,5]:[6,7,8,9,10,11]).every(i=>b[i]===0);
+function ayoFinish(){
+  const g=ayo;
+  g.store[0]+=g.b.slice(0,6).reduce((a,c)=>a+c,0);
+  g.store[1]+=g.b.slice(6).reduce((a,c)=>a+c,0);
+  g.b.fill(0);g.over=true;
+  g.msg=g.store[0]>g.store[1]?'You win! 🎉':g.store[0]<g.store[1]?'The computer wins this time.':'A tie. Good game!';
+  if(g.store[0]>g.store[1])payWin('ayo');
+  renderGames();
+}
+function ayoEnded(){
+  if(ayoSideEmpty(ayo.b,0)||ayoSideEmpty(ayo.b,1)){ayoFinish();return true}
+  return false;
+}
+function ayoStart(){ayo=ayoNew();renderGames()}
+function ayoPlay(i){
+  const g=ayo;
+  if(!g||g.over||g.turn!==0||g.b[i]===0)return;
+  ayoSow(g.b,i,g.store,0);
+  if(ayoEnded())return;
+  g.turn=1;g.msg='The computer is thinking…';renderGames();
+  setTimeout(ayoAi,700);
+}
+function ayoAi(){
+  const g=ayo;if(!g||g.over)return;
+  let best=-1,opts=[];
+  for(let i=6;i<12;i++){
+    if(g.b[i]===0)continue;
+    const c=[...g.b],st=[0,0];
+    ayoSow(c,i,st,1);
+    if(st[1]>best){best=st[1];opts=[i]}else if(st[1]===best)opts.push(i);
+  }
+  if(!opts.length){ayoFinish();return}
+  ayoSow(g.b,rnd(opts),g.store,1);
+  if(ayoEnded())return;
+  g.turn=0;g.msg='Your turn. Tap a pit on your side.';
+  renderGames();
+}
+// Whot (simplified): match the number or the shape. Specials 1, 2, 8 and 14 as explained above.
+const WHOT_SUITS=['●','▲','✖','■','★'],WHOT_NUMS=[1,2,3,4,5,7,8,10,11,12,13,14];
+const special=c=>[1,2,8,14].includes(c.n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function whotNew(){
+  const d=shuffle(WHOT_SUITS.flatMap(s=>WHOT_NUMS.map(n=>({n,s}))));
+  const hp=d.splice(0,5),ha=d.splice(0,5);
+  let top=d.pop();
+  while(special(top)){d.unshift(top);top=d.pop()}
+  return {deck:d,pile:[top],hands:[hp,ha],turn:0,pending:0,over:false,msg:'Your turn: match the number or the shape, or draw.'};
+}
+function whotDraw(g,side,n){
+  for(let k=0;k<n;k++){
+    if(g.deck.length===0){const top=g.pile.pop();g.deck=shuffle(g.pile);g.pile=[top]}
+    if(g.deck.length)g.hands[side].push(g.deck.pop());
+  }
+}
+const whotPlayable=(c,top)=>c.n===top.n||c.s===top.s;
+// Plays one card. Returns true when the turn passes to the other player.
+function whotPlay(side,idx){
+  const g=whot;
+  const c=g.hands[side].splice(idx,1)[0];
+  g.pile.push(c);
+  if(g.hands[side].length===0){
+    g.over=true;
+    g.msg=side===0?'You emptied your hand first! 🎉':'The computer emptied its hand first.';
+    if(side===0)payWin('whot');
+    return false;
+  }
+  const other=1-side;
+  if(c.n===1)return false;
+  if(c.n===2){g.pending+=2;return true}
+  if(c.n===8){whotDraw(g,other,3);return true}
+  if(c.n===14){whotDraw(g,other,1);return true}
+  return true;
+}
+function whotStart(){whot=whotNew();renderGames()}
+function whotCard(idx){
+  const g=whot;
+  if(!g||g.over||g.turn!==0)return;
+  const c=g.hands[0][idx];
+  if(g.pending>0&&c.n!==2)return toast('Answer with a Pick Two, or take the cards.','error');
+  if(g.pending===0&&!whotPlayable(c,g.pile[g.pile.length-1]))return toast('That card does not match.','error');
+  const pass=whotPlay(0,idx);
+  if(g.over){renderGames();return}
+  if(pass){g.turn=1;g.msg='The computer is playing…';renderGames();setTimeout(whotAi,800)}
+  else{g.msg='Play again!';renderGames()}
+}
+function whotTake(){
+  const g=whot;
+  if(!g||g.over||g.turn!==0)return;
+  whotDraw(g,0,g.pending>0?g.pending:1);
+  g.pending=0;g.turn=1;g.msg='The computer is playing…';
+  renderGames();setTimeout(whotAi,800);
+}
+function whotAi(){
+  const g=whot;if(!g||g.over)return;
+  let pass=true;
+  const top=g.pile[g.pile.length-1];
+  if(g.pending>0){
+    const i=g.hands[1].findIndex(c=>c.n===2);
+    if(i>=0)pass=whotPlay(1,i);
+    else{whotDraw(g,1,g.pending);g.pending=0}
+  }else{
+    const opts=g.hands[1].map((c,i)=>({c,i})).filter(o=>whotPlayable(o.c,top));
+    if(opts.length){const pick=opts.find(o=>special(o.c))||opts[0];pass=whotPlay(1,pick.i)}
+    else whotDraw(g,1,1);
+  }
+  if(g.over){renderGames();return}
+  if(pass){g.turn=0;g.msg='Your turn.';renderGames()}
+  else{g.msg='The computer plays again!';renderGames();setTimeout(whotAi,800)}
+}
+function renderGames(){
+  const box=$('gameBox');
+  if(!box||!me)return;
+  if(gameChoice==='ayo'){
+    const g=ayo;
+    if(!g){box.innerHTML='<button class="btn" onclick="ayoStart()">Start Ayo Olopon</button>';return}
+    const pit=(i)=>`<button class="pit" ${(!g.over&&g.turn===0&&g.b[i]>0)?'':'disabled'} onclick="ayoPlay(${i})">${g.b[i]}</button>`;
+    box.innerHTML=`<p class="muted">Computer ${g.store[1]} · You ${g.store[0]}</p>
+      <div style="display:flex;gap:6px;justify-content:center;margin:6px 0">${[6,7,8,9,10,11].map(pit).join('')}</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin:6px 0">${[0,1,2,3,4,5].map(pit).join('')}</div>
+      <p class="muted">${esc(g.msg)}</p>
+      ${g.over?'<button class="btn" onclick="ayoStart()">Play again</button>':''}`;
+    return;
+  }
+  const g=whot;
+  if(!g){box.innerHTML='<button class="btn" onclick="whotStart()">Start Whot</button>';return}
+  const top=g.pile[g.pile.length-1];
+  const myTurn=g.turn===0&&!g.over;
+  const hand=g.hands[0].map((c,i)=>`<button class="card-btn" ${myTurn?'':'disabled'} onclick="whotCard(${i})">${c.n}<br>${c.s}</button>`).join('');
+  box.innerHTML=`<p class="muted">Computer has ${g.hands[1].length} cards · You have ${g.hands[0].length}</p>
+    <p style="font-size:26px;margin:8px 0">Top card: <b>${top.n} ${top.s}</b></p>
+    <p class="muted">${esc(g.msg)}</p>
+    <div class="hand">${hand}</div>
+    <button class="ghost" style="margin-top:10px" ${myTurn?'':'disabled'} onclick="whotTake()">${g.pending>0?`Take ${g.pending} cards`:'Draw a card'}</button>
+    ${g.over?'<button class="btn" style="margin-top:8px" onclick="whotStart()">Play again</button>':''}`;
+}
+
+// ---------- Timed events ----------
+function renderEvents(){
+  const box=$('eventBanner');
+  const e=events.find(x=>x.status==='active');
+  if(!e){box.classList.add('hide');box.innerHTML='';return}
+  box.classList.remove('hide');
+  const notes={
+    nepa:'The wheel is off until someone taps Fuel. First to tap gets ₦50,000.',
+    owambe_party:'Every chip-in to the owambe fund gets a 10% party match.',
+    detty_december:'Gift bonuses are 20% for the whole party.',
+    faction:'Pick a side. Each person on the winning side gets ₦100,000.'
+  };
+  let extra='';
+  if(e.kind==='nepa'){
+    extra=`<button class="btn" style="width:100%;margin-top:8px" onclick="act(()=>vault.claimFuel(),'Power is back! ₦50,000 for the fuel.')">⛽ Tap Fuel</button>`;
+  }
+  if(e.kind==='faction'){
+    const j=factionVotes.filter(v=>v.side==='jollof').length;
+    const f=factionVotes.filter(v=>v.side==='fried').length;
+    const mine=(factionVotes.find(v=>v.player_id===uid)||{}).side;
+    extra=`<div style="display:flex;gap:6px;margin-top:8px">
+      <button class="ghost ${mine==='jollof'?'on':''}" style="flex:1" onclick="act(()=>vault.voteFaction('jollof'),'Vote for Jollof counted!')">🍛 Jollof (${j})</button>
+      <button class="ghost ${mine==='fried'?'on':''}" style="flex:1" onclick="act(()=>vault.voteFaction('fried'),'Vote for Fried Rice counted!')">🍚 Fried Rice (${f})</button></div>`;
+  }
+  box.innerHTML=`<p style="font-family:Fraunces,Georgia,serif;font-weight:800;color:#fcd34d;font-size:20px;margin-bottom:4px">${esc(e.title)}</p>
+    <p class="muted" style="font-size:13px">Ends in <span id="evTime"></span></p>
+    <p style="margin:6px 0">${esc(notes[e.kind]||'')}</p>${extra}`;
+  tickEvents();
+}
+function tickEvents(){
+  const e=events.find(x=>x.status==='active');
+  const el=$('evTime');
+  if(e&&el)el.textContent=fmtLong(Date.parse(e.ends_at)-Date.now());
+}
+
+// ---------- Drops and wheel ----------
+function renderDrops(){
+  if(!me)return;
+  const now=Date.now();
+  $('drops').innerHTML=drops.map(d=>{
+    const ends=Date.parse(d.ends_at);
+    const ended=now>=ends;
+    const top=d.high_id===uid?'You':(byId(d.high_id)?.username||'no bids yet');
+    const next=d.high_id?Number(d.bid)+Number(cfg.bid_step||250000):Number(d.bid);
+    return `<div class="card" style="text-align:center">
+      <div style="font-size:52px">${d.icon}</div>
+      <h3 style="margin:6px 0">${esc(d.name)}</h3>
+      <p class="muted" style="font-size:12px">${ended?'Settling…':'Ends in <b>'+fmtTime(ends-now)+'</b>'}</p>
+      <p style="margin:6px 0">Top bid <span class="amt">${fmt(d.bid)}</span> <span class="muted">(${esc(top)})</span></p>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" style="flex:1" onclick="act(()=>vault.bid('${d.id}'),'You are the top bid!')" ${ended?'disabled':''}>Bid ${fmt(next)}</button>
+        <button class="btn" style="flex:1" onclick="act(()=>vault.buyNow('${d.id}'),'You bought it!')" ${ended?'disabled':''}>Buy ${fmt(d.buy)}</button>
+      </div>
+    </div>`;
+  }).join('')||'<p class="muted">No drops are live. Open one below.</p>';
+  $('newDropBtn').disabled=drops.length>=3;
+}
+function cooldownLeft(){
+  const secs=Number(cfg.wheel_cooldown_seconds||600);
+  const last=me?Date.parse(me.last_spin):0;
+  return secs*1000-(Date.now()-last);
+}
+function renderWheel(){
+  if(!me)return;
+  const left=cooldownLeft();
+  const nepa=events.some(e=>e.kind==='nepa');
+  $('spinBtn').disabled=spinning||left>0||nepa;
+  if(nepa){$('cool').textContent='The power is off. Tap Fuel on the banner above to bring it back.';return}
+  $('cool').textContent=(left>0?`Next spin in ${fmtTime(left)}`:'Spin ready')+` · Your multiplier ${Math.min(2,(1+(me.streak||0)*0.1)).toFixed(1)}x`;
+}
+async function spin(){
+  if(spinning)return;
+  if(cooldownLeft()>0)return toast('The wheel is still recharging.','error');
+  spinning=true;
+  const i=Math.floor(Math.random()*8),seg=45;
+  wRot+=1800+(360-(i*seg+seg/2))-(wRot%360);
+  $('wheel').style.transform=`rotate(${wRot}deg)`;
+  const wait=new Promise(r=>setTimeout(r,4300));
+  const r=await act(()=>vault.spinWheel());
+  await wait;
+  if(r.ok){toast(`You won ${fmt(r.data)}!`,'success');spray();burst(100)}
+  spinning=false;
+  renderWheel();
+}
+
+// ---------- Inbox and receipts ----------
+function renderInbox(){
+  if(!me)return;
+  $('inNew').innerHTML=gifts.map(g=>`
+    <button id="g-${g.id}" class="unwrapped" onclick="openGift('${g.id}')">
+      <div class="wrapbox ${g.wrap}"></div><div class="ribbon ${g.ribbon}"></div>
+      <div style="padding:14px"><div style="font-size:40px">${g.kind==='cash'?'💸':g.kind==='hamper'?'🧺':'🎁'}</div>
+      <b>${g.kind==='cash'?L('Money sent to you','Money don come for you'):L('Wrapped present','Wrapped present')}</b>
+      <div class="muted" style="font-size:12px">From ${g.anon?'Secret Santa':esc(g.from_name)}</div>
+      <div style="margin-top:6px;font-size:12px;color:#fcd34d">${L("You've been dashed! Unwrap it.","Alert don enter! Person remember you.")}</div></div>
+    </button>`).join('');
+  $('inEmpty').classList.toggle('hide',gifts.length>0);
+}
+async function openGift(id){
+  const g0=gifts.find(g=>g.id===id)||{};
+  const b=$('g-'+id);if(b)b.classList.add('shake');
+  await new Promise(r=>setTimeout(r,650));
+  const r=await act(()=>vault.openGift(id));
+  if(!r.ok)return;
+  const d=r.data||{};
+  const from=g0.anon?'A Secret Santa':(g0.from_name||'a friend');
+  const title=d.title||'Gift';
+  lastReceipt={from,title,icon:d.icon||'🎁',note:g0.note||'',
+    line:PIDGIN?`${from} just dash me ${title}. Who next?`:`${from} just dashed me ${title}. Who is next?`};
+  $('rvWrap').className='wrapbox '+(g0.wrap||'wrap-red');
+  $('rvRib').className='ribbon '+(g0.ribbon||'ribbon-gold');
+  $('rvIcon').textContent=d.icon||'🎁';
+  $('rvTitle').textContent=title;
+  $('rvFrom').textContent=g0.anon?'From Secret Santa 🤫':'From '+from;
+  let val='Added to your collection';
+  if(d.prank)val=L('Nothing collected. Make you no vex 😂','Nothing collect. Make you no vex 😂');
+  else if(Number(d.cash)>0)val=`+${fmt(d.cash)} added`;
+  else if(Array.isArray(d.items))val=d.items.join(', ');
+  $('rvVal').textContent=val;
+  $('rvNote').textContent='"'+(g0.note||'')+'"';
+  if(Number(d.cash)>0)spray();
+  open_('mReveal');
+}
+async function shareReceipt(){
+  const r=lastReceipt;if(!r)return;
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#0f4c3d');g.addColorStop(1,'#031712');
+  x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.textAlign='center';
+  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("Santa's Vault receipt",540,140);
+  x.font='200px sans-serif';x.fillText(r.icon,540,460);
+  x.fillStyle='#fde68a';x.font='bold 60px Georgia';x.fillText(r.title,540,580);
+  x.fillStyle='#ecfdf5';x.font='44px sans-serif';x.fillText(r.line.slice(0,48),540,680);
+  x.fillStyle='#a7f3d0';x.font='36px sans-serif';x.fillText(r.note.slice(0,60),540,760);
+  x.fillStyle='#fcd34d';x.font='bold 40px sans-serif';x.fillText(location.origin,540,1000);
+  const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+  const file=new File([blob],'santas-vault-receipt.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Santa's Vault",text:`${r.line} ${location.origin}`});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='santas-vault-receipt.png';
+  document.body.appendChild(a);a.click();a.remove();
+  toast(L('Receipt saved. Share am on WhatsApp!','Receipt don save. Share am for WhatsApp!'),'success');
+}
+
+// ---------- Leaderboards ----------
+function renderBoard(){
+  if(!me)return;
+  const byValue=[...players].sort((a,b)=>Number(b.total_sent)-Number(a.total_sent));
+  const top=byValue[0];
+  const banner=top&&top.id===uid?`<p class="amt" style="font-size:13px;margin-bottom:6px">${L('Top Gifter! Official Detty December MVP.','Odogwu! You finish work this December.')}</p>`:'';
+  $('board').innerHTML=banner+`<table style="width:100%;border-collapse:collapse;font-size:14px">
+    <tr class="muted"><th align="left">#</th><th align="left">Person</th><th align="right">Sent</th></tr>
+    ${byValue.slice(0,20).map((p,i)=>`<tr style="${p.id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${avHtml(p.avatar)} ${esc(p.username)}</td><td align="right">${fmt(p.total_sent)}</td></tr>`).join('')}</table>`;
+  $('sweet').innerHTML=sweet.length?`<table style="width:100%;border-collapse:collapse;font-size:14px">
+    <tr class="muted"><th align="left">#</th><th align="left">Person</th><th align="right">People gifted</th></tr>
+    ${sweet.map((s,i)=>`<tr style="${s.player_id===uid?'background:rgba(252,211,77,.15)':''}"><td>${i+1}</td><td>${avHtml(s.avatar)} ${esc(s.username)}</td><td align="right">${s.people}</td></tr>`).join('')}</table>`
+    :`<p class="muted">${L('Nobody has gifted yet.','Nobody don gift yet.')}</p>`;
+  $('feed').innerHTML=feedRows.slice(0,25).map(f=>`<div class="chip">${esc(f.text)}</div>`).join('');
+}
+
+// ---------- Send window ----------
+function openSend({to=null,giftId=null,anon=false}={}){
+  SC={to,mode:giftId?'gift':'cash',giftId,amount:100000,hamper:[],fillers:[]};
+  $('sSearch').value='';
+  $('sAnon').checked=anon;
+  $('sNote').value='';
+  renderPicker();renderOpts();open_('mSend');
+}
+function pickTo(id){SC.to=id;$('sSearch').value='';renderPicker();renderOpts()}
+function renderPicker(){
+  const to=byId(SC.to);
+  if(to){
+    $('sChip').innerHTML=`<div class="chip"><span>${avHtml(to.avatar)} <b>${esc(to.username)}</b></span><button class="ghost" onclick="SC.to=null;renderPicker();renderOpts()">Change</button></div>`;
+    $('sResults').innerHTML='';
+  }else{
+    const q=$('sSearch').value.trim().toLowerCase();
+    $('sChip').innerHTML='';
+    $('sResults').innerHTML=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q)).slice(0,8)
+      .map(p=>`<button class="pick" onclick="pickTo('${p.id}')"><span>${avHtml(p.avatar)}</span><b>${esc(p.username)}</b></button>`).join('')
+      ||'<p class="muted">No one matches. Check the spelling.</p>';
+  }
+  updSum();
+}
+function renderOpts(){
+  let h=`<div style="display:flex;gap:6px;background:#031c15;padding:4px;border-radius:12px;margin:10px 0;flex-wrap:wrap">
+    <button class="ghost ${SC.mode==='cash'?'on':''}" style="flex:1" onclick="SC.mode='cash';renderOpts()">💸 Money</button>
+    <button class="ghost ${SC.mode==='gift'?'on':''}" style="flex:1" onclick="SC.mode='gift';renderOpts()">🎁 Gift</button>
+    <button class="ghost ${SC.mode==='hamper'?'on':''}" style="flex:1" onclick="SC.mode='hamper';renderOpts()">🧺 Hamper</button></div>`;
+  if(SC.mode==='cash'){
+    h+=`<div style="display:flex;gap:6px;margin-bottom:6px">${[100000,500000,1000000,2500000].map(v=>`<button class="ghost" style="flex:1" onclick="setAmt(${v})">${fmt(v)}</button>`).join('')}</div>
+    <input id="sAmt" type="number" min="1" placeholder="Amount in ₦" value="${SC.amount}" oninput="SC.amount=Number(this.value);updSum()">`;
+  }else if(SC.mode==='gift'){
+    h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">${catalog.map(g=>`<button class="gift ${SC.giftId===g.id?'on':''}" onclick="SC.giftId='${g.id}';renderOpts()">${g.icon} ${esc(g.name)}<br><span class="amt">${fmt(g.price)}</span></button>`).join('')}</div>`;
+  }else{
+    h+=`<p class="muted" style="font-size:12px">Pick up to 4 regular gifts. You pay for the gifts. Fillers are free.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">${catalog.filter(g=>g.kind==='nice').map(g=>`<button class="gift ${SC.hamper.includes(g.id)?'on':''}" onclick="toggleHamper('${g.id}')">${g.icon} ${esc(g.name)}<br><span class="amt">${fmt(g.price)}</span></button>`).join('')}</div>
+    <span class="label" style="text-align:left">Funny fillers (free)</span>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${FILLERS.map(f=>`<button class="ghost ${SC.fillers.includes(f)?'on':''}" onclick="toggleFiller('${f}')">${f}</button>`).join('')}</div>`;
+  }
+  $('sOpts').innerHTML=h;
+  updSum();
+}
+function toggleHamper(id){
+  if(SC.hamper.includes(id))SC.hamper=SC.hamper.filter(x=>x!==id);
+  else if(SC.hamper.length>=4)return toast('A hamper holds up to 4 gifts.','error');
+  else SC.hamper.push(id);
+  renderOpts();
+}
+function toggleFiller(f){
+  if(SC.fillers.includes(f))SC.fillers=SC.fillers.filter(x=>x!==f);
+  else if(SC.fillers.length>=6)return toast('Up to 6 fillers.','error');
+  else SC.fillers.push(f);
+  renderOpts();
+}
+function setAmt(v){SC.amount=v;$('sAmt').value=v;updSum()}
+function updSum(){
+  if(!me)return;
+  let cost=0;
+  if(SC.mode==='gift'){
+    cost=G(SC.giftId).price||0;
+    const hg=haggleList.find(h=>h.gift_id===SC.giftId&&!h.used);
+    if(hg)cost=Math.round(cost*(100-hg.pct)/100);
+  }
+  else if(SC.mode==='hamper')cost=SC.hamper.reduce((s,id)=>s+(G(id).price||0),0);
+  else cost=Number(SC.amount)||0;
+  $('sSum').textContent=`Cost ${fmt(cost)} · Your balance ${fmt(me.balance)}`;
+}
+async function submitSend(){
+  const to=SC.to;
+  if(!to)return toast('Pick who to send to.','error');
+  const note=$('sNote').value.trim()||null;
+  const anon=$('sAnon').checked;
+  const name=byId(to)?.username||'them';
+  const opts={wrap:$('sWrap').value,ribbon:$('sRib').value,note,anon};
+  if(SC.mode==='cash'){
+    const amt=Math.floor(Number(SC.amount));
+    if(!(amt>0))return toast('Enter an amount.','error');
+    const r=await act(()=>vault.sendCash(to,amt,note,anon),L('Dispatched! On the way.','Oya, press am! Gift don land.')+` (${fmt(amt)} → ${name})`);
+    if(r.ok)close_('mSend');
+  }else if(SC.mode==='gift'){
+    if(!SC.giftId)return toast('Pick a gift.','error');
+    const r=await act(()=>vault.sendGift(to,SC.giftId,opts),L('Dispatched! On the way.','Oya, press am! Gift don land.'));
+    if(r.ok)close_('mSend');
+  }else{
+    if(!SC.hamper.length)return toast('Pick at least one gift for the hamper.','error');
+    const r=await act(()=>vault.sendHamper(to,SC.hamper,SC.fillers,opts),L('Hamper dispatched! 🧺','Hamper don land! 🧺'));
+    if(r.ok)close_('mSend');
+  }
+}
+
+// Money and gifts first; the rest of the stage-two features are in the next update.
+showOnly('authScreen');
+applyLang();
+authMode('in');
+$('avPick').innerHTML=avatarButtons('av','pickAv');
+$('oAv').innerHTML=avatarButtons('av2','pickAv2');
+</script>
+</body>
 </html>
