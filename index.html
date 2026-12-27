@@ -258,6 +258,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
       <h3 style="color:#fcd34d">🧭 Explore New Year Vault</h3>
       <p class="muted" style="font-size:13px">Everything dey here — tap where you wan go.</p>
       <div class="explore">
+        <button onclick="showTab('sim');loadSim()"><span class="ic">🏡</span><b>Sim Life 3D</b><span>City, house, needs, work</span></button>
         <button onclick="showTab('crossover')"><span class="ic">🎆</span><b>Crossover Night</b><span>Countdown, RSVP, shout wall, money rain</span></button>
         <button onclick="showTab('games')"><span class="ic">🎲</span><b>Games</b><span>Ayo, Whot, dice, coin, guess — win money</span></button>
         <button onclick="showTab('shop')"><span class="ic">🛍️</span><b>Gift Shop</b><span>Christmas + New Year gifts</span></button>
@@ -1442,7 +1443,10 @@ function renderHome(){
   const acts=activity.map(a=>`<div class="chip"><span>${esc(a.text)}</span><span class="muted" style="font-size:11px">${new Date(a.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
     ||`<p class="muted">${L('Nothing yet. Send a gift to get started.','Nothing yet. Send gift make we see.')}</p>`;
   const avs=AVATARS.map(([e,n])=>`<button class="ghost${e===me.avatar?' on':''}" title="${n}" onclick="setAvatar('${e}')" style="padding:4px;border-radius:50%">${avHtml(e,44)}</button>`).join('');
-  $('homeBody').innerHTML=`<div class="card" style="text-align:center">
+  $('homeBody').innerHTML=`<div class="card" style="padding:8px">
+    <div id="city3dHome" style="height:340px;border-radius:16px;overflow:hidden"></div>
+    <p class="muted" style="font-size:12px;text-align:center;margin:8px 0 2px">🌆 Vault City 3D — drag look around · tap building enter · tap person send money</p>
+  </div><div class="card" style="text-align:center">
     <p class="muted" style="font-size:13px">Your balance</p>
     <div style="font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:800;color:#fcd34d">${fmt(me.balance)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
@@ -1492,6 +1496,7 @@ function renderHome(){
     <p class="muted" id="refStats" style="margin-top:8px"></p></div>
   ${badgesHtml()}
   <div class="card"><h3 style="color:#fcd34d">🧾 Recent activity</h3><div style="margin-top:8px">${acts}</div></div>`;
+  setTimeout(initCityHome,80);
 }
 
 // ---------- Live avatar builder ----------
@@ -1514,6 +1519,7 @@ async function avbSave(){
   await act(()=>vault.updateProfile({avatar:code}),'Your live avatar don save 🎨');
   burst(120);
 }
+function initCityHome(){const c=$('city3dHome');if(!c||!window.initCity3D||!me)return;initCity3D(c,me,players,a=>{if(a==='work'){showTab('sim');loadSim()}else showTab(a)},id=>openSend({to:id}))}
 async function setAvatar(e){await act(()=>vault.updateProfile({avatar:e}),'Avatar updated')}
 
 function renderShop(){
@@ -2404,6 +2410,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   <button data-btab="crossover" onclick="showTab('crossover')"><span class="ic">🎆</span>Crossover</button>
   <button data-btab="games" onclick="showTab('games')"><span class="ic">🎲</span>Games</button>
   <button data-btab="shop" onclick="showTab('shop')"><span class="ic">🛍️</span>Shop</button>
+  <button data-btab="sim" onclick="showTab('sim');loadSim()"><span class="ic">🏡</span>Sim Life</button>
   <button data-btab="inbox" onclick="showTab('inbox')"><span class="ic">📬</span>Inbox</button>
 </nav>
 </body>
