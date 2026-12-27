@@ -821,6 +821,8 @@ const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout((
 async function authSubmit(e){
   e.preventDefault();
   const u=$('aUser').value.trim(), p=$('aPass').value;
+  if(!u||!p){$('aErr').style.color='#fca5a5';$('aErr').textContent='Put username and password first.';return}
+  if(p.length<8){$('aErr').style.color='#fca5a5';$('aErr').textContent='Password must reach at least 8 characters.';return}
   const status=t=>{$('aErr').style.color='#a7f3d0';$('aErr').textContent=t};
   $('aGo').disabled=true;
   try{
