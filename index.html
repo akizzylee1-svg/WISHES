@@ -204,6 +204,7 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 
   <nav class="tabs">
     <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
+    <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
     <button class="ghost tabbtn" data-tab="find" data-en="🔎 Find people" data-pg="🔎 Find pipo" onclick="showTab('find')">🔎 Find people</button>
     <button class="ghost tabbtn" data-tab="circles" data-en="🎁 Circles" data-pg="🎁 Circles" onclick="showTab('circles')">🎁 Circles</button>
@@ -216,6 +217,28 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
   </nav>
 
   <section class="pane" id="p-home"><div id="roomBox" class="card" style="margin-bottom:12px"></div><div id="homeBody" class="grid"></div><div id="dailyBox" class="card" style="margin-top:12px"></div></section>
+
+  <section class="pane hide" id="p-crossover">
+    <div class="card" style="text-align:center;max-width:640px;margin:0 auto">
+      <h2 style="color:#fcd34d;font-size:32px">🎆 Crossover Night LIVE</h2>
+      <p class="muted">Dec 31, 11:00pm – Jan 1, 12:30am (Lagos). Everybody gather here, countdown together, first people to claim money rain enter board.</p>
+      <div id="xoClock" style="font-family:Fraunces,Georgia,serif;font-size:52px;font-weight:800;color:#fcd34d;margin:14px 0">--:--:--</div>
+      <p id="xoState" class="muted"></p>
+      <p id="xoStats" style="margin:10px 0"></p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="xoRsvp" onclick="rsvpXo(this)">🙋 I go dey there</button>
+        <button class="ghost" onclick="shareXo()">Share invite 📲</button>
+      </div>
+      <div id="xoClaim" style="margin-top:14px"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px;align-items:start">
+      <div class="card"><h3 style="color:#fcd34d">🏆 First to claim money rain</h3><div id="xoBoard" style="margin-top:8px"></div></div>
+      <div class="card"><h3 style="color:#fcd34d">📣 Shout wall</h3>
+        <div style="display:flex;gap:6px;margin:10px 0"><input id="xoMsg" maxlength="120" placeholder="Shout something for 2027..." onkeydown="if(event.key==='Enter')postShout()"><button class="btn" onclick="postShout()">Shout</button></div>
+        <div id="xoShouts"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="pane hide" id="p-shop">
     <div id="shopCats" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"></div>
@@ -687,6 +710,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
+    loadCrossover();
     subscribe();
     setInterval(tick,1000);
     showTab('home');
@@ -816,13 +840,13 @@ function renderAll(){
   if(!me)return;
   renderHeader();renderHome();loadRefStats();renderShop();renderFind();renderCircles();
   renderDrops();renderWheel();renderInbox();renderBoard();renderCountdown();renderEvents();
-  renderParty();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
+  renderParty();renderCrossover();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
   if(chatPartner)loadChat();
   translateDOM();
 }
 function tick(){
   if(!me)return;
-  renderCountdown();renderDrops();renderWheel();tickEvents();
+  renderCountdown();renderCrossover();renderDrops();renderWheel();tickEvents();
   if(++partyTicks%30===0)renderParty();
   if(PIDGIN)translateDOM();
 }
@@ -862,6 +886,55 @@ async function claimNewYear(btn){
     toast(/claim_new_year|function|schema cache/i.test(err.message)?'New Year claim is not switched on yet.':err.message,'error');
     btn.disabled=false;
   }
+}
+
+// ---------- Crossover Night ----------
+let xoData={rsvps:0,me_rsvp:false,board:[],shouts:[]},xoCelebrated=false;
+async function loadCrossover(){
+  try{
+    const [st,bd,sh]=await Promise.all([
+      vault.crossoverStats().catch(()=>null),
+      vault.crossoverBoard().catch(()=>[]),
+      vault.crossoverShouts().catch(()=>[])]);
+    if(st)xoData={...xoData,...st};
+    xoData.board=bd||[];xoData.shouts=sh||[];
+  }catch(e){}
+  renderCrossover();
+}
+function renderCrossover(){
+  const clock=$('xoClock');if(!clock||!me)return;
+  const now=Date.now(),ny=new Date('2027-01-01T00:00:00+01:00').getTime();
+  const liveStart=ny-3600000,liveEnd=ny+1800000;
+  const diff=ny-now;
+  if(diff>0){
+    const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
+    clock.textContent=(d>0?d+'d ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+    $('xoState').textContent=now>=liveStart?'🔴 WE DEY LIVE! Crossover don start — no sleep o!':'Countdown to 2027. Doors open Dec 31, 11:00pm.';
+    if(now>=liveStart&&sec%5===0&&window.confetti)confetti({particleCount:25,spread:100,origin:{x:Math.random(),y:.2}});
+    $('xoClaim').innerHTML='<button class="btn ny-claim" disabled>💸 Money rain opens at midnight</button>';
+  }else{
+    clock.textContent='🎆 2027!';
+    $('xoState').textContent=now<=liveEnd?'🔴 HAPPY NEW YEAR! Money rain dey fall — claim sharp sharp!':'Happy 2027! Money rain still open till Jan 7.';
+    if(!xoCelebrated){xoCelebrated=true;burst(300);spray();SFX.fanfare();
+      if(window.confetti){const end=Date.now()+4000;(function frame(){confetti({particleCount:6,angle:60,spread:60,origin:{x:0}});confetti({particleCount:6,angle:120,spread:60,origin:{x:1}});if(Date.now()<end)requestAnimationFrame(frame)})();}}
+    $('xoClaim').innerHTML='<button class="btn ny-claim ny-glow" onclick="claimNewYear(this)">💸 Claim money rain now</button>';
+  }
+  $('xoStats').innerHTML=`<b class="amt">${xoData.rsvps||0}</b> people don RSVP · <b class="amt">${(xoData.board||[]).length}</b> don claim money rain`;
+  const rb=$('xoRsvp');if(rb){rb.textContent=xoData.me_rsvp?'✅ You dey on the list':'🙋 I go dey there';rb.disabled=!!xoData.me_rsvp}
+  $('xoBoard').innerHTML=(xoData.board||[]).map((r,i)=>`<div class="chip"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>${esc(r.username)}</b></span><span class="amt">${fmt(r.amount)}</span></div>`).join('')
+    ||'<p class="muted">Nobody don claim yet. First claim at midnight go top this board.</p>';
+  $('xoShouts').innerHTML=(xoData.shouts||[]).map(r=>`<div class="chip"><span><b>${esc(r.username)}:</b> ${esc(r.msg)}</span></div>`).join('')
+    ||'<p class="muted">No shout yet. Na you go first?</p>';
+}
+async function rsvpXo(btn){btn.disabled=true;try{await vault.rsvpCrossover();toast('You dey on the list! See you crossover night 🎆','success');burst(90);await loadCrossover()}catch(e){toast(e.message,'error');btn.disabled=false}}
+async function postShout(){
+  const msg=$('xoMsg').value.trim();if(!msg)return;
+  try{await vault.postShout(msg);$('xoMsg').value='';SFX.pop();await loadCrossover()}catch(e){toast(e.message,'error')}
+}
+async function shareXo(){
+  const text=`🎆 Crossover Night for New Year Vault! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
+  if(navigator.share){try{await navigator.share({title:'Crossover Night',text,url:inviteLink()})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);toast('Invite copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 

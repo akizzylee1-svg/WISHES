@@ -78,6 +78,11 @@ const vault = {
   claimNewYear: () => call('claim_new_year'),
   claimReferral: (ref) => call('claim_referral', { p_ref: ref }),
   referralStats: () => call('referral_stats'),
+  crossoverStats: () => call('crossover_stats'),
+  rsvpCrossover: () => call('rsvp_crossover'),
+  postShout: (msg) => call('post_shout', { p_msg: msg }),
+  crossoverBoard: () => call('crossover_board'),
+  crossoverShouts: () => call('crossover_shouts'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
