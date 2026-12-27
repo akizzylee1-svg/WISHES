@@ -213,10 +213,12 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     <button class="ghost tabbtn" data-tab="wheel" data-en="🎡 Wheel" data-pg="🎡 Wheel" onclick="showTab('wheel')">🎡 Wheel</button>
     <button class="ghost tabbtn" data-tab="inbox" onclick="showTab('inbox')"><span data-en="📬 Inbox" data-pg="📬 Inbox">📬 Inbox</span> <span id="inBadge" class="amt"></span></button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
+    <button class="ghost tabbtn" data-tab="admin" onclick="showTab('admin');loadAdmin()">🛠️ Admin</button>
     <button class="ghost tabbtn" data-tab="board" data-en="🏆 Leaderboard" data-pg="🏆 Who dey win" onclick="showTab('board')">🏆 Leaderboard</button>
   </nav>
 
-  <section class="pane" id="p-home"><div id="roomBox" class="card" style="margin-bottom:12px"></div><div id="homeBody" class="grid"></div><div id="dailyBox" class="card" style="margin-top:12px"></div></section>
+  <section class="pane" id="p-home">
+    <div id="announceBanner"></div><div id="roomBox" class="card" style="margin-bottom:12px"></div><div id="homeBody" class="grid"></div><div id="dailyBox" class="card" style="margin-top:12px"></div></section>
 
   <section class="pane hide" id="p-crossover">
     <div class="card" style="text-align:center;max-width:640px;margin:0 auto">
@@ -341,6 +343,13 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
     </div>
   </section>
 
+
+  <section class="pane hide" id="p-admin">
+    <div class="card" style="max-width:680px;margin:0 auto">
+      <h2 style="color:#fcd34d">🛠️ Admin panel</h2>
+      <div id="adminBody" style="margin-top:10px"></div>
+    </div>
+  </section>
   <section class="pane hide" id="p-board" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
     <div class="card"><h2 style="color:#fcd34d;margin-bottom:6px" data-en="🏆 Biggest Odogwu" data-pg="🏆 Biggest Odogwu">🏆 Biggest Odogwu</h2><p class="muted" style="font-size:12px;margin-bottom:8px" data-en="Top gifters by value sent." data-pg="Who send the most money.">Top gifters by value sent.</p><div id="board"></div></div>
     <div class="card"><h2 style="color:#fcd34d;margin-bottom:6px" data-en="💌 Sweetest Surprise" data-pg="💌 Sweetest Surprise">💌 Sweetest Surprise</h2><p class="muted" style="font-size:12px;margin-bottom:8px" data-en="Most different people gifted, not the biggest spend." data-pg="Who gift the most people, no be only big money.">Most different people gifted, not the biggest spend.</p><div id="sweet"></div></div>
@@ -737,7 +746,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();
+    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();
     subscribe();
     setInterval(tick,1000);
     showTab('home');
@@ -1103,6 +1112,42 @@ function badgesHtml(){
     <p class="muted" style="font-size:12px;margin-top:8px">${badges.filter(b=>b[3]).length}/${badges.length} badges unlocked</p>
   </div>`;
 }
+
+// ---------- Admin ----------
+let announcement=null;
+async function loadAnnouncement(){try{announcement=await vault.latestAnnouncement()}catch(e){announcement=null}
+  const el=$('announceBanner');if(el)el.innerHTML=announcement?`<div class="card" style="border-color:#fcd34d;text-align:center;margin-bottom:12px">📣 <b>${esc(announcement.msg)}</b></div>`:''}
+async function loadAdmin(){
+  const el=$('adminBody');if(!el)return;
+  try{
+    const [st,players]=await Promise.all([vault.adminStats(),vault.adminPlayers()]);
+    el.innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;text-align:center">
+        ${stat('Players',st.players)}${stat('Total balance',fmt(st.total_balance))}
+        ${stat('Total sent',fmt(st.total_sent))}${stat('Crossover RSVPs',st.rsvps)}${stat('Shouts',st.shouts)}
+      </div>
+      <h3 style="color:#fcd34d;margin-top:16px">📣 Announcement</h3>
+      <div style="display:flex;gap:6px;margin:8px 0"><input id="annMsg" maxlength="200" placeholder="Message for all players...">
+      <button class="btn" onclick="sendAnnounce()">Post</button></div>
+      <h3 style="color:#fcd34d;margin-top:16px">💰 Adjust balance</h3>
+      <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap">
+        <input id="adjUser" placeholder="username" style="flex:1;min-width:120px">
+        <input id="adjAmt" type="number" placeholder="amount (+/-)" style="flex:1;min-width:120px">
+        <button class="btn" onclick="doAdjust()">Apply</button></div>
+      <h3 style="color:#fcd34d;margin-top:16px">👥 Top players by balance</h3>
+      ${(players||[]).map((r,i)=>`<div class="chip"><span>${i+1}. <b>@${esc(r.username)}</b></span><span class="amt">${fmt(r.balance)}</span></div>`).join('')}`;
+  }catch(e){
+    el.innerHTML=`<p class="muted">Admin never claim yet, or no be you. Owner: claim am sharp.</p>
+      <button class="btn" style="margin-top:10px" onclick="claimAdmin(this)">👑 Claim admin</button>`;
+  }
+}
+async function claimAdmin(btn){btn.disabled=true;try{await vault.claimAdmin();burst(200);toast('👑 You be admin now!','success');loadAdmin()}catch(e){toast(e.message,'error');btn.disabled=false}}
+async function sendAnnounce(){const m=$('annMsg').value.trim();if(!m)return;
+  try{await vault.adminAnnounce(m);$('annMsg').value='';toast('Announcement posted 📣','success');loadAnnouncement()}catch(e){toast(e.message,'error')}}
+async function doAdjust(){const u=$('adjUser').value.trim(),amt=parseInt($('adjAmt').value,10);
+  if(!u||!amt){toast('Enter username + amount.','error');return}
+  if(!confirm(`Adjust @${u} balance by ${fmt(amt)}?`))return;
+  try{await vault.adminAdjust(u,amt);toast('Balance adjusted ✅','success');await refresh();loadAdmin()}catch(e){toast(e.message,'error')}}
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
 function loadRefStats(){vault.referralStats().then(r=>{const el=$('refStats');if(el&&r)el.textContent=`${r.invited} friend(s) joined through you · ${fmt(r.earned)} earned from invites`;}).catch(()=>{})}

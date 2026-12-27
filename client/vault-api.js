@@ -92,6 +92,12 @@ const vault = {
   claimStreak: () => call('claim_streak'),
   streakStatus: () => call('streak_status'),
   tournamentBoard: () => call('tournament_board'),
+  claimAdmin: () => call('claim_admin'),
+  adminStats: () => call('admin_stats'),
+  adminPlayers: () => call('admin_players'),
+  adminAdjust: (u, amt) => call('admin_adjust', { p_username: u, p_amount: amt }),
+  adminAnnounce: (m) => call('admin_announce', { p_msg: m }),
+  latestAnnouncement: () => call('latest_announcement'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
