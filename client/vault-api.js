@@ -91,6 +91,7 @@ const vault = {
   luckyStatus: () => call('lucky_status'),
   claimStreak: () => call('claim_streak'),
   streakStatus: () => call('streak_status'),
+  tournamentBoard: () => call('tournament_board'),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),

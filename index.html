@@ -243,6 +243,12 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
 
 
 
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="color:#fcd34d;text-align:center">🏆 First Week tournament</h3>
+      <p class="muted" style="font-size:13px;text-align:center">Jan 1–7: every gift + chop money you send na points. Prizes: 🥇 ₦2,000,000 · 🥈 ₦1,000,000 · 🥉 ₦500,000.</p>
+      <div id="tournBody" style="margin-top:10px"></div>
+    </div>
     <div class="card" style="margin-top:12px;text-align:center">
       <h3 style="color:#fcd34d">📅 January streak calendar</h3>
       <p class="muted" style="font-size:13px">Claim every day for January. Reward na ₦50,000 × your streak, up to ₦1,000,000/day. Miss one day, streak reset!</p>
@@ -731,7 +737,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadCrossover();loadResolutions();loadLucky();loadStreak();
+    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();
     subscribe();
     setInterval(tick,1000);
     showTab('home');
@@ -861,7 +867,7 @@ function renderAll(){
   if(!me)return;
   renderHeader();renderHome();loadRefStats();renderShop();renderFind();renderCircles();
   renderDrops();renderWheel();renderInbox();renderBoard();renderCountdown();renderEvents();
-  renderParty();renderCrossover();renderResolutions();renderLucky();renderStreak();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
+  renderParty();renderCrossover();renderResolutions();renderLucky();renderStreak();renderTournament();renderRequestsInvites();renderCoal();renderDaily();renderRoom();renderGames();
   if(chatPartner)loadChat();
   translateDOM();
 }
@@ -1047,6 +1053,20 @@ async function claimStreak(btn){
     toast(`🔥 Day ${r.streak} streak! You collect ${fmt(r.amount)}`,'success');
     await refresh();await loadStreak();}
   catch(e){toast(e.message,'error');btn.disabled=false}
+}
+
+// ---------- First Week tournament ----------
+let tournData=null;
+async function loadTournament(){try{tournData=await vault.tournamentBoard()}catch(e){tournData=null}renderTournament()}
+function renderTournament(){
+  const el=$('tournBody');if(!el||!me)return;
+  if(!tournData){el.innerHTML='<p class="muted" style="text-align:center">Board dey load...</p>';return}
+  const state=tournData.state==='upcoming'?'⏳ Starts Jan 1 — send gifts that week to climb.'
+    :tournData.state==='live'?'🔴 LIVE — send gifts/chop money to climb!'
+    :'🏁 Finished — prizes don pay winners.';
+  const rows=(tournData.board||[]).map((r,i)=>`<div class="chip"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>@${esc(r.username)}</b>${r.prize?' · won '+fmt(r.prize):''}</span><span class="amt">${fmt(r.points)}</span></div>`).join('')
+    ||'<p class="muted" style="text-align:center">No points yet.</p>';
+  el.innerHTML=`<p style="text-align:center">${state}<br>Your points: <b class="amt">${fmt(tournData.my_points||0)}</b></p>${rows}`;
 }
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
