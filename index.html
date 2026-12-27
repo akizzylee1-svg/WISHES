@@ -344,6 +344,38 @@ input,select{box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
   </section>
 
 
+
+    <div class="card" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">🎰 Solo wager games</h2>
+      <p class="muted" style="font-size:13px">Play by yourself vs computer. Wager ₦10k–₦500k. Dice/Coin/RPS pay 1.9x, Guess Number pay 8x. Tie = refund.</p>
+      <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:12px 0;flex-wrap:wrap">
+        <span class="muted">Wager ₦</span>
+        <input id="soloAmt" type="number" value="50000" min="10000" max="500000" step="10000" style="width:130px;text-align:center">
+              </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;text-align:center">
+        <div class="card" style="padding:12px"><div style="font-size:36px">🎲</div><b>Dice Duel</b>
+          <p class="muted" style="font-size:12px">Your roll vs computer</p>
+          <button class="btn" onclick="playSolo('dice','roll')">Roll dice</button></div>
+        <div class="card" style="padding:12px"><div style="font-size:36px">🪙</div><b>Coin Flip</b>
+          <p class="muted" style="font-size:12px">Heads or tails?</p>
+          <div style="display:flex;gap:6px;justify-content:center">
+            <button class="btn" onclick="playSolo('coin','heads')">Heads</button>
+            <button class="ghost" onclick="playSolo('coin','tails')">Tails</button></div></div>
+        <div class="card" style="padding:12px"><div style="font-size:36px">✊</div><b>Rock Paper Scissors</b>
+          <p class="muted" style="font-size:12px">Beat the computer</p>
+          <div style="display:flex;gap:6px;justify-content:center">
+            <button class="ghost" onclick="playSolo('rps','rock')">✊</button>
+            <button class="ghost" onclick="playSolo('rps','paper')">✋</button>
+            <button class="ghost" onclick="playSolo('rps','scissors')">✌️</button></div></div>
+        <div class="card" style="padding:12px"><div style="font-size:36px">🔢</div><b>Guess Number</b>
+          <p class="muted" style="font-size:12px">1–10, win 8x</p>
+          <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
+                      </div>
+          <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap"><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','1')">1</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','2')">2</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','3')">3</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','4')">4</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','5')">5</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','6')">6</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','7')">7</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','8')">8</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','9')">9</button><button class="ghost" style="padding:6px 10px" onclick="playSolo('guess','10')">10</button></div></div>
+      </div>
+      <div id="soloResult" style="margin-top:14px;font-size:18px"></div>
+    </div>
+  </section>
   <section class="pane hide" id="p-admin">
     <div class="card" style="max-width:680px;margin:0 auto">
       <h2 style="color:#fcd34d">🛠️ Admin panel</h2>
@@ -1148,6 +1180,26 @@ async function doAdjust(){const u=$('adjUser').value.trim(),amt=parseInt($('adjA
   if(!u||!amt){toast('Enter username + amount.','error');return}
   if(!confirm(`Adjust @${u} balance by ${fmt(amt)}?`))return;
   try{await vault.adminAdjust(u,amt);toast('Balance adjusted ✅','success');await refresh();loadAdmin()}catch(e){toast(e.message,'error')}}
+
+// ---------- Solo wager games ----------
+async function playSolo(game,choice){
+  const amt=parseInt($('soloAmt').value,10);
+  if(!amt||amt<10000||amt>500000){toast('Wager na ₦10,000 to ₦500,000.','error');return}
+  const box=$('soloResult');box.innerHTML='🎲 Dey play...';
+  try{
+    const r=await vault.playSolo(game,choice,amt);
+    const diceFace=n=>['⚀','⚁','⚂','⚃','⚄','⚅'][n-1]||n;
+    let detail='';
+    if(game==='dice'){const[a,b]=r.result.split(' vs ');detail=`You ${diceFace(+a)} ${a} — Computer ${diceFace(+b)} ${b}`}
+    else if(game==='coin')detail=`Coin land: <b>${r.result}</b> (you pick ${choice})`;
+    else if(game==='guess')detail=`Number na <b>${r.result}</b> (you pick ${choice})`;
+    else detail=`You: ${choice} — Computer: <b>${r.result}</b>`;
+    if(r.outcome==='win'){box.innerHTML=`${detail}<br><b style="color:#4ade80;font-size:24px">🎉 You win ${fmt(r.payout)}!</b>`;burst(140);SFX.win()}
+    else if(r.outcome==='tie'){box.innerHTML=`${detail}<br><b style="color:#fcd34d">🤝 Tie — ${fmt(r.payout)} refunded</b>`;SFX.pop()}
+    else{box.innerHTML=`${detail}<br><b style="color:#f87171">😩 You lose ${fmt(r.amount)}</b>`;SFX.error()}
+    await refresh();
+  }catch(e){box.innerHTML='';toast(e.message,'error')}
+}
 function stat(label,val){return `<div class="card" style="padding:10px;text-align:center"><div class="muted" style="font-size:11px">${label}</div><b>${val}</b></div>`}
 
 function loadRefStats(){vault.referralStats().then(r=>{const el=$('refStats');if(el&&r)el.textContent=`${r.invited} friend(s) joined through you · ${fmt(r.earned)} earned from invites`;}).catch(()=>{})}

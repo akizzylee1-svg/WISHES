@@ -98,6 +98,7 @@ const vault = {
   adminAdjust: (u, amt) => call('admin_adjust', { p_username: u, p_amount: amt }),
   adminAnnounce: (m) => call('admin_announce', { p_msg: m }),
   latestAnnouncement: () => call('latest_announcement'),
+  playSolo: (g,c,amt) => call('play_solo', { p_game: g, p_choice: c, p_amount: amt }),
 
   // ---- Timed events ----
   claimFuel: () => call('claim_fuel'),
