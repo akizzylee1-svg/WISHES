@@ -401,7 +401,7 @@ background:linear-gradient(#1e1b4b 0%,#7c2d12 45%,#f59e0b 62%,#374151 62.5%,#111
 
     <div class="card" style="margin-top:12px">
       <h2 style="color:#fcd34d;text-align:center">⚽ Football Betting</h2>
-      <p class="muted" style="font-size:13px;text-align:center">Bet chop money (demo money, no real cash). Pick Home / Draw / Away. Bet ₦10k–₦2M, win = stake × odds.</p>
+      <p class="muted" style="font-size:13px;text-align:center">12 fixed matches always dey, each one end in 1 hour. Pick Home / Draw / Away, bet ₦10k–₦2M chop money, win = stake × odds. Bot settle + pay automatic.</p>
       <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0">
         <span class="muted">Stake ₦</span>
         <input id="betAmt" type="number" value="100000" min="10000" max="2000000" step="10000" style="width:140px;text-align:center">
@@ -1307,9 +1307,9 @@ function renderMatches(){
     let status='';
     if(m.result)status=`<p>Result: <b>${m.result==='home'?esc(m.home)+' win':m.result==='away'?esc(m.away)+' win':'Draw'}</b>${m.my_bet?(m.my_bet.payout>0?` · <b style="color:#4ade80">You win ${fmt(m.my_bet.payout)} 🎉</b>`:' · <span style="color:#f87171">Your bet cut 😩</span>'):''}</p>`;
     else if(m.my_bet)status=`<p class="muted">Your bet: <b class="amt">${fmt(m.my_bet.amount)}</b> on ${m.my_bet.pick} @ ${Number(m.my_bet.odds).toFixed(2)} — fit win ${fmt(Math.floor(m.my_bet.amount*m.my_bet.odds))}</p>`;
-    else if(closed)status='<p class="muted">Betting closed — match don start.</p>';
+    else if(closed)status='<p class="muted">Match don end — bot dey settle…</p>';
     return `<div class="card" style="padding:12px;text-align:center">
-      <p class="muted" style="font-size:12px">⚽ ${ko} · ${m.bettors} bettor(s) · pool ${fmt(m.pool)}</p>
+      <p class="muted" style="font-size:12px">⚽ Ends ${ko} · ${m.bettors} bettor(s) · pool ${fmt(m.pool)}</p>
       <h3 style="margin:6px 0">${esc(m.home)} <span class="muted">vs</span> ${esc(m.away)}</h3>
       <div style="display:flex;gap:6px">${btn('home','1 · '+esc(m.home),m.odds_home)}${btn('draw','X · Draw',m.odds_draw)}${btn('away','2 · '+esc(m.away),m.odds_away)}</div>
       ${status}</div>`;
