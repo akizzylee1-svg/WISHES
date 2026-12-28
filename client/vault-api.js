@@ -78,6 +78,8 @@ const vault = {
   bid: (dropId) => call('place_bid', { p_drop: dropId }),
   buyNow: (dropId) => call('buy_drop', { p_drop: dropId }),
   spinWheel: () => call('spin_wheel'),
+  claimWelcome: () => call('claim_welcome'),
+  welcomeStatus: () => call('welcome_status'),
   claimNewYear: () => call('claim_new_year'),
   saveTree: (t) => call('save_tree', { p_style:t.style, p_lights:t.lights, p_topper:t.topper, p_ornaments:t.ornaments, p_message:t.message, p_bg:t.bg||'night', p_snow:t.snow!==false, p_garland:t.garland!==false, p_banner:t.banner||'' }),
   getTree: (u) => call('get_tree', { p_username:u }),

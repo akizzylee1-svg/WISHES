@@ -283,6 +283,7 @@ img,canvas{max-width:100%}
   </header>
 
   <div id="scene3d"><div class="scene-cap">🎆 New Year Vault</div></div>
+  <div id="welcomeBonus"></div>
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
@@ -963,7 +964,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
+    loadWelcome();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
     subscribe();
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
@@ -1137,6 +1138,9 @@ function renderCountdown(){
     el.innerHTML=`<p class="muted" style="font-size:13px">🎆 ${L('New Year money rain has closed. Happy 2027!','New Year money rain don close. Happy 2027!')}</p>`;
   }
 }
+
+async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
+async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
 async function claimNewYear(btn){
   btn.disabled=true;
   try{
