@@ -263,6 +263,19 @@ body:before{content:'🪙 ✨ 🎆 🪙 ✨';position:fixed;top:70px;left:0;righ
 .odds,.betbtn{border-radius:14px!important}
 button{font-family:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:12px 12px 110px}
+
+/* Stage 2 refinement */
+.scene-cap{left:18px!important;top:16px!important;bottom:auto!important;z-index:3;max-width:75%;line-height:1.05;text-shadow:0 3px 18px rgba(0,0,0,.85)!important}
+#scene3d:after{content:'🪙 ✨ 🪙 ✨ 🪙';position:absolute;top:12px;right:14px;font-size:18px;letter-spacing:10px;opacity:.85;animation:floaty 4s ease-in-out infinite;pointer-events:none;z-index:3}
+body{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
+#bottomNav{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#appHeader{gap:8px!important;padding:14px 16px!important}
+#appHeader .ghost{min-height:40px;padding:8px 14px}
+.card{margin-bottom:14px}
+.btn,.ghost{transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+.btn:active{transform:scale(.94)}
+#bottomNav button{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+@media(max-width:380px){.scene-cap{font-size:24px!important}.wrap{padding:8px 8px 118px}}
 </style>
 </head>
 <body>
