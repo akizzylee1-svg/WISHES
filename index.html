@@ -221,6 +221,35 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
 .appgrid .ai{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 6px;border-radius:18px;font-size:30px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .appgrid button:active{transform:scale(.94)}
 .phone .dots{text-align:center;margin-top:16px;color:#fff;letter-spacing:6px;font-size:10px}
+
+/* ===== Premium design system: midnight purple / champagne gold / emerald / lavender ===== */
+:root{--gold:#f5d67b;--gold2:#b8860b;--lav:#d8b4fe;--emerald:#10b981;--ink:#0d0a14;--glass:rgba(30,24,46,.72)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1000px 520px at 50% -12%,#4c1d95 0%,#1e1233 42%,#0d0a14 78%)!important;color:#f5f3ff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,h3{letter-spacing:-.02em}
+#appHeader{position:sticky;top:10px;z-index:60;background:var(--glass)!important;backdrop-filter:blur(18px);border:1px solid rgba(245,214,123,.28)!important;border-radius:22px!important;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#scene3d{border-radius:28px!important;border:1px solid rgba(245,214,123,.45)!important;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 60px rgba(124,58,237,.35),inset 0 1px 0 rgba(255,255,255,.18);background:radial-gradient(700px 320px at 50% 0%,rgba(16,185,129,.35),transparent 65%),linear-gradient(180deg,#1e1233,#04231a)}
+.scene-cap{font-size:30px!important;font-weight:900;background:linear-gradient(90deg,#fff7d6,var(--gold),#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important;letter-spacing:-.03em}
+.card{background:linear-gradient(165deg,rgba(44,34,72,.88),rgba(20,16,34,.94))!important;border:1px solid rgba(216,180,254,.18)!important;border-radius:24px!important;box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 24px 54px rgba(0,0,0,.55),0 0 34px rgba(124,58,237,.22)}
+.btn{background:linear-gradient(135deg,#e9d5ff,var(--lav) 55%,#a78bfa)!important;color:#241335!important;border:0!important;border-radius:99px!important;min-height:48px;padding:12px 22px;font-weight:900;box-shadow:0 10px 26px rgba(167,139,250,.4),inset 0 1px 0 #fff;transition:transform .15s ease,box-shadow .2s ease}
+.btn:hover{box-shadow:0 14px 34px rgba(167,139,250,.55),0 0 24px rgba(216,180,254,.5)}
+.btn:active,.ghost:active{transform:scale(.96)}
+.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(216,180,254,.25)!important;color:#ede9fe!important;border-radius:99px!important;min-height:44px;backdrop-filter:blur(8px)}
+input,select,textarea{background:rgba(13,10,20,.75)!important;border:1px solid rgba(216,180,254,.3)!important;border-radius:16px!important;color:#fff!important;min-height:48px}
+input:focus{outline:2px solid var(--lav);outline-offset:1px}
+#countdown{border:1px solid rgba(245,214,123,.55)!important;box-shadow:0 0 44px rgba(245,214,123,.22),0 22px 50px rgba(0,0,0,.5)}
+.ny-box{background:linear-gradient(180deg,#2e2150,#17102b)!important;border:1px solid rgba(245,214,123,.6)!important;border-radius:18px!important;box-shadow:0 0 22px rgba(245,214,123,.28),inset 0 1px 0 rgba(255,255,255,.2);color:var(--gold)!important}
+.ny-glow{animation:nyGlow 1.8s ease-in-out infinite}
+@keyframes nyGlow{0%,100%{box-shadow:0 0 18px rgba(245,214,123,.45)}50%{box-shadow:0 0 38px rgba(245,214,123,.85)}}
+.pane{animation:paneIn .35s ease}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#bottomNav{left:12px!important;right:12px!important;bottom:12px!important;border-radius:26px!important;background:rgba(22,16,38,.88)!important;backdrop-filter:blur(20px);border:1px solid rgba(216,180,254,.28)!important;box-shadow:0 22px 50px rgba(0,0,0,.6);padding:8px 6px!important}
+#bottomNav button{border-radius:18px!important;font-size:11px!important;transition:all .25s ease;color:#c4b5fd!important}
+#bottomNav button .ic{font-size:22px!important;line-height:1.15}
+#bottomNav button.on{background:linear-gradient(135deg,#e9d5ff,var(--lav))!important;color:#241335!important;font-weight:900;transform:translateY(-4px);box-shadow:0 12px 26px rgba(167,139,250,.5)}
+.chip{border-radius:99px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
