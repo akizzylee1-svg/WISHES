@@ -282,6 +282,12 @@ body{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
 #phoneFab{bottom:calc(104px + env(safe-area-inset-bottom))!important;right:14px!important;width:56px!important;height:56px!important}
 body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 @media(max-width:380px){#phoneFab{width:50px!important;height:50px!important;font-size:24px!important}}
+
+/* Safari compatibility */
+#appHeader,#bottomNav,.ghost,.scene-cap,#phoneMenu{-webkit-backdrop-filter:blur(14px)}
+.phone{max-height:92vh;max-height:92dvh}
+#santaCanvas{height:calc(100vh - 300px)!important;height:calc(100dvh - 300px)!important}
+.modal .card{max-height:94vh;max-height:94dvh}
 </style>
 </head>
 <body>
