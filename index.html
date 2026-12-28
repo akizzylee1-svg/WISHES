@@ -1627,7 +1627,7 @@ let leagueFilter='All';
 function matchLeague(m){const a=TEAM_LEAGUE[m.home],b=TEAM_LEAGUE[m.away];return a&&a===b?a:'World / Mixed'}
 function setLeague(l){leagueFilter=l;renderMatches()}
 
-setInterval(()=>{if(me&&document.querySelector('#p-games')&&!document.querySelector('#p-games').classList.contains('hide'))loadMatches()},45000); // betAutoRefresh
+setInterval(()=>{if(me&&document.querySelector('#p-games')&&!document.querySelector('#p-games').classList.contains('hide')&&!Object.keys(slipSel||{}).length&&document.activeElement?.tagName!=='INPUT')loadMatches()},45000); // betAutoRefresh no-reset
 async function loadMatches(){try{matchData=await vault.listMatches()||[]}catch(e){matchData=[]}renderMatches();loadSlips();loadPvp()}
 function renderMatches(){
   const el=$('betList');if(!el||!me)return;
