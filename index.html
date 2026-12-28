@@ -1633,12 +1633,14 @@ function renderMatches(){
   const el=$('betList');if(!el||!me)return;
   const leagues=['All',...new Set(matchData.map(matchLeague))];
   const chips='<div style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px">'+leagues.map(l=>`<button class="ghost ${leagueFilter===l?'on':''}" style="flex:0 0 auto" onclick="setLeague('${l.replace(/'/g,"\'")}')">${l==='All'?'🌍 All':l}</button>`).join('')+'</div>';
-  let shown=leagueFilter==='All'?matchData:matchData.filter(m=>matchLeague(m)===leagueFilter);
+  let shown=leagueFilter==='All'?[...matchData]:matchData.filter(m=>matchLeague(m)===leagueFilter);
+  const LG_ORDER=['Premier League','La Liga','Serie A','Bundesliga','Ligue 1','Naija League','National Teams'];
+  shown.sort((a,b)=>((LG_ORDER.indexOf(matchLeague(a))+99)%99-(LG_ORDER.indexOf(matchLeague(b))+99)%99)||a.home.localeCompare(b.home));
   const q=(window._betQ||'').toLowerCase(); if(q)shown=shown.filter(m=>(m.home+' '+m.away).toLowerCase().includes(q));
   const ends=matchData.filter(m=>!m.result&&m.kickoff).map(m=>Date.parse(m.kickoff)).sort((a,b)=>a-b)[0];
   const mins=ends?Math.max(0,Math.round((ends-Date.now())/60000)):'—';
   const head=`<div class="card" style="padding:10px;text-align:center;margin-bottom:8px"><b>⏱️ Batch ends in ${mins} min</b> <span class="muted">· ${matchData.filter(m=>!m.result).length} matches open · auto-refresh</span><div style="margin-top:8px"><input placeholder="🔎 Search team…" value="${esc(window._betQ||'')}" oninput="window._betQ=this.value;renderMatches()" style="width:100%"></div></div>`;
-  el.innerHTML=head+chips+(shown.length?shown.map(m=>{
+  el.innerHTML=head+chips+(shown.length?shown.map((m,idx)=>{
     const ko=m.kickoff?new Date(m.kickoff).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'TBA';
     const closed=m.result||(m.kickoff&&Date.now()>=Date.parse(m.kickoff));
     const btn=(pick,label,odds)=>`<button class="${(slipSel[m.id]&&slipSel[m.id].pick===pick)?'btn':'ghost'}" style="flex:1" ${closed?'disabled':''} onclick="toggleSlip(${m.id},'${pick}',${Number(odds)})">${label}<br><b>${Number(odds).toFixed(2)}</b></button>`;
@@ -1646,7 +1648,7 @@ function renderMatches(){
     if(m.result)status=`<p>Result: <b>${m.result==='home'?esc(m.home)+' win':m.result==='away'?esc(m.away)+' win':'Draw'}</b>${m.my_bet?(m.my_bet.payout>0?` · <b style="color:#4ade80">You win ${fmt(m.my_bet.payout)} 🎉</b>`:' · <span style="color:#f87171">Your bet cut 😩</span>'):''}</p>`;
     else if(m.my_bet)status=`<p class="muted">Your bet: <b class="amt">${fmt(m.my_bet.amount)}</b> on ${m.my_bet.pick} @ ${Number(m.my_bet.odds).toFixed(2)} — fit win ${fmt(Math.floor(m.my_bet.amount*m.my_bet.odds))}</p>`;
     else if(closed)status='<p class="muted">Match don end — bot dey settle…</p>';
-    return `<div class="card" style="padding:12px;text-align:center">
+    return (idx===0||matchLeague(shown[idx-1])!==matchLeague(m)?`<h3 style="margin:14px 4px 6px">🏆 ${matchLeague(m)} <span class="muted" style="font-size:12px">(${shown.filter(x=>matchLeague(x)===matchLeague(m)).length} matches)</span></h3>`:'')+`<div class="card" style="padding:12px;text-align:center">
       <p class="muted" style="font-size:12px">⚽ ${matchLeague(m)} · Ends ${ko} · ${m.bettors} bettor(s) · pool ${fmt(m.pool)}</p>
       <h3 style="margin:6px 0">${Math.min(m.odds_home,m.odds_draw,m.odds_away)<=1.35?'<span style="background:#fcd34d;color:#111;border-radius:99px;padding:2px 8px;font-size:11px">🔒 Banker</span> ':''}${esc(m.home)} <span class="muted">vs</span> ${esc(m.away)}</h3>
       <div style="display:flex;gap:6px">${btn('home','1 · '+esc(m.home),m.odds_home)}${btn('draw','X · Draw',m.odds_draw)}${btn('away','2 · '+esc(m.away),m.odds_away)}</div>
