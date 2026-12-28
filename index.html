@@ -1685,10 +1685,15 @@ function reuseLastSlip(){
   reuseSlip(d.legs,d.amt)}catch(e){toast('No saved slip yet.','error')}
 }
 function reuseMySlip(i){const s=slipData[i];if(s)reuseSlip(s.legs,s.amount)}
+
+function bookingCode(){const legs=Object.entries(slipSel);if(!legs.length)return '';return 'NYV-'+legs.map(([id,l])=>(+id).toString(36).toUpperCase()+'HD A'.replace(' ','')[['home','draw','away'].indexOf(l.pick)]).join('-')}
+async function shareBookingCode(){const c=bookingCode();if(!c)return toast('Select games first.','error');const text='My New Year Vault booking code: '+c+'\nLoad am for Games > Betting: https://is.gd/4513uU';try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(c);toast('Booking code copied: '+c,'success')}}catch(e){try{await navigator.clipboard.writeText(c);toast('Booking code copied: '+c,'success')}catch(_){prompt('Copy your booking code:',c)}}}
+function loadBookingCode(){const raw=(($('bookCode')||{}).value||'').trim().toUpperCase().replace(/^NYV-?/,'');if(!raw)return toast('Paste booking code first.','error');const parts=raw.split('-').filter(Boolean);const sel={};let missing=0;parts.forEach(part=>{const pick={H:'home',D:'draw',A:'away'}[part.slice(-1)];const id=parseInt(part.slice(0,-1),36);const m=matchData.find(x=>x.id===id&&!x.result);if(!m||!pick){missing++;return}sel[id]={pick,odds:Number(pick==='home'?m.odds_home:pick==='draw'?m.odds_draw:m.odds_away)}});if(!Object.keys(sel).length)return toast('Code no match current matches — batch don change.','error');slipSel=sel;renderMatches();toast('Booking code loaded: '+Object.keys(sel).length+' game(s)'+(missing?' ('+missing+' expired)':'')+' 🎟️','success');const el=$('slipBox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function bookCodeHtml(){return '<div style="display:flex;gap:6px;margin:8px 0"><input id="bookCode" placeholder="🎟️ Paste booking code e.g. NYV-..." style="flex:1;text-transform:uppercase"><button class="ghost" onclick="loadBookingCode()">Load code</button></div>'}
 function renderSlip(){
   const el=$('slipBox');if(!el)return;
   const legs=Object.entries(slipSel);
-  if(!legs.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">Tap odds to build your slip — combine many games, one stake, big odds 🔥</p><div style="text-align:center;margin-bottom:10px"><button class="ghost" onclick="reuseLastSlip()">♻️ Reuse last slip</button></div>';return}
+  if(!legs.length){el.innerHTML='<p class="muted" style="text-align:center;font-size:13px">Tap odds to build your slip — combine many games, one stake, big odds 🔥</p><div style="text-align:center;margin-bottom:10px"><button class="ghost" onclick="reuseLastSlip()">♻️ Reuse last slip</button></div>'+bookCodeHtml();return}
   const total=legs.reduce((a,[,l])=>a*l.odds,1);
   const amt=parseInt(($('betAmt')||{}).value,10)||0;
   el.innerHTML=`<div class="card" style="border:2px solid #fcd34d;padding:12px;margin-bottom:10px">
@@ -1696,8 +1701,9 @@ function renderSlip(){
     ${amt?`· Stake ${fmt(amt)} fit win <b class="amt">${fmt(Math.floor(amt*total))}</b>`:''}
     <div style="display:flex;gap:6px;margin-top:8px">
       <button class="ghost" style="flex:1" onclick="slipSel={};renderMatches()">Clear</button>
+      <button class="ghost" style="flex:1" onclick="shareBookingCode()">🎟️ Share code</button>
       <button class="btn" style="flex:2" onclick="placeSlipUI()">${legs.length===1?'Place single bet':'Place slip ('+legs.length+' games)'}</button>
-    </div></div>`;
+    </div>${bookCodeHtml()}</div>`;
 }
 async function placeSlipUI(){
   const amt=parseInt($('betAmt').value,10);
