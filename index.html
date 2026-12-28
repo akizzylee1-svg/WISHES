@@ -236,7 +236,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
 <!-- SIGN IN / SIGN UP -->
 <section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
   <div class="card" style="text-align:center">
-    <div class="floaty" style="font-size:56px">🎅</div>
+    <div class="floaty" style="font-size:56px;font-weight:900;letter-spacing:-4px;color:#fff">V<span style="color:#d8b4fe">AULT</span></div><div style="font-size:28px">🎆🔐</div>
     <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">New Year Vault</h1>
     <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
       <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
@@ -670,7 +670,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
 const fmt=n=>{const v=Number(n)||0,a=Math.abs(v);const sh=(x,u)=>'₦'+(v/x).toFixed(2).replace(/\.00$/,'')+u;if(a>=1e15)return sh(1e15,'Q');if(a>=1e12)return sh(1e12,'T');if(a>=1e9)return sh(1e9,'B');return '₦'+Math.round(v).toLocaleString('en-US')};
-const avHtml=(a,px=22)=>{if(typeof a==='string'&&a.startsWith('cx:')&&window.avbSvg)return window.avbSvg(a,px);const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎅'}</span>`};
+const avHtml=(a,px=22)=>{if(typeof a==='string'&&a.startsWith('cx:')&&window.avbSvg)return window.avbSvg(a,px);const src=(typeof AVATAR_IMGS!=='undefined'&&AVATAR_IMGS[a])||(/^(data:|https?:)/.test(a||'')?a:null);return src?`<img class="avimg" src="${src}" width="${px}" height="${px}" alt="">`:`<span>${a||'🎆'}</span>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -876,7 +876,7 @@ async function sharePlayerCard(btn){
     x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
     if(src){const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=res;img.src=src});
       x.drawImage(img,cx-r,cy-r,r*2,r*2);}
-    else{x.fillStyle='#1c180e';x.fillRect(cx-r,cy-r,r*2,r*2);x.font='150px serif';x.fillText(me.avatar||'🎅',cx,cy+55);}
+    else{x.fillStyle='#1c180e';x.fillRect(cx-r,cy-r,r*2,r*2);x.font='150px serif';x.fillText(me.avatar||'🎆',cx,cy+55);}
     x.restore();
     x.strokeStyle='#fcd34d';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
     x.fillStyle='#f8fafc';x.font='800 76px Fraunces,Georgia,serif';
