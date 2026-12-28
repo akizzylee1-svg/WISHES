@@ -485,6 +485,19 @@ img,canvas{max-width:100%}
       <div id="openBets"></div><div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
     </div>
     <div class="card" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">🎅 Santa Chase</h2>
+      <p class="muted" style="font-size:13px">Subway-style runner! Swipe ← → change lane, ↑ jump barrier, ↓ slide under train. Collect coins, reach <b>500 score</b> win ₦100,000 (3x/day).</p>
+      <canvas id="santaCanvas" style="width:100%;border-radius:16px;touch-action:none;background:#0f172a"></canvas>
+      <div id="santaScore" style="margin:10px;font-size:18px">Score 0 · 🪙 0</div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="ghost" onclick="santaMove(-1)">⬅️</button>
+        <button class="ghost" onclick="santaJump()">⬆️ Jump</button>
+        <button class="ghost" onclick="santaSlide()">⬇️ Slide</button>
+        <button class="ghost" onclick="santaMove(1)">➡️</button>
+        <button class="btn" onclick="santaStart()">▶️ Run</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">🏁 Virtual Games</h2>
       <p class="muted" style="font-size:13px">Dog racing, horse racing + color game. Stake ₦10k–₦10M, result sharp sharp.</p>
       <input id="virtAmt" type="number" value="100000" min="10000" max="10000000" step="10000" style="width:150px;text-align:center;margin:8px">
@@ -653,6 +666,7 @@ img,canvas{max-width:100%}
 <script src="client/avatar-builder.js"></script>
 <script src="client/scene3d.js"></script>
 <script src="client/city3d.js"></script>
+<script src="client/santa-chase.js"></script>
 <script>
 // ---------- Helpers ----------
 const $=id=>document.getElementById(id);
