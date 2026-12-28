@@ -250,6 +250,19 @@ input:focus{outline:2px solid var(--lav);outline-offset:1px}
 #bottomNav button.on{background:linear-gradient(135deg,#e9d5ff,var(--lav))!important;color:#241335!important;font-weight:900;transform:translateY(-4px);box-shadow:0 12px 26px rgba(167,139,250,.5)}
 .chip{border-radius:99px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Premium push */
+body:before{content:'🪙 ✨ 🎆 🪙 ✨';position:fixed;top:70px;left:0;right:0;text-align:center;font-size:22px;letter-spacing:46px;opacity:.28;pointer-events:none;z-index:0;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#appHeader h1,#appHeader h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.card{position:relative}
+.card:before{content:'';position:absolute;inset:0;border-radius:24px;padding:1px;background:linear-gradient(140deg,rgba(245,214,123,.55),transparent 35%,rgba(216,180,254,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.appgrid .ai{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.55))!important;box-shadow:0 12px 24px rgba(0,0,0,.4),inset 0 2px 0 #fff}
+#scene3d{height:300px}
+@media(max-width:480px){#scene3d{height:250px}}
+.odds,.betbtn{border-radius:14px!important}
+button{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 110px}
 </style>
 </head>
 <body>
