@@ -5,7 +5,7 @@ const laneX=l=>W*(0.25+0.25*l);
 function init(){
   cv=document.getElementById('santaCanvas'); if(!cv)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  W=cv.clientWidth||340; H=420; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  W=cv.clientWidth||340; H=cv.clientHeight||520; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
   ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   let sx=0,sy=0;
   cv.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};

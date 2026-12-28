@@ -291,6 +291,7 @@ img,canvas{max-width:100%}
     <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
     <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
+    <button class="ghost tabbtn" data-tab="santa" onclick="showTab('santa');santaInit()">🎅 Santa Chase</button>
     <button class="ghost tabbtn" data-tab="sim" onclick="showTab('sim');loadSim()">🏡 Sim Life</button>
     <button class="ghost tabbtn" data-tab="tree" onclick="showTab('tree');loadMyTree()">🎄 My Tree</button>
     <button class="ghost tabbtn" data-tab="shop" data-en="🛍️ Gift shop" data-pg="🛍️ Gift shop" onclick="showTab('shop')">🛍️ Gift shop</button>
@@ -462,6 +463,15 @@ img,canvas{max-width:100%}
     <div id="familyBox" class="card" style="margin-top:12px"></div>
   </section>
 
+  <section class="pane hide" id="p-santa">
+    <div class="card" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">🎅 Santa Chase</h2>
+      <p class="muted" style="font-size:13px">Subway-style runner! Use your hand: swipe ⬅️➡️ swap lane, swipe ⬆️ jump, swipe ⬇️ slide. Collect coins, reach <b>500 score</b> win ₦100,000 (3x/day).</p>
+      <canvas id="santaCanvas" style="width:100%;height:calc(100dvh - 300px);min-height:480px;border-radius:16px;touch-action:none;background:#0f172a"></canvas>
+      <div id="santaScore" style="margin:10px;font-size:18px">Score 0 · 🪙 0</div>
+      <button class="btn" style="width:100%;padding:16px;font-size:18px" onclick="santaStart()">▶️ Run — use your hand swipe!</button>
+    </div>
+  </section>
   <section class="pane hide" id="p-games">
     <div class="card">
       <h2 style="color:#fcd34d">🎲 Games</h2>
@@ -483,19 +493,6 @@ img,canvas{max-width:100%}
         <input id="betAmt" type="number" value="100000" min="10000" max="10000000" step="10000" style="width:140px;text-align:center">
       </div>
       <div id="openBets"></div><div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
-    </div>
-    <div class="card" style="margin-top:12px;text-align:center">
-      <h2 style="color:#fcd34d">🎅 Santa Chase</h2>
-      <p class="muted" style="font-size:13px">Subway-style runner! Swipe ← → change lane, ↑ jump barrier, ↓ slide under train. Collect coins, reach <b>500 score</b> win ₦100,000 (3x/day).</p>
-      <canvas id="santaCanvas" style="width:100%;border-radius:16px;touch-action:none;background:#0f172a"></canvas>
-      <div id="santaScore" style="margin:10px;font-size:18px">Score 0 · 🪙 0</div>
-      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
-        <button class="ghost" onclick="santaMove(-1)">⬅️</button>
-        <button class="ghost" onclick="santaJump()">⬆️ Jump</button>
-        <button class="ghost" onclick="santaSlide()">⬇️ Slide</button>
-        <button class="ghost" onclick="santaMove(1)">➡️</button>
-        <button class="btn" onclick="santaStart()">▶️ Run</button>
-      </div>
     </div>
     <div class="card" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">🏁 Virtual Games</h2>
