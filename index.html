@@ -205,6 +205,22 @@ img,canvas{max-width:100%}
 /* big balance fit */
 #homeBody .card,#homeBody{max-width:100%}
 @media(max-width:640px){h1,h2{overflow-wrap:anywhere}}
+
+/* VATAR-style phone UI */
+body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#0c0a10 100%)!important}
+.card{border-radius:24px!important;background:rgba(28,25,36,.92)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.btn{background:#d8b4fe!important;color:#1c1917!important;border-radius:99px!important;font-weight:800}
+.ghost{border-radius:99px!important;background:#26222f!important;border:1px solid rgba(255,255,255,.1)!important;color:#f5f3ff!important}
+.tabs .tabbtn.on{background:#d8b4fe!important;color:#1c1917!important}
+.phone{max-width:430px;margin:0 auto;background:linear-gradient(180deg,#1a2e22 0%,#4a1f1f 55%,#7c2d12 100%);border:6px solid #111;border-radius:44px;padding:22px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.phone:before{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:14px;height:14px;background:#000;border-radius:50%}
+.phone .clock{font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1;margin-top:18px}
+.phone .date{color:#e7e5e4;margin:4px 0 14px}
+.appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;margin-top:16px}
+.appgrid button{background:none;border:0;color:#fff;cursor:pointer;text-align:center;font-size:12px;padding:0}
+.appgrid .ai{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 6px;border-radius:18px;font-size:30px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.appgrid button:active{transform:scale(.94)}
+.phone .dots{text-align:center;margin-top:16px;color:#fff;letter-spacing:6px;font-size:10px}
 </style>
 </head>
 <body>
@@ -307,24 +323,10 @@ img,canvas{max-width:100%}
 
   <section class="pane" id="p-home">
     <div id="announceBanner"></div>
-    <div class="card">
-      <h3 style="color:#fcd34d">🧭 Explore New Year Vault</h3>
-      <p class="muted" style="font-size:13px">Everything dey here — tap where you wan go.</p>
-      <div class="explore">
-        <button onclick="showTab('sim');loadSim()"><span class="ic">🏡</span><b>Sim Life</b><span>City, house, needs, work</span></button>
-        <button onclick="showTab('crossover')"><span class="ic">🎆</span><b>Crossover Night</b><span>Countdown, RSVP, shout wall, money rain</span></button>
-        <button onclick="showTab('games')"><span class="ic">🎲</span><b>Games</b><span>Ayo, Whot, dice, coin, guess — win money</span></button>
-        <button onclick="showTab('tree');loadMyTree()"><span class="ic">🎄</span><b>My Tree</b><span>Design tree, share link, collect gifts</span></button>
-        <button onclick="showTab('shop')"><span class="ic">🛍️</span><b>Gift Shop</b><span>Christmas + New Year gifts</span></button>
-        <button onclick="showTab('wheel')"><span class="ic">🎡</span><b>Bonus Wheel</b><span>Spin win up to ₦1M</span></button>
-        <button onclick="showTab('find')"><span class="ic">🔎</span><b>Find People</b><span>Send money/gifts, chat</span></button>
-        <button onclick="showTab('circles')"><span class="ic">🎁</span><b>Money Circles</b><span>Group gifting with code</span></button>
-        <button onclick="showTab('party')"><span class="ic">🎉</span><b>Party</b><span>Owambe, jollof, lodge, family</span></button>
-        <button onclick="showTab('flash')"><span class="ic">⚡</span><b>Flash Drops</b><span>Bid for hot items</span></button>
-        <button onclick="showTab('inbox')"><span class="ic">📬</span><b>Inbox</b><span>Gifts, requests, invites</span></button>
-        <button onclick="showTab('board')"><span class="ic">🏆</span><b>Leaderboard</b><span>Biggest Odogwu ranking</span></button>
-      </div>
-    </div>
+<div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Year Vault · Lagos</div>
+<div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
+<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="showTab('find')"><span class="ai" style="background:#bbf7d0">💸</span>Send</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button></div><div class="dots">● ○ ○ ○</div></div>
+<script>setInterval(()=>{const d=new Date();const c=document.getElementById('phoneClock');if(c)c.textContent=d.toLocaleTimeString('en-NG',{hour:'numeric',minute:'2-digit',hour12:false});const e=document.getElementById('phoneDate');if(e)e.textContent=d.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})+' · Lagos'},1000)</script>
 <div class="card" style="margin-bottom:12px"><h3>🔑 Password recovery code</h3>
       <p class="muted">Generate code, keep am safe. If you forget password, na this code go reset am. One-time use.</p>
       <div id="recCodeOut"></div>
