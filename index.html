@@ -2165,9 +2165,7 @@ const hrsSince=st=>(Date.now()-Date.parse(st.based_at))/3600000;
 const hungerNow=st=>Math.min(100,Math.round(Number(st.hunger_base)+hrsSince(st)*8));
 const satNow=st=>Math.max(0,Math.round(Number(st.sat_base)-hrsSince(st)*3));
 const barBox=(v,c)=>`<div style="background:#031c15;border-radius:99px;height:10px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div>`;
-function canChat(pid){
-  return (me.family||[]).includes(pid)||stayList.some(s=>(s.host_id===uid&&s.guest_id===pid)||(s.guest_id===uid&&s.host_id===pid));
-}
+function canChat(pid){return pid&&pid!==uid}
 
 // Lodge vibes (Notdmt idea): AC, house descriptions, activities, heat rash debuff
 const lodgeVibe=()=>{try{return JSON.parse(localStorage.getItem('vault_lodge_vibe')||'{}')}catch(e){return{}}};
@@ -2358,7 +2356,7 @@ function renderCoal(){
 
 // ---------- Private chat ----------
 function openChat(pid){
-  if(!canChat(pid))return toast('Add them to your family circle, or share a lodge, first.','error');
+  if(!canChat(pid))return;
   chatPartner=pid;
   $('chatTitle').textContent='💬 '+(byId(pid)?.username||'Chat');
   open_('mChat');
