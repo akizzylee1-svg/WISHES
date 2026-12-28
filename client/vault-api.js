@@ -107,6 +107,7 @@ const vault = {
   adminAdjust: (u, amt) => call('admin_adjust', { p_username: u, p_amount: amt }),
   adminAnnounce: (m) => call('admin_announce', { p_msg: m }),
   latestAnnouncement: () => call('latest_announcement'),
+  playVirtual: (k,pick,amt) => call('play_virtual', { p_kind: k, p_pick: pick, p_amount: amt }),
   playSolo: (g,c,amt) => call('play_solo', { p_game: g, p_choice: c, p_amount: amt }),
   createPvp: (opp,g,amt,ch) => call('create_pvp', { p_opponent: opp, p_game: g, p_stake: amt, p_choice: ch }),
   listPvp: () => call('list_pvp'),

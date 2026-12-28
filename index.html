@@ -484,6 +484,24 @@ img,canvas{max-width:100%}
       <div id="openBets"></div><div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
     </div>
     <div class="card" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">🏁 Virtual Games</h2>
+      <p class="muted" style="font-size:13px">Dog racing, horse racing + color game. Stake ₦10k–₦10M, result sharp sharp.</p>
+      <input id="virtAmt" type="number" value="100000" min="10000" max="10000000" step="10000" style="width:150px;text-align:center;margin:8px">
+      <div id="virtTrack" style="text-align:left;margin:10px 0"></div>
+      <h3>🐕 Dog Racing <span class="muted" style="font-size:12px">pick winner, win 5x</span></h3>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0"><button class="ghost" onclick="playVirtual('dog','1')">🐕 1</button><button class="ghost" onclick="playVirtual('dog','2')">🐕 2</button><button class="ghost" onclick="playVirtual('dog','3')">🐕 3</button><button class="ghost" onclick="playVirtual('dog','4')">🐕 4</button><button class="ghost" onclick="playVirtual('dog','5')">🐕 5</button><button class="ghost" onclick="playVirtual('dog','6')">🐕 6</button></div>
+      <h3>🐎 Horse Racing <span class="muted" style="font-size:12px">pick winner, win 5x</span></h3>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0"><button class="ghost" onclick="playVirtual('horse','1')">🐎 1</button><button class="ghost" onclick="playVirtual('horse','2')">🐎 2</button><button class="ghost" onclick="playVirtual('horse','3')">🐎 3</button><button class="ghost" onclick="playVirtual('horse','4')">🐎 4</button><button class="ghost" onclick="playVirtual('horse','5')">🐎 5</button><button class="ghost" onclick="playVirtual('horse','6')">🐎 6</button></div>
+      <h3>🎨 Color Game</h3>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0">
+        <button onclick="playVirtual('color','red')" style="background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800">🔴 Red 1.9x</button>
+        <button onclick="playVirtual('color','green')" style="background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800">🟢 Green 1.9x</button>
+        <button onclick="playVirtual('color','blue')" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800">🔵 Blue 3x</button>
+        <button onclick="playVirtual('color','gold')" style="background:#d97706;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800">🟡 Gold 8x</button>
+      </div>
+      <div id="virtResult" style="margin-top:10px;font-size:18px"></div>
+    </div>
+    <div class="card" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">🎰 Solo wager games</h2>
       <p class="muted" style="font-size:13px">Play by yourself vs computer. Wager ₦10k–₦500k. Dice/Coin/RPS pay 1.9x, Guess Number pay 8x. Tie = refund.</p>
       <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:12px 0;flex-wrap:wrap">
@@ -1384,6 +1402,25 @@ async function doAdminReset(){const u=$('rstUser').value.trim(),p=$('rstPass').v
   if(!confirm('Reset @'+u+' password?'))return;
   try{await vault.adminResetPassword(u,p);toast('Password reset for @'+u+' 🔑 Tell am the new one.','success')}
   catch(e){toast(e.message,'error')}}
+
+async function playVirtual(kind,pick){
+  const amt=parseInt($('virtAmt').value,10);
+  if(!amt||amt<10000||amt>10000000)return toast('Stake na ₦10,000 to ₦10,000,000.','error');
+  const icon=kind==='dog'?'🐕':kind==='horse'?'🐎':'🎨';
+  try{
+    const r=await vault.playVirtual(kind,pick,amt);
+    if(kind!=='color'){
+      const track=$('virtTrack');track.innerHTML='';
+      const lanes=[];
+      for(let i=1;i<=6;i++){const d=document.createElement('div');d.style.cssText='position:relative;height:34px;border-bottom:1px dashed #57534e;overflow:hidden';d.innerHTML='<span style="position:absolute;left:0;transition:left 2.2s ease;font-size:24px">'+icon+'<small>'+i+'</small></span><span style="position:absolute;right:2px">🏁</span>';track.appendChild(d);lanes.push(d.firstChild)}
+      requestAnimationFrame(()=>lanes.forEach((el,i)=>{el.style.left=(i+1===+r.winner?'82%':(35+Math.random()*40)+'%')}));
+      await new Promise(res=>setTimeout(res,2400));
+    }
+    $('virtResult').innerHTML=r.won?'<b style="color:#4ade80">'+icon+' Winner na '+esc(r.winner)+' — you win '+fmt(r.payout)+' 🎉</b>':'<b style="color:#f87171">'+icon+' Winner na '+esc(r.winner)+' — you lose 😩</b>';
+    if(r.won){SFX.coin();burst(120)}else SFX.error();
+    await refresh();
+  }catch(e){toast(e.message,'error')}
+}
 // ---------- Solo wager games ----------
 async function playSolo(game,choice){
   const amt=parseInt($('soloAmt').value,10);
