@@ -476,10 +476,10 @@ img,canvas{max-width:100%}
 
     <div class="card" style="margin-top:12px">
       <h2 style="color:#fcd34d;text-align:center">⚽ Football Betting</h2>
-      <p class="muted" style="font-size:13px;text-align:center">70 fixed matches (10 per league), all of them dey start/end same time (1 hour batch). Pick Home / Draw / Away, bet ₦10k–₦2M chop money, win = stake × odds. Bot settle + pay automatic.</p>
+      <p class="muted" style="font-size:13px;text-align:center">70 fixed matches (10 per league), all of them dey start/end same time (1 hour batch). Pick Home / Draw / Away, bet ₦10k–₦10M chop money, win = stake × odds. Bot settle + pay automatic.</p>
       <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0">
         <span class="muted">Stake ₦</span>
-        <input id="betAmt" type="number" value="100000" min="10000" max="2000000" step="10000" style="width:140px;text-align:center">
+        <input id="betAmt" type="number" value="100000" min="10000" max="10000000" step="10000" style="width:140px;text-align:center">
       </div>
       <div id="openBets"></div><div id="slipBox"></div><div id="betList" style="display:grid;gap:10px"></div><div id="mySlips" style="margin-top:12px"></div>
     </div>
@@ -1702,7 +1702,7 @@ function renderSlip(){
 async function placeSlipUI(){
   const amt=parseInt($('betAmt').value,10);
   const legs=Object.entries(slipSel).map(([match,l])=>({match:+match,pick:l.pick}));
-  if(!amt||amt<10000||amt>2000000){toast('Stake na ₦10,000 to ₦2,000,000.','error');return}
+  if(!amt||amt<10000||amt>10000000){toast('Stake na ₦10,000 to ₦10,000,000.','error');return}
   try{
     if(legs.length===1)await vault.placeBet(legs[0].match,legs[0].pick,amt);
     else await vault.placeSlip(amt,legs);
@@ -1742,7 +1742,7 @@ function renderSlips(){
 }
 async function placeBet(id,pick){
   const amt=parseInt($('betAmt').value,10);
-  if(!amt||amt<10000||amt>2000000){toast('Bet na ₦10,000 to ₦2,000,000.','error');return}
+  if(!amt||amt<10000||amt>10000000){toast('Bet na ₦10,000 to ₦10,000,000.','error');return}
   try{await vault.placeBet(id,pick,amt);SFX.coin();toast(`Bet locked: ${fmt(amt)} on ${pick} ⚽`,'success');await refresh();await loadMatches()}
   catch(e){toast(e.message,'error')}
 }
