@@ -212,8 +212,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
 .btn{background:#d8b4fe!important;color:#1c1917!important;border-radius:99px!important;font-weight:800}
 .ghost{border-radius:99px!important;background:#26222f!important;border:1px solid rgba(255,255,255,.1)!important;color:#f5f3ff!important}
 .tabs .tabbtn.on{background:#d8b4fe!important;color:#1c1917!important}
-.phone{max-width:430px;margin:0 auto;background:linear-gradient(180deg,#1a2e22 0%,#4a1f1f 55%,#7c2d12 100%);border:6px solid #111;border-radius:44px;padding:22px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative;overflow:hidden}
-.phone:before{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:14px;height:14px;background:#000;border-radius:50%}
+.phone{max-width:400px;margin:0 auto;background:linear-gradient(160deg,#0f2e1f 0%,#3b1230 45%,#7c2d12 100%);border:10px solid #000;outline:2px solid #3f3f46;border-radius:54px;padding:26px 18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 0 2px rgba(255,255,255,.15);position:relative;overflow:hidden;max-height:92dvh;overflow-y:auto}
+.phone:before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#000;border-radius:99px;z-index:2}
 .phone .clock{font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1;margin-top:18px}
 .phone .date{color:#e7e5e4;margin:4px 0 14px}
 .appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;margin-top:16px}
@@ -303,7 +303,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
-  <nav class="tabs">
+  <nav class="tabs" style="display:none">
     <button class="ghost tabbtn" data-tab="home" data-en="🏠 Home" data-pg="🏠 Crib" onclick="showTab('home')">🏠 Home</button>
     <button class="ghost tabbtn" data-tab="crossover" data-en="🎆 Crossover" data-pg="🎆 Crossover" onclick="showTab('crossover')">🎆 Crossover</button>
     <button class="ghost tabbtn" data-tab="games" data-en="🎲 Games" data-pg="🎲 Games" onclick="showTab('games')">🎲 Games</button>
@@ -323,9 +323,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,#3b2d5c 0%,#17131f 45%,#
 
   <section class="pane" id="p-home">
     <div id="announceBanner"></div>
-<div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Year Vault · Lagos</div>
-<div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
-<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="showTab('find')"><span class="ai" style="background:#bbf7d0">💸</span>Send</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button></div><div class="dots">● ○ ○ ○</div></div>
 <script>setInterval(()=>{const d=new Date();const c=document.getElementById('phoneClock');if(c)c.textContent=d.toLocaleTimeString('en-NG',{hour:'numeric',minute:'2-digit',hour12:false});const e=document.getElementById('phoneDate');if(e)e.textContent=d.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})+' · Lagos'},1000)</script>
 <div class="card" style="margin-bottom:12px"><h3>🔑 Password recovery code</h3>
       <p class="muted">Generate code, keep am safe. If you forget password, na this code go reset am. One-time use.</p>
@@ -2971,6 +2968,20 @@ var _bl=document.getElementById('bootLoad');if(_bl)_bl.style.display='none';
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 </script>
 
+
+<div id="phoneMenu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:999;padding:14px;overflow-y:auto" onclick="if(event.target===this)closePhone()">
+<div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Year Vault · Lagos</div>
+<div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
+<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="showTab('find')"><span class="ai" style="background:#bbf7d0">💸</span>Send</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button></div><div class="dots">● ○ ○ ○</div></div>
+
+<div style="text-align:center;margin-top:12px"><button class="btn" onclick="closePhone()">✕ Close phone</button></div>
+</div>
+<button id="phoneFab" onclick="openPhone()" style="position:fixed;right:16px;bottom:92px;z-index:998;width:62px;height:62px;border-radius:20px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(160deg,#7c3aed,#db2777);color:#fff;font-size:30px;box-shadow:0 14px 34px rgba(0,0,0,.55)">📱</button>
+<script>
+function openPhone(){document.getElementById('phoneMenu').style.display='block'}
+function closePhone(){document.getElementById('phoneMenu').style.display='none'}
+document.addEventListener('click',e=>{if(e.target.closest('#phoneMenu .appgrid button'))closePhone()});
+</script>
 <nav id="bottomNav" style="display:none">
   <button data-btab="home" onclick="showTab('home')"><span class="ic">🏠</span>Home</button>
   <button data-btab="crossover" onclick="showTab('crossover')"><span class="ic">🎆</span>Crossover</button>
