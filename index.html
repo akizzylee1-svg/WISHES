@@ -333,6 +333,11 @@ h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#f59e0b,#fde68a,#fff7d6);
 .quickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .quickgrid button{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(245,214,123,.35);border-radius:18px;padding:14px 4px;color:#fff;font-weight:800;font-size:13px}
 .quickgrid .qi{font-size:30px;display:block;margin-bottom:6px}
+
+/* miniapp v37 */
+#phoneAppPanel,#profilePanel{background:linear-gradient(180deg,#1d1438,#120e24);border:3px solid #3b2d63;border-radius:36px;padding:16px 12px 22px;box-shadow:inset 0 0 0 2px rgba(245,214,123,.25),0 24px 60px rgba(0,0,0,.65);max-height:78dvh;overflow-y:auto}
+.minihead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.minihead b{flex:1;text-align:center;color:#f5d67b;font-size:18px}
 </style>
 </head>
 <body>
@@ -1408,9 +1413,9 @@ function openProfile(){
 
 function openPhoneApp(kind){
   const panel=document.getElementById('phoneAppPanel');if(!panel)return;
-  panel.style.display='block';
+  panel.style.display='block';const titles={bet:'⚽ Bets',games:'🎲 Games',wallet:'👛 Wallet'};const head=`<div class="minihead"><button class="ghost" onclick="document.getElementById('phoneAppPanel').style.display='none'">‹ Back</button><b>${titles[kind]}</b><span style="width:64px"></span></div>`;
   if(kind==='wallet'){
-    panel.innerHTML=`<div class="card" style="text-align:center"><h2 style="color:#fcd34d">👛 Wallet</h2>
+    panel.innerHTML=head+`<div class="card" style="text-align:center"><h2 style="color:#fcd34d">👛 Wallet</h2>
     <p class="muted">Your balance</p><div style="font-size:38px;font-weight:900;color:#fcd34d">${fmt(me?me.balance:0)}</div>
     <div style="display:grid;gap:10px;margin-top:16px">
      <button class="btn" style="padding:18px;font-size:18px" onclick="closePhone();openSend()">💸 Send money</button>
@@ -1419,7 +1424,7 @@ function openPhoneApp(kind){
     </div></div>`;
   }else{
     const games=document.getElementById('p-games');
-    if(games&&!panel.contains(games)){games.classList.remove('hide','pane');panel.appendChild(games)}
+    if(games&&!panel.contains(games)){games.classList.remove('hide','pane');panel.innerHTML=head;panel.appendChild(games)}else if(games){const mh=panel.querySelector('.minihead b');if(mh)mh.textContent=titles[kind]}
     if(kind==='bet'){const h=[...document.querySelectorAll('#p-games h2')].find(e=>e.textContent.includes('Football Betting'));if(h)h.closest('.card').scrollIntoView({behavior:'smooth'})}
     else panel.scrollIntoView({behavior:'smooth'});
     loadMatches&&loadMatches();loadPvpGames&&loadPvpGames();loadFriends&&loadFriends();
