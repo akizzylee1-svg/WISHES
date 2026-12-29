@@ -166,6 +166,9 @@ const vault = {
   createPvpGame: (opp,game,stake,score) => call('create_pvp_game',{p_opponent:opp,p_game:game,p_stake:stake,p_score:score}),
   listPvpGames: () => call('list_pvp_games'),
   respondPvpGame: (id,accept,score) => call('respond_pvp_game',{p_id:id,p_accept:accept,p_score:score}),
+  sendFriendRequest: (u) => call('send_friend_request',{p_username:u}),
+  respondFriendRequest: (u,a) => call('respond_friend_request',{p_username:u,p_accept:a}),
+  listFriends: () => call('list_friends'),
 
   // ---- Daily challenges and haggling ----
   todaysChallenges: () => call('todays_challenges'),

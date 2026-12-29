@@ -551,6 +551,16 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 
 
 
+    <div class="card" id="friendsCard" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">👥 Friends</h2>
+      <p class="muted" style="font-size:13px">Search username, send friend request. Accept requests here, then challenge your friends for PvP Arena.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
+        <input id="friendSearch" placeholder="Search username" style="width:200px;text-align:center" oninput="renderFriendSearch()">
+        <button class="ghost" onclick="loadFriends()">🔄 Refresh</button>
+      </div>
+      <div id="friendSearchResults"></div>
+      <div id="friendsList" style="text-align:left;margin-top:10px"></div>
+    </div>
     <div class="card" id="pvpArena" style="margin-top:12px;text-align:center">
       <h2 style="color:#fcd34d">⚔️ PvP Arena — play users, winner chop money</h2>
       <p class="muted" style="font-size:13px">Challenge user for Tic Tac Toe, Trivia, 8 Ball or Penalty. You play your round first, dem play theirs, higher score win <b>1.9x stake</b>. Tie refund both.</p>
@@ -2545,9 +2555,21 @@ function pickGame(g){
   gameChoice=g;
   [['gAyo','ayo'],['gWhot','whot'],['gTtt','ttt'],['gTrivia','trivia'],['gPool','pool'],['gPen','pen']].forEach(([id,k])=>{const el=$(id);if(el)el.classList.toggle('on',g===k)});
   $('gameRules').textContent=GAME_RULES[g]||'';
-  renderGames();loadPvpGames();
+  renderGames();loadPvpGames();loadFriends();
 }
 
+
+async function addFriend(u){try{const r=await vault.sendFriendRequest(u);toast(r==='sent'?'Friend request sent to '+u+' 👥':r,'success');loadFriends()}catch(e){toast(e.message,'error')}}
+async function respondFriend(u,a){try{await vault.respondFriendRequest(u,a);toast(a?'You and '+u+' don become friends 🎉':'Request declined','success');loadFriends()}catch(e){toast(e.message,'error')}}
+function renderFriendSearch(){const q=$('friendSearch').value.trim().toLowerCase();const box=$('friendSearchResults');if(!q){box.innerHTML='';return}
+ const list=players.filter(p=>p.id!==uid&&p.username.toLowerCase().includes(q));
+ box.innerHTML=list.map(p=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px;margin:8px 0"><span>${avHtml(p.avatar,36)}</span><b style="flex:1;text-align:left">${esc(p.username)}</b><button class="btn" onclick="addFriend('${esc(p.username)}')">➕ Add friend</button></div>`).join('')||'<p class="muted">No player match that username.</p>'}
+async function loadFriends(){const box=$('friendsList');if(!box||!me)return;
+ try{const rows=await vault.listFriends()||[];const pend=rows.filter(r=>r.status==='pending'&&!r.outgoing),sent=rows.filter(r=>r.status==='pending'&&r.outgoing),fr=rows.filter(r=>r.status==='accepted');
+  box.innerHTML=(pend.length?'<h3>🔔 Pending requests</h3>'+pend.map(r=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid rgba(252,211,77,.5);border-radius:14px;padding:10px;margin:8px 0"><span>${avHtml(r.avatar,36)}</span><b style="flex:1">${esc(r.username)}</b><button class="btn" onclick="respondFriend('${esc(r.username)}',true)">Accept</button><button class="ghost" onclick="respondFriend('${esc(r.username)}',false)">Decline</button></div>`).join(''):'')
+  +(fr.length?'<h3>👥 My friends</h3>'+fr.map(r=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px;margin:8px 0"><span>${avHtml(r.avatar,36)}</span><b style="flex:1">${esc(r.username)}</b><button class="btn" onclick="$('pvpOpp').value='${esc(r.username)}';document.getElementById('pvpArena').scrollIntoView({behavior:'smooth'});toast('Now pick game + stake, challenge ${esc(r.username)}','success')">⚔️ Challenge</button></div>`).join(''):'<p class="muted" style="text-align:center">No friends yet — search username add somebody.</p>')
+  +(sent.length?'<p class="muted">⏳ Waiting reply: '+sent.map(r=>esc(r.username)).join(', ')+'</p>':'');
+ }catch(e){box.innerHTML='<p class="muted" style="text-align:center">Friends go open once update switch on.</p>'}}
 let pvpMode=null; // {type:'challenge',opp,game,stake} or {type:'accept',id,game}
 const PVP_NAME={ttt:'tictactoe',trivia:'trivia',pool:'8ball',pen:'penalty'};
 const PVP_LABEL={tictactoe:'❌ Tic Tac Toe',trivia:'❓ Trivia','8ball':'🎱 8 Ball',penalty:'⚽ Penalty'};
