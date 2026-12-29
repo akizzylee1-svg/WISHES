@@ -4,7 +4,7 @@ let cv,ctx,W,H,raf,running=false,lane=1,x=0,y=0,vy=0,slide=0,speed=6,score=0,coi
 const laneX=l=>W*(0.25+0.25*l);
 function init(){
   cv=document.getElementById('santaCanvas'); if(!cv)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const dpr=Math.min(3,window.devicePixelRatio||1);
   W=cv.clientWidth||340; H=cv.clientHeight||520; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
   ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   let sx=0,sy=0;

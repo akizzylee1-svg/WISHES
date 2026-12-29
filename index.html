@@ -307,6 +307,13 @@ h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#c4b5fd);-webkit-backgrou
 #gameBox button:active{transform:scale(.93)}
 input,select{background:rgba(0,0,0,.35)!important;border:1px solid rgba(196,181,253,.35)!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.card::after,body::before{animation:none}}
+
+/* HD graphics v30 */
+*{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{image-rendering:auto;max-width:100%}
+canvas{image-rendering:auto}
+.card,.btn,.ghost{transform:translateZ(0)}
+@media (min-resolution:2dppx){.card{border-width:.5px}}
 </style>
 </head>
 <body>

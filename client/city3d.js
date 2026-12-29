@@ -5,7 +5,7 @@ window.initCity3D = function(container, me, players, onBuilding, onPerson){
   if(container._city3d) { container._city3d.dispose(); }
   const W = container.clientWidth || 360, H = 340;
   const renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(W,H); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(W,H); renderer.setPixelRatio(Math.min(devicePixelRatio,3));
   renderer.shadowMap.enabled = true;
   container.innerHTML=''; container.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
