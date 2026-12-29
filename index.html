@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>New Year Vault</title>
+<title>New Yearizzy</title>
 <meta name="description" content="Holiday gift game. Send chop money, gifts and hampers, run Money Circles, bid in Flash drops, spin the bonus wheel.">
 <meta name="theme-color" content="#12100a">
 <link rel="manifest" href="/manifest.json">
@@ -12,17 +12,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="New Year Vault">
+<meta name="apple-mobile-web-app-title" content="New Yearizzy">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="New Year Vault">
-<meta property="og:title" content="🎆 New Year Vault — collect ₦10,000,000 New Year money">
+<meta property="og:site_name" content="New Yearizzy">
+<meta property="og:title" content="🎆 New Yearizzy — collect ₦10,000,000 New Year money">
 <meta property="og:description" content="Send gifts and chop money, run Money Circles, spin the bonus wheel. New Year money rain drops Jan 1.">
 <meta property="og:url" content="https://wishes-teal-ten.vercel.app/">
 <meta property="og:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🎆 New Year Vault">
+<meta name="twitter:title" content="🎆 New Yearizzy">
 <meta name="twitter:description" content="Collect ₦10,000,000 New Year money. Send gifts, spin the wheel, chop invite bonus.">
 <meta name="twitter:image" content="https://wishes-teal-ten.vercel.app/api/og">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -314,11 +314,20 @@ img{image-rendering:auto;max-width:100%}
 canvas{image-rendering:auto}
 .card,.btn,.ghost{transform:translateZ(0)}
 @media (min-resolution:2dppx){.card{border-width:.5px}}
+
+/* New Year shine v32 */
+body{background:radial-gradient(1000px 520px at 50% -10%,rgba(245,214,123,.4),transparent 60%),radial-gradient(800px 500px at 10% 10%,rgba(236,72,153,.28),transparent 55%),radial-gradient(800px 500px at 90% 10%,rgba(59,130,246,.3),transparent 55%),linear-gradient(180deg,#1b1038,#0d0a1a 55%,#17102e)!important}
+body::before{content:"🎆 ✨ 🎇 🪙 ✨ 🎆 ⭐ ✨ 🎇 🪙 ✨ 🎆";opacity:.55;animation:floaty 5s ease-in-out infinite}
+h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#f59e0b,#fde68a,#fff7d6);background-size:200% auto;-webkit-background-clip:text;background-clip:text;animation:goldshine 3s linear infinite}
+@keyframes goldshine{to{background-position:200% center}}
+.card{border-color:rgba(245,214,123,.4)!important;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(245,214,123,.12),inset 0 1px 0 rgba(255,255,255,.16)!important}
+.btn{box-shadow:0 8px 28px rgba(245,214,123,.55),0 0 22px rgba(245,158,11,.35)!important}
+#scene3d{box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,214,123,.5),0 0 80px rgba(245,214,123,.35)}
 </style>
 </head>
 <body>
 <div id="bootLoad" style="position:fixed;inset:0;z-index:999;background:#12100a;color:#fcd34d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;font-family:system-ui,sans-serif">
-<div style="font-size:52px">🎆</div><b style="font-size:22px">New Year Vault dey load…</b>
+<div style="font-size:52px">🎆</div><b style="font-size:22px">New Yearizzy dey load…</b>
 <p id="bootMsg" style="color:#e7e5e4;max-width:320px">Small patience, network fit slow.</p>
 <button id="bootRetry" style="display:none;background:#f59e0b;border:0;border-radius:12px;padding:12px 18px;font-weight:700" onclick="location.reload()">🔄 Reload</button>
 <p style="color:#a8a29e;font-size:13px;max-width:320px">If e no open for Facebook/WhatsApp browser, tap ⋮ menu → Open in Chrome.</p></div>
@@ -330,7 +339,7 @@ canvas{image-rendering:auto}
 <section id="authScreen" class="wrap hide" style="max-width:420px;margin-top:40px">
   <div class="card" style="text-align:center">
     <div class="floaty" style="font-size:56px;font-weight:900;letter-spacing:-4px;color:#fff">V<span style="color:#d8b4fe">AULT</span></div><div style="font-size:28px">🎆🔐</div>
-    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">New Year Vault</h1>
+    <h1 style="font-size:32px;color:#fcd34d;margin:6px 0">New Yearizzy</h1>
     <div style="display:flex;gap:8px;justify-content:center;margin:10px 0">
       <button id="tabIn" class="ghost on" onclick="authMode('in')">Sign in</button>
       <button id="tabUp" class="ghost" onclick="authMode('up')">Sign up</button>
@@ -379,7 +388,7 @@ canvas{image-rendering:auto}
 <main id="appScreen" class="wrap hide">
   <header id="appHeader" class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
     <div>
-      <h1 style="font-size:30px;color:#fcd34d">🎆 New Year Vault</h1>
+      <h1 style="font-size:30px;color:#fcd34d">🎆 New Yearizzy</h1>
       <p class="muted" data-en="Naija New Year edition" data-pg="Naija New Year, we dey" style="font-size:11px">Naija New Year edition</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1019,7 +1028,7 @@ async function sharePlayerCard(btn){
     const blob=await new Promise(res=>c.toBlob(res,'image/png'));
     const file=new File([blob],'new-year-vault-card.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"New Year Vault",text:`🎆 Na me be ${me.username} for New Year Vault. Join through my link make we both collect invite bonus: ${inviteLink()}`});
+      await navigator.share({files:[file],title:"New Yearizzy",text:`🎆 Na me be ${me.username} for New Yearizzy. Join through my link make we both collect invite bonus: ${inviteLink()}`});
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='new-year-vault-card.png';a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1033,8 +1042,8 @@ async function copyInvite(){
   catch(e){prompt('Copy your invite link:',inviteLink())}
 }
 async function shareInvite(){
-  const text=`🎆 Join me for New Year Vault! Collect ₦10,000,000 New Year money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
-  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:inviteLink()})}catch(e){}}
+  const text=`🎆 Join me for New Yearizzy! Collect ₦10,000,000 New Year money, send gifts, spin wheel. Use my link make we both collect invite bonus: ${inviteLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Yearizzy",text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 const withTimeout=(p,ms,step)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Stuck on ${step} for too long. Check your connection, then try again.`)),ms))]);
@@ -1347,7 +1356,7 @@ function shareWinCard(){const c=document.createElement('canvas');c.width=1080;c.
  x.fillStyle='#f5d67b';x.font='900 54px sans-serif';x.fillText('₦20M Welcome Bonus!',540,900);
  x.fillStyle='#fff';x.font='44px sans-serif';x.fillText('Join me: is.gd/4513uU',540,1020);
  c.toBlob(async b=>{const f=new File([b],'vault-win-card.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'New Year Vault'})}catch(e){}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'New Yearizzy'})}catch(e){}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vault-win-card.png';a.click()}})}
 async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
 async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
@@ -1408,7 +1417,7 @@ async function postShout(){
   try{await vault.postShout(msg);$('xoMsg').value='';SFX.pop();await loadCrossover()}catch(e){toast(e.message,'error')}
 }
 async function shareXo(){
-  const text=`🎆 Crossover Night for New Year Vault! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
+  const text=`🎆 Crossover Night for New Yearizzy! Dec 31, 11pm — countdown, fireworks, money rain at midnight. Join us: ${inviteLink()}`;
   if(navigator.share){try{await navigator.share({title:'Crossover Night',text,url:inviteLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Invite copied!','success')}catch(e){prompt('Copy:',text)}}
 }
@@ -2319,7 +2328,7 @@ function renderCircles(){
         <button class="btn" style="flex:1" ${locked?'':'disabled'} onclick="drawBtn('${c.id}')">Draw names</button>
         <button class="ghost" style="flex:1" onclick="cancelBtn('${c.id}')">Cancel and refund</button></div>`:'';
     const revealBox=mine&&c.status==='drawn'?`<div style="margin-top:10px">${matchCache[c.id]?matchCard(matchCache[c.id]):`<button class="btn" style="width:100%" onclick="revealMatch('${c.id}')">Reveal my match 🎅</button>`}</div>`:'';
-    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Money Circle','Join my Money Circle')} "${c.name}" ${L('in New Year Vault. Code','for New Year Vault. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
+    const invite=c.status==='open'?`<a class="ghost" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${L('Join my Money Circle','Join my Money Circle')} "${c.name}" ${L('in New Yearizzy. Code','for New Yearizzy. Code')}: ${c.code} ${location.origin}`)}">${L('Share on WhatsApp','Share for WhatsApp')}</a>`:'';
     const status={open:L('open','open'),drawn:L('names drawn','names don come out'),cancelled:L('cancelled','cancelled')}[c.status];
     return `<div class="card" style="text-align:left">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="color:#fcd34d">${esc(c.name)}</h3><span class="muted">Code ${c.code}</span></div>
@@ -3041,7 +3050,7 @@ async function shareReceipt(){
   const g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#2a2107');g.addColorStop(1,'#050505');
   x.fillStyle=g;x.fillRect(0,0,1080,1080);
   x.textAlign='center';
-  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("New Year Vault receipt",540,140);
+  x.fillStyle='#fcd34d';x.font='bold 64px Georgia';x.fillText("New Yearizzy receipt",540,140);
   x.font='200px sans-serif';x.fillText(r.icon,540,460);
   x.fillStyle='#fde68a';x.font='bold 60px Georgia';x.fillText(r.title,540,580);
   x.fillStyle='#ecfdf5';x.font='44px sans-serif';x.fillText(r.line.slice(0,48),540,680);
@@ -3051,7 +3060,7 @@ async function shareReceipt(){
   const file=new File([blob],'new-year-vault-receipt.png',{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"New Year Vault",text:`${r.line} ${location.origin}`});
+      await navigator.share({files:[file],title:"New Yearizzy",text:`${r.line} ${location.origin}`});
       return;
     }
   }catch(e){if(e&&e.name==='AbortError')return}
@@ -3100,8 +3109,8 @@ function openReceive(){
 }
 async function copyPay(){try{await navigator.clipboard.writeText(payLink());toast('Pay link copied!','success')}catch(e){prompt('Copy your pay link:',payLink())}}
 async function sharePay(){
-  const text=`💸 Send me chop money for New Year Vault (@${me.username}): ${payLink()}`;
-  if(navigator.share){try{await navigator.share({title:"New Year Vault",text,url:payLink()})}catch(e){}}
+  const text=`💸 Send me chop money for New Yearizzy (@${me.username}): ${payLink()}`;
+  if(navigator.share){try{await navigator.share({title:"New Yearizzy",text,url:payLink()})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);toast('Pay message copied!','success')}catch(e){prompt('Copy:',text)}}
 }
 let reqTo=null,reqAmt=100000;
@@ -3233,7 +3242,7 @@ authMode('in');
 $('avPick').innerHTML=avatarButtons('av','pickAv');
 $('oAv').innerHTML=avatarButtons('av2','pickAv2');
 </script>
-<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install New Year Vault app</button>
+<button id="installBtn" class="btn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)" onclick="installApp()">📲 Install New Yearizzy app</button>
 <script>
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').style.display='block'});
@@ -3245,7 +3254,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 
 
 <div id="phoneMenu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:999;padding:14px;overflow-y:auto" onclick="if(event.target===this)closePhone()">
-<div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Year Vault · Lagos</div>
+<div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Yearizzy · Lagos</div>
 <div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
 <div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="showTab('find')"><span class="ai" style="background:#bbf7d0">💸</span>Send</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button></div><div class="dots">● ○ ○ ○</div></div>
 
