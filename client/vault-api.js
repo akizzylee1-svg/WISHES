@@ -169,6 +169,10 @@ const vault = {
   sendFriendRequest: (u) => call('send_friend_request',{p_username:u}),
   respondFriendRequest: (u,a) => call('respond_friend_request',{p_username:u,p_accept:a}),
   listFriends: () => call('list_friends'),
+  claimDaily: () => call('claim_daily'),
+  dailyStatus: () => call('daily_status'),
+  pvpLeaderboard: () => call('pvp_leaderboard'),
+  activityFeed: () => call('activity_feed'),
 
   // ---- Daily challenges and haggling ----
   todaysChallenges: () => call('todays_challenges'),

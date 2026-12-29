@@ -359,6 +359,7 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <span class="ghost" id="hBal"></span>
       <span class="ghost" id="hUser"></span>
+      <button class="ghost" id="notifBtn" onclick="toggleNotifs()">🔔</button>
       <button class="ghost" id="sfxBtn" onclick="toggleSfx()">🔊 Sound</button>
       <button class="ghost" id="pgBtn" onclick="togglePidgin()">🇳🇬 Pidgin</button>
       <button class="ghost" onclick="signOut()">Sign out</button>
@@ -366,7 +367,10 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
   </header>
 
   <div id="scene3d"><div class="scene-cap">VAULT<div style="font-size:14px;color:#ede9fe;-webkit-text-fill-color:#ede9fe">Premium New Year gaming & rewards</div></div></div>
+  <div id="notifPanel"></div>
   <div id="welcomeBonus"></div>
+  <div id="dailyReward"></div>
+  <div id="growthFeed"></div>
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
@@ -1063,7 +1067,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadWelcome();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
+    loadWelcome();loadGrowth();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
     subscribe();
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
@@ -1238,6 +1242,28 @@ function renderCountdown(){
   }
 }
 
+
+let _notifs=[];
+async function loadGrowth(){
+  try{const d=await vault.dailyStatus();const el=$('dailyReward');
+    el.innerHTML=`<div class="card" style="margin-top:12px;text-align:center;border:2px solid #a78bfa"><h2 style="color:#c4b5fd">🎁 Daily Login Reward</h2><p class="muted">Streak: <b>${d.streak} day(s)</b> 🔥 · Day 1 ₦100k → Day 7 ₦2M. Miss a day, streak reset!</p>${d.claimed_today?'<p>✅ Today reward collected. Come back tomorrow!</p>':`<button class="btn ny-glow" onclick="claimDailyReward(this)">Collect ${fmt(d.next_amount)} free</button>`}</div>`;
+  }catch(e){}
+  try{const [board,feed]=await Promise.all([vault.pvpLeaderboard(),vault.activityFeed()]);const el=$('growthFeed');
+    el.innerHTML=`<div class="card" style="margin-top:12px"><h2 style="color:#fcd34d;text-align:center">🏆 PvP Leaderboard</h2>${(board||[]).length?board.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</b><span>${avHtml(r.avatar,32)}</span><b style="flex:1">${esc(r.username)}</b><span class="muted">${r.wins} win(s) · ${fmt(r.won)}</span></div>`).join(''):'<p class="muted" style="text-align:center">No PvP winner yet — be the first for chart!</p>'}
+    <h3 style="color:#c4b5fd;margin-top:16px">🔥 Live activity</h3>${(feed||[]).length?feed.map(r=>`<p style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">${esc(r.txt)}</p>`).join(''):'<p class="muted">Activity go show here as people play.</p>'}</div>`;
+  }catch(e){}
+  loadNotifs();
+}
+async function claimDailyReward(btn){btn.disabled=true;try{const r=await vault.claimDaily();burst();toast(`Day ${r.streak} streak! You collect ${fmt(r.amount)} 🎉`,'success');await refresh();loadGrowth()}catch(e){toast(e.message,'error');btn.disabled=false}}
+async function loadNotifs(){_notifs=[];
+  try{const fr=await vault.listFriends()||[];fr.filter(r=>r.status==='pending'&&!r.outgoing).forEach(r=>_notifs.push({txt:'👥 '+r.username+' send you friend request',act:"showTab('games')"}))}catch(e){}
+  try{const pv=await vault.listPvpGames()||[];pv.filter(c=>c.status==='open'&&!c.mine).forEach(c=>_notifs.push({txt:'⚔️ '+c.challenger_name+' challenge you for '+(PVP_LABEL[c.game]||c.game)+' — stake '+fmt(c.stake),act:"showTab('games')"}))}catch(e){}
+  try{const d=await vault.dailyStatus();if(!d.claimed_today)_notifs.push({txt:'🎁 Your daily reward '+fmt(d.next_amount)+' dey wait',act:"showTab('home')"})}catch(e){}
+  const b=$('notifBtn');if(b)b.textContent=_notifs.length?'🔔 '+_notifs.length:'🔔';
+}
+function toggleNotifs(){const el=$('notifPanel');if(el.innerHTML){el.innerHTML='';return}
+  el.innerHTML=`<div class="card" style="margin-top:12px;border:2px solid #fcd34d"><h3 style="color:#fcd34d">🔔 Notifications</h3>${_notifs.length?_notifs.map(n=>`<button class="ghost" style="display:block;width:100%;text-align:left;margin:6px 0;padding:12px" onclick="${n.act};toggleNotifs()">${esc(n.txt)}</button>`).join(''):'<p class="muted">Nothing new. You dey current ✅</p>'}</div>`;
+  el.scrollIntoView({behavior:'smooth'})}
 async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
 async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
 async function claimNewYear(btn){
