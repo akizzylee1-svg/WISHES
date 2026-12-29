@@ -288,6 +288,25 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 .phone{max-height:92vh;max-height:92dvh}
 #santaCanvas{height:calc(100vh - 300px)!important;height:calc(100dvh - 300px)!important}
 .modal .card{max-height:94vh;max-height:94dvh}
+
+/* Graphics upgrade v28 */
+body{background:radial-gradient(900px 500px at 15% -5%,rgba(124,58,237,.45),transparent 60%),radial-gradient(800px 450px at 90% 0%,rgba(245,214,123,.22),transparent 55%),radial-gradient(700px 600px at 50% 110%,rgba(16,185,129,.18),transparent 60%),linear-gradient(180deg,#17102e,#0d0a1a 55%,#120e24)!important;background-attachment:fixed!important}
+body::before{content:"✨  🪙  ✨   🎆   ✨  🪙  ✨   ⭐   ✨  🪙";position:fixed;inset:auto 0 -10px 0;text-align:center;font-size:20px;letter-spacing:26px;opacity:.35;pointer-events:none;animation:floaty 7s ease-in-out infinite;z-index:0}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;border:1px solid rgba(196,181,253,.28)!important;box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important;backdrop-filter:blur(14px)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);transform:translateX(-120%);animation:shine 6s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#c4b5fd);-webkit-background-clip:text;background-clip:text}
+.btn{background:linear-gradient(135deg,#f5d67b,#d97706)!important;color:#1a1205!important;font-weight:900!important;box-shadow:0 8px 24px rgba(245,214,123,.35),inset 0 1px 0 rgba(255,255,255,.6)!important;border:none!important;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.95)}
+.ghost{background:rgba(255,255,255,.07)!important;border:1px solid rgba(196,181,253,.35)!important;backdrop-filter:blur(8px)}
+.ghost.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important;box-shadow:0 6px 20px rgba(139,92,246,.5)}
+#scene3d{border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,214,123,.35),0 0 60px rgba(124,58,237,.35)}
+#bottomNav{background:rgba(20,14,40,.82)!important;backdrop-filter:blur(20px);border:1px solid rgba(196,181,253,.3)!important;box-shadow:0 16px 44px rgba(0,0,0,.6)}
+#gameBox button{transition:transform .12s}
+#gameBox button:active{transform:scale(.93)}
+input,select{background:rgba(0,0,0,.35)!important;border:1px solid rgba(196,181,253,.35)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.card::after,body::before{animation:none}}
 </style>
 </head>
 <body>
