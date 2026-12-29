@@ -398,6 +398,7 @@ canvas{image-rendering:auto}
   <div id="dailyReward"></div>
   <div id="growthFeed"></div>
   <div id="growthFeed2"></div>
+  <div id="growthFeed3"></div>
   <div id="countdown" class="card" style="margin-top:12px;text-align:center"></div>
   <div id="eventBanner" class="card hide" style="margin-top:12px"></div>
 
@@ -1095,7 +1096,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadWelcome();loadGrowth();loadGrowth2();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
+    loadWelcome();loadGrowth();loadGrowth2();loadGrowth3();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
     subscribe();
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
@@ -1277,7 +1278,7 @@ async function loadGrowth(){
     el.innerHTML=`<div class="card" style="margin-top:12px;text-align:center;border:2px solid #a78bfa"><h2 style="color:#c4b5fd">🎁 Daily Login Reward</h2><p class="muted">Streak: <b>${d.streak} day(s)</b> 🔥 · Day 1 ₦100k → Day 7 ₦2M. Miss a day, streak reset!</p>${d.claimed_today?'<p>✅ Today reward collected. Come back tomorrow!</p>':`<button class="btn ny-glow" onclick="claimDailyReward(this)">Collect ${fmt(d.next_amount)} free</button>`}</div>`;
   }catch(e){}
   try{const [board,feed]=await Promise.all([vault.pvpLeaderboard(),vault.activityFeed()]);const el=$('growthFeed');
-    el.innerHTML=`<div class="card" style="margin-top:12px"><h2 style="color:#fcd34d;text-align:center">🏆 PvP Leaderboard</h2>${(board||[]).length?board.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</b><span>${avHtml(r.avatar,32)}</span><b style="flex:1">${esc(r.username)}</b><span class="muted">${r.wins} win(s) · ${fmt(r.won)}</span></div>`).join(''):'<p class="muted" style="text-align:center">No PvP winner yet — be the first for chart!</p>'}
+    el.innerHTML=`<div class="card" style="margin-top:12px"><h2 style="color:#fcd34d;text-align:center">🏆 PvP Leaderboard</h2>${(board||[]).length?board.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><b>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</b><span>${avHtml(r.avatar,32)}</span><b style="flex:1">${esc(r.username)}${i<3?' 👑 VIP':''}</b><span class="muted">${r.wins} win(s) · ${fmt(r.won)}</span></div>`).join(''):'<p class="muted" style="text-align:center">No PvP winner yet — be the first for chart!</p>'}
     <h3 style="color:#c4b5fd;margin-top:16px">🔥 Live activity</h3>${(feed||[]).length?feed.map(r=>`<p style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">${esc(r.txt)}</p>`).join(''):'<p class="muted">Activity go show here as people play.</p>'}</div>`;
   }catch(e){}
   loadNotifs();
@@ -1306,6 +1307,48 @@ async function loadPvpProfile(){const el=$('pvpProfileCard');if(!el||!me)return;
  try{const p=await vault.myPvpProfile();const badges=[[p.wins>=1,'🩸 First Blood'],[p.wins>=5,'🎯 Sharp Shooter'],[p.wins>=10,'🔥 Odogwu'],[p.wins>=25,'👑 Legend'],[p.won>=50000000,'💰 Money Maker']];
   el.innerHTML=`<h2 style="color:#fcd34d">⚔️ My PvP Profile</h2><p style="font-size:20px"><b>Level ${p.level}</b> · ${p.wins} win(s) · ${p.losses} loss(es) · Won ${fmt(p.won)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">${badges.map(([on,n])=>`<span class="ghost" style="opacity:${on?1:.35};padding:8px 12px;border-radius:99px">${on?n:'🔒 '+n}</span>`).join('')}</div>`;
  }catch(e){el.innerHTML=''}}
+
+async function loadGrowth3(){const el=$('growthFeed3');if(!el)return;
+ let season={xp:0,level:1,claimed:[]};try{season=await vault.seasonStatus()}catch(e){}
+ el.innerHTML=`<div class="card" style="margin-top:12px"><h2 style="color:#fcd34d;text-align:center">🎯 Daily Missions</h2>
+ ${[['daily','Collect daily reward','₦100k'],['pvp','Play 1 PvP challenge today','₦250k'],['friend','Get 1 accepted friend','₦150k']].map(m=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="flex:1">${m[1]}<br><span class="muted">Reward ${m[2]}</span></span><button class="btn" onclick="claimMission('${m[0]}',this)">Collect</button></div>`).join('')}
+ <div style="text-align:center;margin-top:16px"><h3 style="color:#c4b5fd">🎁 Mystery Box</h3><p class="muted">Open every 6 hours — win up to ₦5,000,000!</p><button class="btn ny-glow" style="font-size:20px;padding:16px 30px" onclick="openBox(this)">🎁 Open box</button></div>
+ <div style="margin-top:18px"><h3 style="color:#6ee7b7;text-align:center">🏆 Season Pass — Level ${season.level} (${season.xp} XP)</h3><p class="muted" style="text-align:center">Win PvP +100 XP · Daily +50 · Mission +50. Each level reward Level × ₦200k.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${[1,2,3,4,5].map(l=>`<button class="ghost" ${season.level<l||season.claimed.includes(l)?'disabled':''} onclick="claimSeasonReward(${l},this)">${season.claimed.includes(l)?'✅':'🎁'} Level ${l}</button>`).join('')}</div></div>
+ <div style="text-align:center;margin-top:16px"><button class="ghost" onclick="shareWinCard()">📸 Share my win card</button></div></div>
+ <div class="card" style="margin-top:12px"><h2 style="color:#fcd34d;text-align:center">💬 Players Lounge</h2><p class="muted" style="text-align:center">Gist with all players, challenge people live. Voice notes join too 🎤</p>
+ <div id="loungeList" style="max-height:340px;overflow:auto;margin:10px 0"></div>
+ <div style="display:flex;gap:8px"><input id="loungeInput" placeholder="Type message…" maxlength="200" style="flex:1" onkeydown="if(event.key==='Enter')sendLounge()"><button class="btn" onclick="sendLounge()">Send</button><button class="ghost" id="voiceBtn" onclick="toggleVoice()">🎤</button></div></div>`;
+ loadLounge();
+}
+async function claimMission(m,btn){btn.disabled=true;try{const r=await vault.claimMission(m);burst();toast('Mission complete! +'+fmt(r.amount),'success');refresh()}catch(e){toast(e.message,'error');btn.disabled=false}}
+async function openBox(btn){btn.disabled=true;btn.textContent='🎁 Opening…';try{const r=await vault.openMysteryBox();setTimeout(()=>{burst();toast('Mystery box: '+fmt(r.amount)+' 🎉','success');refresh();btn.textContent='🎁 Open box'},900)}catch(e){toast(e.message,'error');btn.disabled=false;btn.textContent='🎁 Open box'}}
+async function claimSeasonReward(l,btn){btn.disabled=true;try{const r=await vault.claimSeason(l);burst();toast('Season Level '+l+': +'+fmt(r.amount),'success');refresh();loadGrowth3()}catch(e){toast(e.message,'error');btn.disabled=false}}
+async function loadLounge(){const box=$('loungeList');if(!box)return;try{const rows=(await vault.listLounge()||[]).reverse();
+ box.innerHTML=rows.length?rows.map(r=>`<div style="display:flex;gap:8px;margin:8px 0;align-items:flex-start"><span>${avHtml(r.avatar,30)}</span><div style="background:rgba(255,255,255,.07);border-radius:14px;padding:8px 12px;flex:1"><b>${esc(r.username)}</b><br>${r.kind==='voice'?`<audio controls src="${r.body}" style="width:100%"></audio>`:esc(r.body)}</div></div>`).join(''):'<p class="muted" style="text-align:center">Lounge quiet — drop first gist!</p>';
+ box.scrollTop=box.scrollHeight}catch(e){box.innerHTML='<p class="muted" style="text-align:center">Lounge go open once update switch on.</p>'}}
+async function sendLounge(){const i=$('loungeInput');const v=i.value.trim();if(!v)return;i.value='';try{await vault.postLounge(v,'text');loadLounge()}catch(e){toast(e.message,'error')}}
+let _rec=null,_chunks=[];
+async function toggleVoice(){const btn=$('voiceBtn');
+ if(_rec&&_rec.state==='recording'){_rec.stop();btn.textContent='🎤';return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});_rec=new MediaRecorder(stream);_chunks=[];
+  _rec.ondataavailable=e=>_chunks.push(e.data);
+  _rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(_chunks,{type:_rec.mimeType||'audio/webm'});if(blob.size>220000)return toast('Voice note too long — keep am short','error');
+   const rd=new FileReader();rd.onload=async()=>{try{await vault.postLounge(rd.result,'voice');toast('Voice note sent 🎤','success');loadLounge()}catch(e){toast(e.message,'error')}};rd.readAsDataURL(blob)};
+  _rec.start();btn.textContent='⏹️ Stop';toast('Recording… tap stop when you finish (keep am under 10 seconds)','success');
+  setTimeout(()=>{if(_rec&&_rec.state==='recording'){_rec.stop();btn.textContent='🎤'}},10000);
+ }catch(e){toast('Microphone permission needed for voice note','error')}}
+function shareWinCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#2a1a5e');g.addColorStop(1,'#0d0a1a');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.textAlign='center';x.fillStyle='#f5d67b';x.font='900 90px sans-serif';x.fillText('NEW YEAR VAULT',540,220);
+ x.font='120px sans-serif';x.fillText('🏆',540,420);
+ x.fillStyle='#fff';x.font='800 64px sans-serif';x.fillText('@'+(me?me.username:'player'),540,560);
+ x.font='48px sans-serif';x.fillStyle='#c4b5fd';x.fillText('Balance: '+fmt(me?me.balance:0),540,660);
+ x.fillText('PvP · Betting · Daily Rewards',540,760);
+ x.fillStyle='#f5d67b';x.font='900 54px sans-serif';x.fillText('₦20M Welcome Bonus!',540,900);
+ x.fillStyle='#fff';x.font='44px sans-serif';x.fillText('Join me: is.gd/4513uU',540,1020);
+ c.toBlob(async b=>{const f=new File([b],'vault-win-card.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'New Year Vault'})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vault-win-card.png';a.click()}})}
 async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
 async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
 async function claimNewYear(btn){

@@ -177,6 +177,12 @@ const vault = {
   inviteLeaderboard: () => call('invite_leaderboard'),
   pvpTournament: () => call('pvp_tournament'),
   myPvpProfile: () => call('my_pvp_profile'),
+  claimMission: (m) => call('claim_mission',{p_mission:m}),
+  openMysteryBox: () => call('open_mystery_box'),
+  postLounge: (b,k) => call('post_lounge',{p_body:b,p_kind:k||'text'}),
+  listLounge: () => call('list_lounge'),
+  seasonStatus: () => call('season_status'),
+  claimSeason: (l) => call('claim_season',{p_level:l}),
 
   // ---- Daily challenges and haggling ----
   todaysChallenges: () => call('todays_challenges'),
