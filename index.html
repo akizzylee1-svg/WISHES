@@ -542,7 +542,7 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
     <div class="card">
       <h2 style="color:#fcd34d">🎲 Games</h2>
       <p class="muted" style="font-size:13px">Play the computer. Three wins a day per game pay ₦100,000 each.</p>
-      <div style="display:flex;gap:8px;margin:10px 0"><button class="ghost on" id="gAyo" onclick="pickGame('ayo')">Ayo Olopon</button><button class="ghost" id="gWhot" onclick="pickGame('whot')">Whot</button></div>
+      <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center"><button class="ghost on" id="gAyo" onclick="pickGame('ayo')">Ayo</button><button class="ghost" id="gWhot" onclick="pickGame('whot')">Whot</button><button class="ghost" id="gTtt" onclick="pickGame('ttt')">❌ Tic Tac Toe</button><button class="ghost" id="gTrivia" onclick="pickGame('trivia')">❓ Trivia</button><button class="ghost" id="gPool" onclick="pickGame('pool')">🎱 8 Ball</button><button class="ghost" id="gPen" onclick="pickGame('pen')">⚽ Penalty</button></div>
       <p class="muted" id="gameRules" style="font-size:12px"></p>
       <div id="gameBox" style="margin-top:10px;text-align:center"></div>
     </div>
@@ -2527,16 +2527,36 @@ function renderRoom(){
 }
 
 // ---------- Mini-games against the computer ----------
-let gameChoice='ayo', ayo=null, whot=null;
+let gameChoice='ayo', ayo=null, whot=null, ttt=null, trivia=null, pool=null, pen=null;
+const GAME_RULES={ayo:'Tap a pit on your side. Seeds go round one pit at a time. If your last seed lands on an even pit on the computer side, you take it. Most seeds at the end wins.',whot:'Match the number or the shape. 1 Hold On, 2 Pick Two, 8 Pick Three, 14 General Market.',ttt:'You be X. Get three in a row before computer. Win pay ₦100k (3 wins/day).',trivia:'Answer 5 questions. Get at least 4 correct to win ₦100k (3 wins/day).',pool:'Stop the power bar inside green zone to pot ball. Pot 3 balls to win ₦100k (3 wins/day).',pen:'Pick where to shoot, 5 penalties. Score at least 3 to win ₦100k (3 wins/day).'};
 function pickGame(g){
   gameChoice=g;
-  $('gAyo').classList.toggle('on',g==='ayo');
-  $('gWhot').classList.toggle('on',g==='whot');
-  $('gameRules').textContent=g==='ayo'
-    ? 'Tap a pit on your side. Seeds go round one pit at a time. If your last seed lands on an even pit on the computer side, you take it. The side with the most seeds at the end wins.'
-    : 'Match the number or the shape. 1 Hold On: play again. 2 Pick Two: next player takes 2 unless they stack another 2. 8 Pick Three: computer takes 3. 14 General Market: computer takes 1.';
+  [['gAyo','ayo'],['gWhot','whot'],['gTtt','ttt'],['gTrivia','trivia'],['gPool','pool'],['gPen','pen']].forEach(([id,k])=>{const el=$(id);if(el)el.classList.toggle('on',g===k)});
+  $('gameRules').textContent=GAME_RULES[g]||'';
   renderGames();
 }
+// Tic Tac Toe
+const TTT_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function tttWinner(b){for(const l of TTT_LINES){if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}return b.every(x=>x)?'draw':null}
+function tttStart(){ttt={b:Array(9).fill(''),over:false,msg:'Your turn — you be X'};renderGames()}
+function tttPlay(i){const g=ttt;if(!g||g.over||g.b[i])return;g.b[i]='X';let w=tttWinner(g.b);if(w)return tttEnd(w);
+  const empty=g.b.map((v,j)=>v?'':j).filter(v=>v!=='');
+  let move=empty.find(j=>{const c=[...g.b];c[j]='O';return tttWinner(c)==='O'});
+  if(move===undefined)move=empty.find(j=>{const c=[...g.b];c[j]='X';return tttWinner(c)==='X'});
+  if(move===undefined)move=g.b[4]===''?4:empty[Math.floor(Math.random()*empty.length)];
+  g.b[move]='O';w=tttWinner(g.b);if(w)return tttEnd(w);g.msg='Your turn';renderGames()}
+function tttEnd(w){ttt.over=true;ttt.msg=w==='X'?'You win! 🎉':w==='O'?'Computer win this time':'Draw game';if(w==='X')payWin('tictactoe');renderGames()}
+// Trivia
+const TRIVIA=[['Capital of Nigeria?',['Lagos','Abuja','Kano','Ibadan'],1],['Super Eagles jersey colour?',['Red','Blue','Green','Yellow'],2],['How many players one football team for pitch?',['9','10','11','12'],2],['Which year Nigeria win AFCON last before 2013?',['1994','2000','1980','2010'],0],['Jollof rice na from which region?',['West Africa','Asia','Europe','America'],0],['How many minutes normal football match?',['60','80','90','120'],2],['Largest ocean for world?',['Atlantic','Indian','Arctic','Pacific'],3],['Chemical symbol for water?',['CO2','H2O','O2','NaCl'],1],['Who sing Essence?',['Wizkid','Davido','Burna Boy','Rema'],0],['How many days dey leap year?',['364','365','366','367'],2]];
+function triviaStart(){trivia={qs:shuffle([...TRIVIA]).slice(0,5),i:0,score:0,over:false,msg:''};renderGames()}
+function triviaAns(a){const g=trivia;if(!g||g.over)return;if(a===g.qs[g.i][2])g.score++;g.i++;if(g.i>=5){g.over=true;g.msg=g.score>=4?`You score ${g.score}/5 — you win! 🎉`:`You score ${g.score}/5 — need 4 to win`;if(g.score>=4)payWin('trivia')}renderGames()}
+// 8 Ball power timing
+function poolStart(){pool={potted:0,shots:0,pos:0,dir:1,over:false,msg:'Tap SHOOT when bar enter green zone!',timer:setInterval(()=>{if(!pool||pool.over||gameChoice!=='pool')return;pool.pos+=pool.dir*4;if(pool.pos>=100||pool.pos<=0)pool.dir*=-1;const el=document.getElementById('poolBar');if(el)el.style.left=pool.pos+'%'},30)};renderGames()}
+function poolShoot(){const g=pool;if(!g||g.over)return;g.shots++;const hit=g.pos>=42&&g.pos<=58;if(hit)g.potted++;g.msg=hit?'🎱 Potted! Sharp shot!':'Miss! Bar no enter green.';if(g.potted>=3){g.over=true;clearInterval(g.timer);g.msg='You pot 3 balls — you win! 🎉';payWin('8ball')}else if(g.shots>=5){g.over=true;clearInterval(g.timer);g.msg=`You pot ${g.potted}/3 — try again`}renderGames()}
+// Penalty shootout
+function penStart(){pen={shot:0,goals:0,over:false,msg:'Pick corner shoot!',last:''};renderGames()}
+function penShoot(z){const g=pen;if(!g||g.over)return;const keeper=Math.floor(Math.random()*6);g.shot++;if(z!==keeper){g.goals++;g.last='⚽ GOAL! Keeper dive wrong side'}else g.last='🧤 Saved! Keeper catch am';g.msg=g.last;if(g.shot>=5){g.over=true;g.msg+=g.goals>=3?` — ${g.goals}/5, you win! 🎉`:` — ${g.goals}/5, need 3 to win`;if(g.goals>=3)payWin('penalty')}renderGames()}
+
 async function payWin(game){
   try{
     const amt=await vault.claimGameWin(game);
@@ -2678,6 +2698,15 @@ function renderGames(){
       ${g.over?'<button class="btn" onclick="ayoStart()">Play again</button>':''}`;
     return;
   }
+  if(gameChoice==='ttt'){const g=ttt;if(!g){box.innerHTML='<button class="btn" onclick="tttStart()">Start Tic Tac Toe</button>';return}
+    box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,76px);gap:8px;justify-content:center;margin:12px 0">${g.b.map((v,i)=>`<button onclick="tttPlay(${i})" style="height:76px;font-size:36px;font-weight:900;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:${v==='X'?'#fcd34d':'#c4b5fd'}">${v}</button>`).join('')}</div><p class="muted">${esc(g.msg)}</p>${g.over?'<button class="btn" onclick="tttStart()">Play again</button>':''}`;return}
+  if(gameChoice==='trivia'){const g=trivia;if(!g){box.innerHTML='<button class="btn" onclick="triviaStart()">Start Trivia</button>';return}
+    if(g.over){box.innerHTML=`<p style="font-size:20px">${esc(g.msg)}</p><button class="btn" onclick="triviaStart()">Play again</button>`;return}
+    const q=g.qs[g.i];box.innerHTML=`<p class="muted">Question ${g.i+1}/5 · Score ${g.score}</p><p style="font-size:20px;font-weight:800;margin:12px 0">${esc(q[0])}</p><div style="display:grid;gap:8px">${q[1].map((a,i)=>`<button class="ghost" style="padding:14px" onclick="triviaAns(${i})">${'ABCD'[i]}. ${esc(a)}</button>`).join('')}</div>`;return}
+  if(gameChoice==='pool'){const g=pool;if(!g){box.innerHTML='<button class="btn" onclick="poolStart()">Start 8 Ball</button>';return}
+    box.innerHTML=`<div style="background:linear-gradient(160deg,#166534,#14532d);border-radius:20px;padding:22px;margin:10px 0"><div style="font-size:44px">${'🎱'.repeat(g.potted)}${'⚪'.repeat(3-g.potted)}</div><p style="color:#fff">Potted ${g.potted}/3 · Shots ${g.shots}/5</p><div style="position:relative;height:22px;background:rgba(0,0,0,.45);border-radius:99px;margin:16px 0;overflow:hidden"><div style="position:absolute;left:42%;width:16%;top:0;bottom:0;background:#22c55e"></div><div id="poolBar" style="position:absolute;left:${g.pos}%;top:0;bottom:0;width:6px;background:#fcd34d"></div></div></div><p class="muted">${esc(g.msg)}</p>${g.over?'<button class="btn" onclick="poolStart()">Play again</button>':'<button class="btn" style="padding:16px 34px;font-size:18px" onclick="poolShoot()">🎱 SHOOT</button>'}`;return}
+  if(gameChoice==='pen'){const g=pen;if(!g){box.innerHTML='<button class="btn" onclick="penStart()">Start Penalty Shootout</button>';return}
+    box.innerHTML=`<div style="background:linear-gradient(#0f172a 55%,#166534 55%);border-radius:20px;padding:18px;margin:10px 0"><div style="font-size:54px">🧤</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${['↖️','⬆️','↗️','↙️','⬇️','↘️'].map((a,i)=>`<button ${g.over?'disabled':''} onclick="penShoot(${i})" style="padding:18px;font-size:24px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12)">${a}</button>`).join('')}</div></div><p class="muted">Goals ${g.goals} · Shots ${g.shot}/5</p><p>${esc(g.msg)}</p>${g.over?'<button class="btn" onclick="penStart()">Play again</button>':''}`;return}
   const g=whot;
   if(!g){box.innerHTML='<button class="btn" onclick="whotStart()">Start Whot</button>';return}
   const top=g.pile[g.pile.length-1];
