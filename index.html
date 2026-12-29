@@ -1405,6 +1405,27 @@ function openProfile(){
     panel.scrollIntoView({behavior:'smooth'});
   }
 }
+
+function openPhoneApp(kind){
+  const panel=document.getElementById('phoneAppPanel');if(!panel)return;
+  panel.style.display='block';
+  if(kind==='wallet'){
+    panel.innerHTML=`<div class="card" style="text-align:center"><h2 style="color:#fcd34d">👛 Wallet</h2>
+    <p class="muted">Your balance</p><div style="font-size:38px;font-weight:900;color:#fcd34d">${fmt(me?me.balance:0)}</div>
+    <div style="display:grid;gap:10px;margin-top:16px">
+     <button class="btn" style="padding:18px;font-size:18px" onclick="closePhone();openSend()">💸 Send money</button>
+     <button class="btn" style="padding:18px;font-size:18px" onclick="closePhone();openReceive()">📥 Receive money</button>
+     <button class="btn" style="padding:18px;font-size:18px" onclick="closePhone();openRequest()">🙏 Request money</button>
+    </div></div>`;
+  }else{
+    const games=document.getElementById('p-games');
+    if(games&&!panel.contains(games)){games.classList.remove('hide','pane');panel.appendChild(games)}
+    if(kind==='bet'){const h=[...document.querySelectorAll('#p-games h2')].find(e=>e.textContent.includes('Football Betting'));if(h)h.closest('.card').scrollIntoView({behavior:'smooth'})}
+    else panel.scrollIntoView({behavior:'smooth'});
+    loadMatches&&loadMatches();loadPvpGames&&loadPvpGames();loadFriends&&loadFriends();
+  }
+  if(kind==='wallet')panel.scrollIntoView({behavior:'smooth'});
+}
 async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
 async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
 async function claimNewYear(btn){
@@ -3304,7 +3325,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <div id="phoneMenu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:999;padding:14px;overflow-y:auto" onclick="if(event.target===this)closePhone()">
 <div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Yearizzy · Lagos</div>
 <div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
-<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="openSend()"><span class="ai" style="background:#bbf7d0">💸</span>Send money</button><button onclick="openReceive()"><span class="ai" style="background:#bae6fd">📥</span>Receive</button><button onclick="openRequest()"><span class="ai" style="background:#fde68a">🙏</span>Request</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button><button data-keep="1" onclick="openProfile()"><span class="ai" style="background:#ddd6fe">👤</span>Profile</button></div><div class="dots">● ○ ○ ○</div><div id="profilePanel" style="display:none;margin-top:14px;text-align:left"></div></div>
+<div class="appgrid"><button data-keep="1" onclick="openPhoneApp('bet')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button data-keep="1" onclick="openPhoneApp('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="openSend()"><span class="ai" style="background:#bbf7d0">💸</span>Send money</button><button onclick="openReceive()"><span class="ai" style="background:#bae6fd">📥</span>Receive</button><button onclick="openRequest()"><span class="ai" style="background:#fde68a">🙏</span>Request</button><button data-keep="1" onclick="openPhoneApp('wallet')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button><button data-keep="1" onclick="openProfile()"><span class="ai" style="background:#ddd6fe">👤</span>Profile</button></div><div class="dots">● ○ ○ ○</div><div id="phoneAppPanel" style="display:none;margin-top:14px;text-align:left"></div><div id="profilePanel" style="display:none;margin-top:14px;text-align:left"></div></div>
 
 <div style="text-align:center;margin-top:12px"><button class="btn" onclick="closePhone()">✕ Close phone</button></div>
 </div>
