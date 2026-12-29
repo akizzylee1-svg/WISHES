@@ -323,6 +323,16 @@ h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#f59e0b,#fde68a,#fff7d6);
 .card{border-color:rgba(245,214,123,.4)!important;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(245,214,123,.12),inset 0 1px 0 rgba(255,255,255,.16)!important}
 .btn{box-shadow:0 8px 28px rgba(245,214,123,.55),0 0 22px rgba(245,158,11,.35)!important}
 #scene3d{box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,214,123,.5),0 0 80px rgba(245,214,123,.35)}
+
+/* Homepage cleanup v34 */
+#homeBody>.card:nth-child(2),#homeBody>.card:nth-child(4){display:none}
+body.show-profile #homeBody>.card:nth-child(2),body.show-profile #homeBody>.card:nth-child(4){display:block}
+.ticker{overflow:hidden;white-space:nowrap}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.quickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quickgrid button{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(245,214,123,.35);border-radius:18px;padding:14px 4px;color:#fff;font-weight:800;font-size:13px}
+.quickgrid .qi{font-size:30px;display:block;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -402,6 +412,7 @@ h1,h2{background:linear-gradient(90deg,#fff7d6,#f5d67b,#f59e0b,#fde68a,#fff7d6);
   </header>
 
   <div id="scene3d"><div class="scene-cap">VAULT<div style="font-size:14px;color:#ede9fe;-webkit-text-fill-color:#ede9fe">Premium New Year gaming & rewards</div></div></div>
+  <div id="homeBanner"></div>
   <div id="notifPanel"></div>
   <div id="welcomeBonus"></div>
   <div id="dailyReward"></div>
@@ -1105,7 +1116,7 @@ async function enterApp(session){
   uid=session.user.id;
   try{
     await refresh();
-    loadWelcome();loadGrowth();loadGrowth2();loadGrowth3();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
+    loadWelcome();loadGrowth();loadGrowth2();loadGrowth3();loadHomeBanner();loadCrossover();loadResolutions();loadLucky();loadStreak();loadTournament();loadAnnouncement();loadMatches();loadSim();
     subscribe();
     setInterval(tick,1000);
     document.getElementById('bottomNav').style.display='flex';
@@ -1358,6 +1369,27 @@ function shareWinCard(){const c=document.createElement('canvas');c.width=1080;c.
  c.toBlob(async b=>{const f=new File([b],'vault-win-card.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'New Yearizzy'})}catch(e){}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vault-win-card.png';a.click()}})}
+
+async function loadHomeBanner(){const el=$('homeBanner');if(!el)return;let feed=[];try{feed=await vault.activityFeed()||[]}catch(e){}
+ let friends=[];try{friends=(await vault.listFriends()||[]).filter(r=>r.status==='accepted')}catch(e){}
+ el.innerHTML=`<div class="card" style="margin-top:12px;text-align:center;background:linear-gradient(140deg,rgba(124,58,237,.55),rgba(245,214,123,.28))!important">
+  <div style="font-size:40px">🎆</div><h2 style="font-size:30px">New Yearizzy</h2>
+  <p class="muted">Crossover Night Dec 31, 11pm · Money rain midnight · ₦20M welcome bonus</p>
+  <div class="ticker" style="margin-top:8px;color:#fde68a;font-weight:700"><span>${feed.length?feed.map(r=>esc(r.txt)).join(' &nbsp;•&nbsp; '):'🔥 Play PvP, win money, top the leaderboard!'}</span></div></div>
+ <div class="card" style="margin-top:12px"><h3 style="color:#fcd34d;text-align:center;margin-bottom:10px">🎮 Quick Play</h3>
+  <div class="quickgrid">
+   <button onclick="showTab('games');pickGame('ttt')"><span class="qi">❌</span>Tic Tac</button>
+   <button onclick="showTab('games');pickGame('trivia')"><span class="qi">❓</span>Trivia</button>
+   <button onclick="showTab('games');pickGame('pool')"><span class="qi">🎱</span>8 Ball</button>
+   <button onclick="showTab('games');pickGame('pen')"><span class="qi">⚽</span>Penalty</button>
+   <button onclick="showTab('games')"><span class="qi">🏟️</span>Betting</button>
+   <button onclick="showTab('santa');santaInit()"><span class="qi">🎅</span>Santa</button>
+   <button onclick="showTab('wheel')"><span class="qi">🎡</span>Wheel</button>
+   <button onclick="showTab('games');setTimeout(()=>document.getElementById('pvpArena').scrollIntoView({behavior:'smooth'}),300)"><span class="qi">⚔️</span>PvP</button>
+  </div>
+  ${friends.length?`<h3 style="color:#c4b5fd;margin:14px 0 8px">👥 Friends</h3><div style="display:flex;gap:12px;overflow-x:auto">${friends.map(r=>`<button class="ghost" style="border-radius:16px;padding:10px;min-width:84px" onclick="showTab('games');setTimeout(()=>{$('pvpOpp').value='${esc(r.username)}';document.getElementById('pvpArena').scrollIntoView({behavior:'smooth'})},300)">${avHtml(r.avatar,44)}<br><b>${esc(r.username)}</b><br><span class="muted" style="font-size:11px">⚔️ Challenge</span></button>`).join('')}</div>`:''}
+ </div>`}
+function openProfile(){document.body.classList.add('show-profile');showTab('home');setTimeout(()=>document.getElementById('homeBody').scrollIntoView({behavior:'smooth'}),200)}
 async function loadWelcome(){try{const s=await vault.welcomeStatus();const el=$('welcomeBonus');if(!el)return;if(s.mine||s.left<=0){el.innerHTML='';return}el.innerHTML='<div class="card" style="margin-top:12px;text-align:center;border:2px solid #fcd34d"><h2 style="color:#fcd34d">🎁 Welcome Bonus ₦20,000,000</h2><p class="muted">First 100 people only — '+s.left+' spot(s) remain!</p><button class="btn ny-glow" onclick="claimWelcome(this)">Collect ₦20M free</button></div>'}catch(e){}}
 async function claimWelcome(btn){btn.disabled=true;try{const amt=await vault.claimWelcome();SFX.fanfare();burst(200);toast('Welcome bonus collect: '+fmt(amt)+' 🎉','success');await refresh();loadWelcome()}catch(e){toast(e.message,'error');btn.disabled=false}}
 async function claimNewYear(btn){
@@ -3257,7 +3289,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <div id="phoneMenu" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:999;padding:14px;overflow-y:auto" onclick="if(event.target===this)closePhone()">
 <div class="phone"><div class="clock" id="phoneClock">--:--</div><div class="date" id="phoneDate">New Yearizzy · Lagos</div>
 <div style="display:flex;gap:8px"><span class="chip">☀️ Day mode</span><span class="chip">🎁 ₦20M welcome</span></div>
-<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="openSend()"><span class="ai" style="background:#bbf7d0">💸</span>Send money</button><button onclick="openReceive()"><span class="ai" style="background:#bae6fd">📥</span>Receive</button><button onclick="openRequest()"><span class="ai" style="background:#fde68a">🙏</span>Request</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button></div><div class="dots">● ○ ○ ○</div></div>
+<div class="appgrid"><button onclick="showTab('games')"><span class="ai" style="background:#bbf7d0">⚽</span>Bets</button><button onclick="showTab('santa');santaInit()"><span class="ai" style="background:#fecaca">🎅</span>Santa</button><button onclick="showTab('tree');loadMyTree()"><span class="ai" style="background:#bbf7d0">🎄</span>My Tree</button><button onclick="showTab('find')"><span class="ai" style="background:#ddd6fe">💬</span>Messages</button><button onclick="showTab('shop')"><span class="ai" style="background:#fbcfe8">🎁</span>Shop</button><button onclick="showTab('wheel')"><span class="ai" style="background:#fde68a">🎡</span>Wheel</button><button onclick="showTab('sim');loadSim()"><span class="ai" style="background:#bae6fd">🏡</span>Sim Life</button><button onclick="showTab('crossover')"><span class="ai" style="background:#ddd6fe">🎆</span>Crossover</button><button onclick="showTab('circles')"><span class="ai" style="background:#fed7aa">👥</span>Circles</button><button onclick="showTab('party')"><span class="ai" style="background:#fbcfe8">🎉</span>Party</button><button onclick="showTab('flash')"><span class="ai" style="background:#fef08a">⚡</span>Flash</button><button onclick="showTab('inbox')"><span class="ai" style="background:#e7e5e4">📬</span>Inbox</button><button onclick="showTab('board')"><span class="ai" style="background:#fde68a">🏆</span>Forbes</button><button onclick="showTab('games')"><span class="ai" style="background:#c7d2fe">🎲</span>Games</button><button onclick="openSend()"><span class="ai" style="background:#bbf7d0">💸</span>Send money</button><button onclick="openReceive()"><span class="ai" style="background:#bae6fd">📥</span>Receive</button><button onclick="openRequest()"><span class="ai" style="background:#fde68a">🙏</span>Request</button><button onclick="showTab('home')"><span class="ai" style="background:#fde68a">👛</span>Wallet</button><button onclick="openProfile()"><span class="ai" style="background:#ddd6fe">👤</span>Profile</button></div><div class="dots">● ○ ○ ○</div></div>
 
 <div style="text-align:center;margin-top:12px"><button class="btn" onclick="closePhone()">✕ Close phone</button></div>
 </div>
