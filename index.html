@@ -1380,12 +1380,12 @@ async function sendLounge(){const i=$('loungeInput');const v=i.value.trim();if(!
 let _rec=null,_chunks=[];
 async function toggleVoice(){const btn=$('voiceBtn');
  if(_rec&&_rec.state==='recording'){_rec.stop();btn.textContent='🎤';return}
- try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});_rec=new MediaRecorder(stream);_chunks=[];
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});_rec=new MediaRecorder(stream,{audioBitsPerSecond:16000});_chunks=[];
   _rec.ondataavailable=e=>_chunks.push(e.data);
-  _rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(_chunks,{type:_rec.mimeType||'audio/webm'});if(blob.size>220000)return toast('Voice note too long — keep am short','error');
+  _rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(_chunks,{type:_rec.mimeType||'audio/webm'});if(blob.size>900000)return toast('Voice note too big','error');
    const rd=new FileReader();rd.onload=async()=>{try{await vault.postLounge(rd.result,'voice');toast('Voice note sent 🎤','success');loadLounge()}catch(e){toast(e.message,'error')}};rd.readAsDataURL(blob)};
-  _rec.start();btn.textContent='⏹️ Stop';toast('Recording… tap stop when you finish (keep am under 10 seconds)','success');
-  setTimeout(()=>{if(_rec&&_rec.state==='recording'){_rec.stop();btn.textContent='🎤'}},10000);
+  _rec.start();btn.textContent='⏹️ Stop';toast('Recording… tap stop when you finish (max 2 minutes)','success');
+  setTimeout(()=>{if(_rec&&_rec.state==='recording'){_rec.stop();btn.textContent='🎤'}},120000);
  }catch(e){toast('Microphone permission needed for voice note','error')}}
 function shareWinCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#2a1a5e');g.addColorStop(1,'#0d0a1a');x.fillStyle=g;x.fillRect(0,0,1080,1350);
@@ -2711,12 +2711,13 @@ async function loadChat(){
 function challengeFromChat(){const u=byId(window._chatPid)?.username||'';closeChat();closePhone();showTab('games');setTimeout(()=>{$('pvpOpp').value=u;document.getElementById('pvpArena').scrollIntoView({behavior:'smooth'})},300)}
 function borrowBtn(){askBtn(window._chatPid);toast('Borrow request sent — dem fit approve for inbox','success')}
 async function voiceChat(){
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const rec=new MediaRecorder(stream);const chunks=[];
+  if(window._voiceRec&&window._voiceRec.state==='recording'){window._voiceRec.stop();return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const rec=new MediaRecorder(stream,{audioBitsPerSecond:16000});const chunks=[];window._voiceRec=rec;
    rec.ondataavailable=e=>chunks.push(e.data);
    rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
-    if(blob.size>180000)return toast('Voice too long, keep am short','error');
+    if(blob.size>900000)return toast('Voice too big','error');
     const rd=new FileReader();rd.onload=async()=>{try{await vault.sendChat(window._chatPid,'🎤VOICE:'+rd.result);loadChat()}catch(e){toast(e.message,'error')}};rd.readAsDataURL(blob)};
-   rec.start();toast('Recording voice… 5 seconds','success');setTimeout(()=>rec.state==='recording'&&rec.stop(),5000);
+   rec.start();toast('Recording voice… tap Voice again to stop (max 2 minutes)','success');setTimeout(()=>rec.state==='recording'&&rec.stop(),120000);
   }catch(e){toast('Microphone permission needed','error')}
 }
 async function sendChatBtn(){
