@@ -551,6 +551,18 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 
 
 
+    <div class="card" id="pvpArena" style="margin-top:12px;text-align:center">
+      <h2 style="color:#fcd34d">⚔️ PvP Arena — play users, winner chop money</h2>
+      <p class="muted" style="font-size:13px">Challenge user for Tic Tac Toe, Trivia, 8 Ball or Penalty. You play your round first, dem play theirs, higher score win <b>1.9x stake</b>. Tie refund both.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+        <input id="pvpOpp" placeholder="Opponent username" style="width:170px;text-align:center">
+        <select id="pvpGameSel" style="padding:12px;border-radius:12px"><option value="ttt">❌ Tic Tac Toe</option><option value="trivia">❓ Trivia</option><option value="pool">🎱 8 Ball</option><option value="pen">⚽ Penalty</option></select>
+        <input id="pvpStake" type="number" value="100000" min="10000" max="10000000" step="10000" style="width:140px;text-align:center">
+      </div>
+      <button class="btn" onclick="startPvpChallenge()">⚔️ Play my round & challenge</button>
+      <button class="ghost" onclick="loadPvpGames()">🔄 Refresh challenges</button>
+      <div id="pvpList" style="margin-top:12px;text-align:left"></div>
+    </div>
     <div class="card" style="margin-top:12px">
       <h2 style="color:#fcd34d;text-align:center">⚽ Football Betting</h2>
       <p class="muted" style="font-size:13px;text-align:center">70 fixed matches (10 per league), all of them dey start/end same time (1 hour batch). Pick Home / Draw / Away, bet ₦10k–₦10M chop money, win = stake × odds. Bot settle + pay automatic.</p>
@@ -2533,7 +2545,41 @@ function pickGame(g){
   gameChoice=g;
   [['gAyo','ayo'],['gWhot','whot'],['gTtt','ttt'],['gTrivia','trivia'],['gPool','pool'],['gPen','pen']].forEach(([id,k])=>{const el=$(id);if(el)el.classList.toggle('on',g===k)});
   $('gameRules').textContent=GAME_RULES[g]||'';
-  renderGames();
+  renderGames();loadPvpGames();
+}
+
+let pvpMode=null; // {type:'challenge',opp,game,stake} or {type:'accept',id,game}
+const PVP_NAME={ttt:'tictactoe',trivia:'trivia',pool:'8ball',pen:'penalty'};
+const PVP_LABEL={tictactoe:'❌ Tic Tac Toe',trivia:'❓ Trivia','8ball':'🎱 8 Ball',penalty:'⚽ Penalty'};
+function startPvpChallenge(){
+  const opp=$('pvpOpp').value.trim(),game=$('pvpGameSel').value,stake=+$('pvpStake').value;
+  if(!opp)return toast('Enter opponent username','error');
+  if(!stake||stake<10000||stake>10000000)return toast('Stake na ₦10k to ₦10M','error');
+  pvpMode={type:'challenge',opp,game,stake};pickGame(game);
+  ({ttt:tttStart,trivia:triviaStart,pool:poolStart,pen:penStart})[game]();
+  toast('Play your round — score go send as challenge to '+opp,'success');
+  document.getElementById('p-games').scrollIntoView({behavior:'smooth'});
+}
+async function pvpFinish(score){
+  const m=pvpMode;pvpMode=null;if(!m)return false;
+  try{
+    if(m.type==='challenge'){await vault.createPvpGame(m.opp,PVP_NAME[m.game],m.stake,score);toast(`Challenge sent to ${m.opp}! Your score ${score} dey hidden till dem play.`,'success')}
+    else{const r=await vault.respondPvpGame(m.id,true,score);toast(r.winner_side==='me'?`You win PvP! ${r.detail} 🎉`:r.winner_side==='tie'?`Tie! ${r.detail} — stake refund`:`You lose PvP. ${r.detail}`,'success')}
+    await refresh();loadPvpGames();
+  }catch(e){toast(e.message,'error')}
+  return true;
+}
+function acceptPvpGame(id,game){const g=Object.keys(PVP_NAME).find(k=>PVP_NAME[k]===game);pvpMode={type:'accept',id,game:g};pickGame(g);({ttt:tttStart,trivia:triviaStart,pool:poolStart,pen:penStart})[g]();toast('Play your round — higher score win 1.9x!','success');document.getElementById('p-games').scrollIntoView({behavior:'smooth'})}
+async function declinePvpGame(id){try{await vault.respondPvpGame(id,false,0);toast('Challenge declined, challenger refunded','success');loadPvpGames()}catch(e){toast(e.message,'error')}}
+async function loadPvpGames(){
+  const box=$('pvpList');if(!box||!me)return;
+  try{const rows=await vault.listPvpGames()||[];
+    box.innerHTML=rows.length?rows.map(c=>`<div style="border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;margin:8px 0">
+      <b>${PVP_LABEL[c.game]||c.game}</b> · ${esc(c.challenger_name)} vs ${esc(c.opponent_name)} · Stake ${fmt(c.stake)}<br>
+      <span class="muted">${c.status==='open'?(c.mine?'Waiting for opponent to play…':'Dem challenge you! Play your round, higher score win '+fmt(Math.floor(c.stake*1.9))):c.status==='done'?esc(c.detail||'')+(c.winner_side==='me'?' — You win! 🎉':c.winner_side?' — You lose':' — Tie, refunded'):c.status}</span>
+      ${c.status==='open'&&!c.mine?`<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="acceptPvpGame(${c.id},'${c.game}')">▶️ Play & accept</button><button class="ghost" onclick="declinePvpGame(${c.id})">Decline</button></div>`:''}
+    </div>`).join(''):'<p class="muted" style="text-align:center">No PvP challenge yet. Challenge somebody!</p>';
+  }catch(e){box.innerHTML='<p class="muted" style="text-align:center">PvP Arena go open once update switch on.</p>'}
 }
 // Tic Tac Toe
 const TTT_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -2545,17 +2591,17 @@ function tttPlay(i){const g=ttt;if(!g||g.over||g.b[i])return;g.b[i]='X';let w=tt
   if(move===undefined)move=empty.find(j=>{const c=[...g.b];c[j]='X';return tttWinner(c)==='X'});
   if(move===undefined)move=g.b[4]===''?4:empty[Math.floor(Math.random()*empty.length)];
   g.b[move]='O';w=tttWinner(g.b);if(w)return tttEnd(w);g.msg='Your turn';renderGames()}
-function tttEnd(w){ttt.over=true;ttt.msg=w==='X'?'You win! 🎉':w==='O'?'Computer win this time':'Draw game';if(w==='X')payWin('tictactoe');renderGames()}
+function tttEnd(w){ttt.over=true;ttt.msg=w==='X'?'You win! 🎉':w==='O'?'Computer win this time':'Draw game';if(pvpMode)pvpFinish(w==='X'?3:w==='draw'?1:0);else if(w==='X')payWin('tictactoe');renderGames()}
 // Trivia
 const TRIVIA=[['Capital of Nigeria?',['Lagos','Abuja','Kano','Ibadan'],1],['Super Eagles jersey colour?',['Red','Blue','Green','Yellow'],2],['How many players one football team for pitch?',['9','10','11','12'],2],['Which year Nigeria win AFCON last before 2013?',['1994','2000','1980','2010'],0],['Jollof rice na from which region?',['West Africa','Asia','Europe','America'],0],['How many minutes normal football match?',['60','80','90','120'],2],['Largest ocean for world?',['Atlantic','Indian','Arctic','Pacific'],3],['Chemical symbol for water?',['CO2','H2O','O2','NaCl'],1],['Who sing Essence?',['Wizkid','Davido','Burna Boy','Rema'],0],['How many days dey leap year?',['364','365','366','367'],2]];
 function triviaStart(){trivia={qs:shuffle([...TRIVIA]).slice(0,5),i:0,score:0,over:false,msg:''};renderGames()}
-function triviaAns(a){const g=trivia;if(!g||g.over)return;if(a===g.qs[g.i][2])g.score++;g.i++;if(g.i>=5){g.over=true;g.msg=g.score>=4?`You score ${g.score}/5 — you win! 🎉`:`You score ${g.score}/5 — need 4 to win`;if(g.score>=4)payWin('trivia')}renderGames()}
+function triviaAns(a){const g=trivia;if(!g||g.over)return;if(a===g.qs[g.i][2])g.score++;g.i++;if(g.i>=5){g.over=true;g.msg=g.score>=4?`You score ${g.score}/5 — you win! 🎉`:`You score ${g.score}/5 — need 4 to win`;if(pvpMode)pvpFinish(g.score);else if(g.score>=4)payWin('trivia')}renderGames()}
 // 8 Ball power timing
 function poolStart(){pool={potted:0,shots:0,pos:0,dir:1,over:false,msg:'Tap SHOOT when bar enter green zone!',timer:setInterval(()=>{if(!pool||pool.over||gameChoice!=='pool')return;pool.pos+=pool.dir*4;if(pool.pos>=100||pool.pos<=0)pool.dir*=-1;const el=document.getElementById('poolBar');if(el)el.style.left=pool.pos+'%'},30)};renderGames()}
-function poolShoot(){const g=pool;if(!g||g.over)return;g.shots++;const hit=g.pos>=42&&g.pos<=58;if(hit)g.potted++;g.msg=hit?'🎱 Potted! Sharp shot!':'Miss! Bar no enter green.';if(g.potted>=3){g.over=true;clearInterval(g.timer);g.msg='You pot 3 balls — you win! 🎉';payWin('8ball')}else if(g.shots>=5){g.over=true;clearInterval(g.timer);g.msg=`You pot ${g.potted}/3 — try again`}renderGames()}
+function poolShoot(){const g=pool;if(!g||g.over)return;g.shots++;const hit=g.pos>=42&&g.pos<=58;if(hit)g.potted++;g.msg=hit?'🎱 Potted! Sharp shot!':'Miss! Bar no enter green.';if(g.potted>=3){g.over=true;clearInterval(g.timer);g.msg='You pot 3 balls — you win! 🎉';if(pvpMode)pvpFinish(g.potted);else payWin('8ball')}else if(g.shots>=5){g.over=true;clearInterval(g.timer);g.msg=`You pot ${g.potted}/3 — try again`;if(pvpMode)pvpFinish(g.potted)}renderGames()}
 // Penalty shootout
 function penStart(){pen={shot:0,goals:0,over:false,msg:'Pick corner shoot!',last:''};renderGames()}
-function penShoot(z){const g=pen;if(!g||g.over)return;const keeper=Math.floor(Math.random()*6);g.shot++;if(z!==keeper){g.goals++;g.last='⚽ GOAL! Keeper dive wrong side'}else g.last='🧤 Saved! Keeper catch am';g.msg=g.last;if(g.shot>=5){g.over=true;g.msg+=g.goals>=3?` — ${g.goals}/5, you win! 🎉`:` — ${g.goals}/5, need 3 to win`;if(g.goals>=3)payWin('penalty')}renderGames()}
+function penShoot(z){const g=pen;if(!g||g.over)return;const keeper=Math.floor(Math.random()*6);g.shot++;if(z!==keeper){g.goals++;g.last='⚽ GOAL! Keeper dive wrong side'}else g.last='🧤 Saved! Keeper catch am';g.msg=g.last;if(g.shot>=5){g.over=true;g.msg+=g.goals>=3?` — ${g.goals}/5, you win! 🎉`:` — ${g.goals}/5, need 3 to win`;if(pvpMode)pvpFinish(g.goals);else if(g.goals>=3)payWin('penalty')}renderGames()}
 
 async function payWin(game){
   try{

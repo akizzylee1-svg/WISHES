@@ -163,6 +163,9 @@ const vault = {
 
   // ---- Mini-game wins (capped by the database: 3 wins a day per game) ----
   claimGameWin: (game) => call('claim_game_win', { p_game: game }),
+  createPvpGame: (opp,game,stake,score) => call('create_pvp_game',{p_opponent:opp,p_game:game,p_stake:stake,p_score:score}),
+  listPvpGames: () => call('list_pvp_games'),
+  respondPvpGame: (id,accept,score) => call('respond_pvp_game',{p_id:id,p_accept:accept,p_score:score}),
 
   // ---- Daily challenges and haggling ----
   todaysChallenges: () => call('todays_challenges'),
