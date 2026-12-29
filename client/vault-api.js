@@ -173,6 +173,10 @@ const vault = {
   dailyStatus: () => call('daily_status'),
   pvpLeaderboard: () => call('pvp_leaderboard'),
   activityFeed: () => call('activity_feed'),
+  claimFreeSpin: () => call('claim_free_spin'),
+  inviteLeaderboard: () => call('invite_leaderboard'),
+  pvpTournament: () => call('pvp_tournament'),
+  myPvpProfile: () => call('my_pvp_profile'),
 
   // ---- Daily challenges and haggling ----
   todaysChallenges: () => call('todays_challenges'),
