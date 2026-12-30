@@ -1228,8 +1228,8 @@ async function refresh(){
 }
 
 // Live updates. A burst of changes triggers one reload.
-let reloadT=null;
-const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(()=>refresh().catch(e=>toast(e.message,'error')),600)};
+let reloadT=null,lastSoonRefresh=0;
+const soon=()=>{clearTimeout(reloadT);const wait=Math.max(600,15000-(Date.now()-lastSoonRefresh));reloadT=setTimeout(()=>{lastSoonRefresh=Date.now();refresh().catch(e=>toast(e.message,'error'))},wait)};
 function subscribe(){['gifts','drops','feed','profiles','circles','circle_members','stays','invites','requests','owambe_contribs','coal_contribs','jollof_cooks','jollof_votes','chat_messages'].forEach(t=>vault.watch(t,soon))}
 
 sb.auth.onAuthStateChange((event,session)=>{
@@ -1290,10 +1290,12 @@ function renderAll(){
   translateDOM();
 }
 function tick(){
-  if(!me)return;
-  renderCountdown();renderCrossover();renderDrops();renderWheel();tickEvents();
-  if(++partyTicks%30===0)renderParty();
-  if(PIDGIN)translateDOM();
+  if(!me||document.hidden)return;
+  renderCountdown();
+  /* Heavy re-renders only every 10s. Walking the whole DOM to translate
+     every second was hanging low-end phones after login. */
+  if(++partyTicks%10===0){renderCrossover();renderDrops();renderWheel();tickEvents();}
+  if(partyTicks%30===0)renderParty();
 }
 function renderHeader(){
   $('hBal').textContent='💰 '+fmt(me.balance);const sb2=$('sfxBtn');if(sb2)sb2.textContent=sfxOn?'🔊 Sound':'🔇 Muted';
