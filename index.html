@@ -1294,7 +1294,16 @@ function tick(){
   renderCountdown();
   /* Heavy re-renders only every 10s. Walking the whole DOM to translate
      every second was hanging low-end phones after login. */
-  if(++partyTicks%10===0){renderCrossover();renderDrops();renderWheel();tickEvents();}
+  if(++partyTicks%10===0){renderDrops();renderWheel();tickEvents();}
+  /* Crossover clock must tick every second near midnight, and the shout
+     wall / claim board must refresh live — but only in the live window
+     (Dec 31 22:30 – Jan 1 01:00 Lagos) so phones stay smooth otherwise. */
+  const _ny=new Date('2027-01-01T00:00:00+01:00').getTime(),_now=Date.now();
+  const _xoLive=_now>_ny-5400000&&_now<_ny+3600000;
+  const _xoPane=document.getElementById('p-crossover');
+  if(_xoLive||(_xoPane&&!_xoPane.classList.contains('hide')))renderCrossover();
+  else if(partyTicks%10===0)renderCrossover();
+  if(_xoLive&&partyTicks%20===0)loadCrossover();
   if(partyTicks%30===0)renderParty();
 }
 function renderHeader(){
@@ -1308,6 +1317,9 @@ function renderCountdown(){
   const ny=new Date('2027-01-01T00:00:00+01:00').getTime();
   const claimEnd=new Date('2027-01-08T00:00:00+01:00').getTime();
   const el=$('countdown'); if(!el)return;
+  const _state=now<ny?'pre':now<claimEnd?'claim':'closed';
+  if(_state!=='pre'&&el.dataset.state===_state)return;
+  el.dataset.state=_state;
   if(now<ny){
     const d=Math.floor((ny-now)/86400000),h=Math.floor((ny-now)%86400000/3600000),m=Math.floor((ny-now)%3600000/60000),sec=Math.floor((ny-now)%60000/1000);
     const box=(n,l)=>`<div class="ny-box"><div class="ny-num">${String(n).padStart(2,'0')}</div><div class="ny-lab">${l}</div></div>`;
