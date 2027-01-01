@@ -225,7 +225,7 @@ async function whot(){
    '<button class="btn" id="whotStart" style="width:100%">▶ Play my rounds & challenge</button>'+
    '<h4 style="margin-top:16px">Open Whot challenges</h4><div id="whotList">Dey load...</div>'+closeBtn());
   async function loadList(){
-    var rows=[];try{rows=(await vault.listPvpGames()||[]).filter(function(c){return c.game==='whot'})}catch(e){}
+    var rows=[];try{rows=(await vault.listPvp()||[]).filter(function(c){return c.game==='whot'})}catch(e){try{rows=(await vault.listPvpGames()||[]).filter(function(c){return c.game==='whot'})}catch(e2){}}
     var el=m.querySelector('#whotList');if(!el)return;
     el.innerHTML=rows.length?rows.map(function(c){
       return '<div class="jan-row"><span>@'+esc(c.challenger_name)+' vs @'+esc(c.opponent_name)+' · '+fmtN(c.stake)+' · '+esc(c.status)+'</span>'+
