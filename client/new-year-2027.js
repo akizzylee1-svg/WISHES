@@ -24,6 +24,8 @@ css.textContent=[
 '.ny-target{position:absolute;font-size:38px;background:none;border:none;cursor:pointer;animation:nyPop .9s ease-out forwards;padding:6px}',
 '@keyframes nyPop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.25);opacity:1}100%{transform:scale(.9);opacity:.15}}',
 '.ny-env{font-size:84px;animation:nyWiggle 1s ease-in-out infinite alternate;cursor:pointer;background:none;border:none}',
+'.fu-env{display:inline-flex;align-items:center;justify-content:center;width:118px;height:158px;border-radius:16px;background:linear-gradient(165deg,#dc2626,#991b1b);border:3px solid #fcd34d;box-shadow:0 14px 34px rgba(220,38,38,.45),inset 0 0 0 6px rgba(252,211,77,.25);color:#fcd34d;font-size:76px;font-weight:900;text-shadow:0 3px 0 #92400e,0 0 22px rgba(252,211,77,.75);font-family:serif}',
+'.fu-row{font-size:30px;letter-spacing:14px;color:#fcd34d;text-shadow:0 0 16px rgba(252,211,77,.8);font-family:serif;font-weight:900;margin:4px 0}',
 '@keyframes nyWiggle{from{transform:rotate(-5deg) scale(1)}to{transform:rotate(5deg) scale(1.08)}}',
 '.ny-res{text-align:left;padding:10px;border:1px solid rgba(252,211,77,.35);border-radius:14px;margin-top:8px}',
 '.ny-inphone{position:static!important;background:none!important;padding:0!important;display:block!important}',
@@ -36,9 +38,9 @@ document.head.appendChild(css);
 /* 4. Lantern background (few, cheap) */
 if(!REDUCED){
   var wrap=document.createElement('div');wrap.id='nyLanterns';wrap.setAttribute('aria-hidden','true');
-  var icons=['🏮','🎈','✨','🏮','🎈','✨','🏮','🎈'];
+  var icons=['🏮','福','✨','禄','🎈','寿','🏮','财'];
   icons.forEach(function(ic,i){var s=document.createElement('span');s.className='ny-lantern';s.textContent=ic;
-    s.style.left=(4+i*12)+'%';s.style.animationDuration=(16+i*3)+'s';s.style.animationDelay=(-i*4)+'s';wrap.appendChild(s);});
+    s.style.left=(4+i*12)+'%';if('福禄寿财'.indexOf(ic)>=0){s.style.color='#fcd34d';s.style.fontWeight='900';s.style.textShadow='0 0 14px rgba(252,211,77,.9)';s.style.fontFamily='serif'}s.style.animationDuration=(16+i*3)+'s';s.style.animationDelay=(-i*4)+'s';wrap.appendChild(s);});
   document.body.appendChild(wrap);
 }
 
@@ -125,7 +127,7 @@ function buildBanner(){
   var sec=document.createElement('section');sec.id='ny2027';sec.className='card';
   var sparks='';for(var i=0;i<14;i++)sparks+='<span class="ny-spark" style="left:'+(i*7+2)+'%;top:'+(8+(i%4)*20)+'%;animation-delay:'+(i*0.15)+'s">✨</span>';
   sec.innerHTML=sparks+
-   '<div style="font-size:30px">🎆🥂🎆</div><h2>Happy New Year 2027!</h2>'+
+   '<div style="font-size:30px">🎆🥂🎆</div><div class="fu-row">福 禄 寿 财 喜</div><h2>Happy New Year 2027!</h2><p class="muted" style="font-size:12px">福 luck · 禄 prosperity · 寿 long life · 财 wealth · 喜 happiness</p>'+
    '<p class="muted">Money rain dey open — claim before e close. First Week tournament + January streak dey run.</p>'+
    '<p>⏳ Money rain closes in<br><span id="nyCount">--</span></p>'+
    '<div class="ny-grid">'+
@@ -156,7 +158,7 @@ function openEnvelope(){
   var key='ny_env_'+username()+'_'+todayLagos();
   if(localStorage.getItem(key)){toastN('You don open today envelope already. Come back tomorrow 🧧');return}
   var m=modal('<h3 style="color:#fcd34d">🧧 Lucky Envelope</h3><p class="muted">Tap the envelope, make we see wetin 2027 hide inside.</p>'+
-    '<button class="ny-env" id="nyEnvTap" aria-label="Open lucky envelope">🧧</button><p id="nyEnvMsg"></p>'+
+    '<button class="ny-env" id="nyEnvTap" aria-label="Open lucky envelope"><span class="fu-env">福</span></button><p class="muted">福 = good luck &amp; blessing</p><p id="nyEnvMsg"></p>'+
     '<button class="ghost" onclick="this.closest(\'.ny-modal\').remove()">Close</button>');
   m.querySelector('#nyEnvTap').onclick=async function(){
     var btn=this;btn.disabled=true;
