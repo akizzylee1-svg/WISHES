@@ -29,7 +29,7 @@ begin
   select id into admin_id from public.profiles where lower(username)='akizzy' limit 1;
   if admin_id is null then return false; end if;
   insert into public.lounge_messages(player_id,body,kind)
-  values(admin_id,'🤖 Yamizzy Bot: '||left(p_body,500),'text');
+  values(admin_id,'🎆 New Yearizzy: '||left(p_body,500),'text');
   return true;
 end $$;
 revoke all on function public.bot_post_lounge(text,text) from public,anon,authenticated;

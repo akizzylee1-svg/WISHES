@@ -16,18 +16,18 @@ function closeBtn(){return '<button class="ghost" onclick="this.closest(\'.ny-mo
 function fx(n){if(window.nyFireworks)nyFireworks(n||3);if(window.nyCoinRain)nyCoinRain(24)}
 async function claim(game,msg){
   try{var amt=await vault.claimGameWin(game);
-    toastN((msg||'Bot don pay you')+': '+fmtN(amt)+' 🎉','success');fx(4);
+    toastN((msg||'Money don enter')+': '+fmtN(amt)+' 🎉','success');fx(4);
     if(typeof window.refresh==='function')refresh();return amt;
   }catch(e){toastN(e.message,'error');return null}
 }
 
 /* Phone apps + slim homepage card */
 var APPS=[
- ['🎟️','Bot Code',bookingCode],['💸','Money Drop',moneyDrop],
- ['🏆','Bot Tourney',tournament],['🎁','Bot Gift',botGift],
- ['📣','Bot News',botNews],['⚔️','Bot Challenge',botChallenge],
+ ['🎟️','Daily Code',bookingCode],['💸','Money Drop',moneyDrop],
+ ['🏆','Tournament',tournament],['🎁','Daily Gift',botGift],
+ ['📣','Game News',botNews],['⚔️','Challenge',botChallenge],
  ['🎡','Lucky Hour',luckyHour],['👋','Welcome',welcomeTour],
- ['📊','Bot Stats',botStats],['福','福 Rain',fuRain]
+ ['📊','Game Stats',botStats],['福','福 Rain',fuRain]
 ];
 function build(){
   if(!window.__vaultName)return false;
@@ -46,8 +46,8 @@ function build(){
     if(anchor){
       var sec=document.createElement('section');sec.id='botPack';sec.className='card';
       sec.style.cssText='margin-top:12px;border:2px solid rgba(52,211,153,.7);text-align:center';
-      sec.innerHTML='<h3 style="color:#6ee7b7">🤖 Yamizzy Bot dey work</h3>'+
-       '<p class="muted">Daily booking code, money drops, bot gifts, tournament host, 福 rain — all inside phone 📱</p>'+
+      sec.innerHTML='<h3 style="color:#6ee7b7">🎆 New Yearizzy Rewards</h3>'+
+       '<p class="muted">Daily booking code, money drops, daily gifts, tournament, 福 rain — all inside phone 📱</p>'+
        '<div id="botPackLine" style="margin:8px 0"></div>'+
        '<button class="btn" onclick="openPhone()">📱 Open phone</button>';
       anchor.parentNode.insertBefore(sec,anchor.nextSibling);
@@ -64,12 +64,12 @@ function updateLine(){
   var nowH=new Date(Date.now()+3600000).getUTCHours();
   el.innerHTML=nowH===luckyHourNum()
     ?'🎡 <b style="color:#fcd34d">LUCKY HOUR dey live now!</b> Open phone → Lucky Hour collect.'
-    :'🎡 Today Lucky Hour: <b>'+luckyHourNum()+':00 Lagos</b> · 🎟️ Bot booking code dey phone';
+    :'🎡 Today Lucky Hour: <b>'+luckyHourNum()+':00 Lagos</b> · 🎟️ Daily booking code dey phone';
 }
 
 /* 1. Daily booking code from open fixtures (lowest odds picks) */
 async function bookingCode(){
-  var m=modal('<h3 style="color:#6ee7b7">🎟️ Bot Daily Booking Code</h3><div id="botCode">Bot dey pick games...</div>'+closeBtn());
+  var m=modal('<h3 style="color:#6ee7b7">🎟️ Daily Booking Code</h3><div id="botCode">Dey pick games...</div>'+closeBtn());
   var key='bot_code_'+today(),saved=localStorage.getItem(key);
   if(saved){show(saved);return}
   try{
@@ -90,7 +90,7 @@ async function bookingCode(){
      '<p style="text-align:center;font-size:34px;font-weight:900;color:#fcd34d;letter-spacing:3px">'+esc(d.code)+'</p>'+
      d.labels.map(function(l){return '<div class="jan-row"><span>⚽ '+esc(l)+'</span></div>'}).join('')+
      '<button class="btn" id="botCodeCopy" style="width:100%;margin-top:10px">Copy code</button>'+
-     '<p class="muted" style="font-size:12px">Paste am for Bets → booking code. Bot pick lowest-odds games; no be guarantee o.</p>';
+     '<p class="muted" style="font-size:12px">Paste am for Bets → booking code. Picks na lowest-odds games; no be guarantee o.</p>';
     m.querySelector('#botCodeCopy').onclick=async function(){
       try{await navigator.clipboard.writeText(d.code);toastN('Booking code copied 🎟️','success')}
       catch(e){prompt('Copy:',d.code)}};
@@ -100,7 +100,7 @@ async function bookingCode(){
 /* 2 + 10. Money drop / Fu rain */
 function drop(kind){
   var isFu=kind==='fu';
-  var m=modal('<h3 style="color:#6ee7b7;text-align:center">'+(isFu?'福 Envelope Rain':'💸 Bot Money Drop')+'</h3>'+
+  var m=modal('<h3 style="color:#6ee7b7;text-align:center">'+(isFu?'福 Envelope Rain':'💸 Money Drop')+'</h3>'+
    '<p class="muted" style="text-align:center">Tap the '+(isFu?'福 envelope':'money')+' as e fall. Catch am collect!</p>'+
    '<div id="dropArea" style="position:relative;height:320px;background:radial-gradient(circle at 50% 80%,#312e81,#0f0a24 70%);border-radius:16px;overflow:hidden"></div>'+
    '<p id="dropMsg" style="text-align:center"></p>'+closeBtn());
@@ -113,7 +113,7 @@ function drop(kind){
   b.onclick=async function(){
     if(caught)return;caught=true;b.remove();
     m.querySelector('#dropMsg').textContent='You catch am! 🎉';
-    await claim(isFu?'fudrop':'botdrop',isFu?'福 luck don enter':'Bot money drop');
+    await claim(isFu?'fudrop':'botdrop',isFu?'福 luck don enter':'Money drop');
   };
   setTimeout(function(){if(!caught){b.remove();
     m.querySelector('#dropMsg').innerHTML='E don fall pass 😅 <button class="btn" id="dropAgain">Try again</button>';
@@ -126,12 +126,12 @@ function fuRain(){drop('fu')}
 
 /* 3. Bot tournament host */
 async function tournament(){
-  var m=modal('<h3 style="color:#6ee7b7">🏆 Bot Tournament Host</h3><div id="botTourn">Dey load...</div>'+closeBtn());
+  var m=modal('<h3 style="color:#6ee7b7">🏆 Tournament</h3><div id="botTourn">Dey load...</div>'+closeBtn());
   var tourn=null,pvp=[];
   try{tourn=await vault.tournamentBoard()}catch(e){}
   try{pvp=await vault.pvpTournament()}catch(e){}
   var rows=(tourn&&(tourn.board||tourn.rows||tourn.leaderboard))||[];
-  var html='<p class="muted">Bot dey host: First Week tournament (Jan 1–7) + PvP tournament. Prizes 🥇 ₦2M · 🥈 ₦1M · 🥉 ₦500k.</p>';
+  var html='<p class="muted">First Week tournament (Jan 1–7) + PvP tournament. Prizes 🥇 ₦2M · 🥈 ₦1M · 🥉 ₦500k.</p>';
   html+=rows.length?rows.slice(0,10).map(function(r,i){
     return '<div class="jan-row"><span>'+(i===0?'👑 ':i+1+'. ')+'@'+esc(r.username||'')+'</span><b>'+fmtN(r.points||r.total_sent||0)+'</b></div>'}).join('')
     :'<p class="muted">Board never get points yet — send gift/chop money enter.</p>';
@@ -145,26 +145,26 @@ async function tournament(){
 
 /* 4. Bot gifting */
 function botGift(){
-  var m=modal('<h3 style="color:#6ee7b7;text-align:center">🎁 Bot Gift</h3>'+
-   '<p class="muted" style="text-align:center">Yamizzy Bot dey gift players. New users collect ₦500,000 welcome gift from bot automatically. Tap collect your own bot gift today.</p>'+
+  var m=modal('<h3 style="color:#6ee7b7;text-align:center">🎁 Daily Gift</h3>'+
+   '<p class="muted" style="text-align:center">New users collect ₦500,000 welcome gift automatically. Tap collect your own daily gift.</p>'+
    '<div style="text-align:center;font-size:70px">🤖🎁</div>'+
-   '<button class="btn" id="botGiftBtn" style="width:100%">Collect bot gift</button>'+closeBtn());
+   '<button class="btn" id="botGiftBtn" style="width:100%">Collect daily gift</button>'+closeBtn());
   m.querySelector('#botGiftBtn').onclick=async function(){
     this.disabled=true;
-    var amt=await claim('botgift','Bot gift');
+    var amt=await claim('botgift','Daily gift');
     if(!amt)this.disabled=false;
   };
 }
 
 /* 5. Bot announcer / news */
 async function botNews(){
-  var m=modal('<h3 style="color:#6ee7b7">📣 Bot News</h3><div id="botNewsBody">Dey load...</div>'+closeBtn());
+  var m=modal('<h3 style="color:#6ee7b7">📣 Game News</h3><div id="botNewsBody">Dey load...</div>'+closeBtn());
   var feed=[],lounge=[];
   try{feed=await vault.activityFeed()||[]}catch(e){}
   try{lounge=await vault.listLounge()||[]}catch(e){}
-  var botPosts=lounge.filter(function(r){return /Yamizzy Bot/.test(r.body||'')});
+  var botPosts=lounge.filter(function(r){return /New Yearizzy:/.test(r.body||'')});
   var html='';
-  if(botPosts.length)html+='<h4>🤖 Bot announcements</h4>'+botPosts.slice(0,5).map(function(r){
+  if(botPosts.length)html+='<h4>🎆 Announcements</h4>'+botPosts.slice(0,5).map(function(r){
     return '<div class="jan-row"><span>'+esc(r.body)+'</span></div>'}).join('');
   html+='<h4 style="margin-top:12px">🔥 Latest activity</h4>';
   html+=feed.length?feed.slice(0,10).map(function(r){
@@ -183,15 +183,15 @@ function botChallenge(){
     ['New Yearizzy welcome bonus first 100?',['₦2M','₦20M','₦200M'],1]
   ];
   var i=0,score=0;
-  var m=modal('<h3 style="color:#6ee7b7;text-align:center">⚔️ Challenge Yamizzy Bot</h3><div id="botChBody"></div>'+closeBtn());
+  var m=modal('<h3 style="color:#6ee7b7;text-align:center">⚔️ Yamizzy Challenge</h3><div id="botChBody"></div>'+closeBtn());
   function next(){
     if(i>=qs.length){
       var won=score>=4;
-      m.querySelector('#botChBody').innerHTML='<p style="text-align:center;font-size:20px">You '+score+'/5 vs Bot '+(5-score)+'/5</p>'+
-       (won?'<p style="text-align:center;color:#4ade80;font-weight:800">You beat bot! 🎉</p><button class="btn" id="botChClaim" style="width:100%">Collect win money</button>'
-           :'<p style="text-align:center">Bot win this round 🤖 Try again!</p>');
+      m.querySelector('#botChBody').innerHTML='<p style="text-align:center;font-size:20px">You '+score+'/5 vs Yamizzy '+(5-score)+'/5</p>'+
+       (won?'<p style="text-align:center;color:#4ade80;font-weight:800">You win! 🎉</p><button class="btn" id="botChClaim" style="width:100%">Collect win money</button>'
+           :'<p style="text-align:center">Yamizzy win this round 😄 Try again!</p>');
       if(won){fx(4);m.querySelector('#botChClaim').onclick=async function(){
-        this.disabled=true;var amt=await claim('botchallenge','You beat bot');
+        this.disabled=true;var amt=await claim('botchallenge','Challenge win');
         if(!amt)this.disabled=false;}}
       return;
     }
@@ -210,9 +210,9 @@ function botChallenge(){
 function luckyHour(){
   var nowH=new Date(Date.now()+3600000).getUTCHours(),lh=luckyHourNum();
   var live=nowH===lh;
-  var m=modal('<h3 style="color:#6ee7b7;text-align:center">🎡 Bot Lucky Hour</h3>'+
+  var m=modal('<h3 style="color:#6ee7b7;text-align:center">🎡 Lucky Hour</h3>'+
    '<p style="text-align:center;font-size:20px">'+(live?'🎉 <b style="color:#fcd34d">Lucky Hour dey LIVE now!</b>':'Today Lucky Hour na <b>'+lh+':00 Lagos</b>')+'</p>'+
-   '<p class="muted" style="text-align:center">For Lucky Hour, collect bonus money from bot.</p>'+
+   '<p class="muted" style="text-align:center">For Lucky Hour, collect bonus money.</p>'+
    '<button class="btn" id="luckyBtn" style="width:100%" '+(live?'':'disabled')+'>'+(live?'Collect Lucky Hour bonus':'Come back '+lh+':00')+'</button>'+closeBtn());
   if(live)m.querySelector('#luckyBtn').onclick=async function(){
     this.disabled=true;var amt=await claim('luckyhour','Lucky Hour bonus');
@@ -225,7 +225,7 @@ function welcomeTour(){
     ['👋 Welcome to New Yearizzy!','Free game. First 100 people collect ₦20,000,000 welcome bonus.'],
     ['📱 Your phone na everything','Tap pink phone: Bets, Games, Wallet, Messages and all mini apps dey inside.'],
     ['🎆 January dey hot','Money rain till Jan 7, daily calendar, Lucky Envelope 福, tournament and streak.'],
-    ['🤖 Yamizzy Bot dey help','Daily booking code, money drops, bot gifts and announcements — check Bot apps for phone.'],
+    ['🎁 Daily rewards dey','Daily booking code, money drops, daily gifts and announcements — check phone apps.'],
     ['👥 Bring your people','Invite friends, challenge dem PvP/Whot, send gifts and chop money.']
   ];
   var i=0;
@@ -244,7 +244,7 @@ function welcomeTour(){
 
 /* 9. Bot stats */
 async function botStats(){
-  var m=modal('<h3 style="color:#6ee7b7">📊 Bot Daily Stats</h3><div id="botStatsBody">Dey load...</div>'+closeBtn());
+  var m=modal('<h3 style="color:#6ee7b7">📊 Game Stats</h3><div id="botStatsBody">Dey load...</div>'+closeBtn());
   var players=[],matches=[],feed=[];
   try{var p=await vault.players();players=(p&&p.data)||p||[]}catch(e){}
   try{matches=(await vault.listMatches()||[]).filter(function(x){return !x.result})}catch(e){}
@@ -256,7 +256,7 @@ async function botStats(){
    '<div class="jan-row"><span>🔥 Recent activity</span><b>'+feed.length+'</b></div>'+
    '<div class="jan-row"><span>🎡 Lucky Hour today</span><b>'+luckyHourNum()+':00 Lagos</b></div>'+
    (top?'<div class="jan-row"><span>👑 Biggest sender</span><b>@'+esc(top.username)+' · '+fmtN(top.total_sent)+'</b></div>':'')+
-   '<p class="muted" style="font-size:12px">Bot dey run fixtures every hour, preset winners, settle and pay automatically.</p>';
+   '<p class="muted" style="font-size:12px">New fixtures every hour. Winners settle and pay automatically.</p>';
 }
 
 var tries=0;
