@@ -7,7 +7,9 @@ function fmtN(n){return typeof window.fmt==='function'?window.fmt(n):'₦'+Math.
 function toastN(m,t){if(typeof window.toast==='function')window.toast(m,t||'info')}
 function username(){return window.__vaultName||'player'}
 function todayLagos(){return new Date(Date.now()+3600000).toISOString().slice(0,10)}
-function modal(html){var m=document.createElement('div');m.className='ny-modal';
+function modal(html){
+  if(window.__nyModal)return window.__nyModal(html);
+  var m=document.createElement('div');m.className='ny-modal';
   m.innerHTML='<div class="ny-box" style="text-align:left">'+html+'</div>';
   m.addEventListener('click',function(e){if(e.target===m)m.remove()});
   document.body.appendChild(m);return m}
@@ -36,7 +38,7 @@ function build(){
   var anchor=document.getElementById('ny2027')||document.getElementById('homeBanner');
   if(!anchor||!window.__vaultName)return false;
   var sec=document.createElement('section');sec.id='janPack';sec.className='card';
-  sec.innerHTML='<h3>🎉 January Pack</h3><p class="muted" style="text-align:center">New games, crown, badges, party room and January shop.</p>'+
+  sec.innerHTML='<h3>🎉 January Pack</h3><p class="muted" style="text-align:center">All January features dey inside your phone 📱 — tap phone, open mini app.</p><div style="text-align:center;margin-top:8px"><button class="btn" onclick="openPhone()">📱 Open phone</button></div><div style="display:none">'+
    '<div class="jan-grid">'+
    '<button class="btn" data-jan="cal">📅 Daily Calendar</button>'+
    '<button class="btn" data-jan="crown">👑 King/Queen of January</button>'+
@@ -48,10 +50,38 @@ function build(){
    '<button class="ghost" data-jan="push">🔔 Push Notifications</button>'+
    '<button class="ghost" data-jan="birthday">🎂 Birthday Club</button>'+
    '<button class="ghost" data-jan="shop">🛍️ January Shop</button>'+
-   '</div>';
+   '</div></div>';
   anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+  addPhoneApps();
   sec.querySelectorAll('[data-jan]').forEach(function(b){b.onclick=function(){open(b.getAttribute('data-jan'))}});
   return true;
+}
+var PHONE_APPS=[
+ ['🧧','Envelope',function(){window.__nyApps&&__nyApps.envelope()}],
+ ['🎆','Fireworks',function(){window.__nyApps&&__nyApps.tap()}],
+ ['🖼️','2027 Frame',function(){window.__nyApps&&__nyApps.frame()}],
+ ['📜','Resolutions',function(){if(window.closePhone)closePhone();window.__nyApps&&__nyApps.reswall()}],
+ ['📅','Calendar',function(){calendar()}],
+ ['👑','Crown',function(){crown()}],
+ ['🎲','Ludo',function(){ludo()}],
+ ['🃏','Whot',function(){whot()}],
+ ['🎤','Party',function(){party()}],
+ ['🏆','Badges',function(){badges()}],
+ ['📸','Win Card',function(){winCard()}],
+ ['🔔','Push',function(){pushSetup()}],
+ ['🎂','Birthday',function(){birthday()}],
+ ['🛍️','Jan Shop',function(){shop()}]
+];
+function addPhoneApps(){
+  var grid=document.querySelector('#phoneMenu .appgrid');
+  if(!grid||grid.querySelector('[data-janphone]'))return;
+  PHONE_APPS.forEach(function(app,i){
+    var b=document.createElement('button');
+    b.setAttribute('data-keep','1');b.setAttribute('data-janphone','1');
+    b.innerHTML='<span class="ai" style="background:'+['#fde68a','#fecaca','#ddd6fe','#bbf7d0','#fbcfe8','#bae6fd'][i%6]+'">'+app[0]+'</span>'+app[1];
+    b.onclick=function(){app[2]()};
+    grid.appendChild(b);
+  });
 }
 function open(kind){
   ({cal:calendar,crown:crown,ludo:ludo,whot:whot,party:party,badges:badges,

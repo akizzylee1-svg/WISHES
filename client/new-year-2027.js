@@ -26,6 +26,9 @@ css.textContent=[
 '.ny-env{font-size:84px;animation:nyWiggle 1s ease-in-out infinite alternate;cursor:pointer;background:none;border:none}',
 '@keyframes nyWiggle{from{transform:rotate(-5deg) scale(1)}to{transform:rotate(5deg) scale(1.08)}}',
 '.ny-res{text-align:left;padding:10px;border:1px solid rgba(252,211,77,.35);border-radius:14px;margin-top:8px}',
+'.ny-inphone{position:static!important;background:none!important;padding:0!important;display:block!important}',
+'.ny-inphone .ny-box{max-width:none;width:100%}',
+'#ny2027 .ny-grid{display:none}',
 '@media (prefers-reduced-motion: reduce){.ny-lantern,.ny-coin,.ny-spark{animation:none!important}}'
 ].join('\n');
 document.head.appendChild(css);
@@ -95,11 +98,24 @@ function toastN(m,t){if(typeof window.toast==='function')window.toast(m,t||'info
 function username(){return window.__vaultName||(window.me&&window.me.username)||'player'}
 function todayLagos(){return new Date(Date.now()+3600000).toISOString().slice(0,10)}
 function modal(html){
+  var phone=document.getElementById('phoneMenu');
+  var panel=document.getElementById('phoneAppPanel');
+  if(phone&&panel&&phone.style.display==='block'){
+    panel.style.display='block';
+    var pp=document.getElementById('profilePanel');if(pp)pp.style.display='none';
+    panel.innerHTML='';
+    var m=document.createElement('div');m.className='ny-modal ny-inphone';
+    m.innerHTML='<div class="ny-box">'+html+'</div>';
+    panel.appendChild(m);
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    return m;
+  }
   var m=document.createElement('div');m.className='ny-modal';
   m.innerHTML='<div class="ny-box">'+html+'</div>';
   m.addEventListener('click',function(e){if(e.target===m)m.remove()});
   document.body.appendChild(m);return m;
 }
+window.__nyModal=modal;
 
 /* 3 + 6. Banner + money-rain countdown, and feature buttons */
 function buildBanner(){
@@ -281,6 +297,7 @@ async function loadResWall(){
   list.querySelectorAll('[data-nywagerno]').forEach(function(b){b.onclick=function(){if(typeof window.wagerRes==='function')wagerRes(+b.getAttribute('data-nywagerno'),false).then(loadResWall)}});
 }
 
+window.__nyApps={envelope:openEnvelope,tap:openTapGame,frame:makeFrame,reswall:function(){var b=document.getElementById('nyResWall');if(b){b.style.display='block';resOpen=false;toggleResWall();var sec=document.getElementById('ny2027');if(sec)sec.scrollIntoView({behavior:'smooth'})}}};
 /* Boot: wait for login/home, then banner + welcome fireworks once per session. */
 var bootTries=0;
 var boot=setInterval(function(){
