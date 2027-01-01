@@ -160,6 +160,7 @@ const vault = {
   askMoney: (toId, amount) => amount ? call('ask_money_amount', { p_to: toId, p_amount: amount }) : call('ask_money', { p_to: toId }),
   answerRequest: (requestId, pay) => call('answer_request', { p_id: requestId, p_pay: pay }),
   gamePing: () => call('game_ping', {}),
+  savePushSubscription: (sub) => call('save_push_subscription', { p_sub: sub }),
   sendChat: (toId, body) => call('send_chat', { p_to: toId, p_body: body }),
 
   // ---- Mini-game wins (capped by the database: 3 wins a day per game) ----
