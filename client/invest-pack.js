@@ -30,6 +30,15 @@ var ASSETS={
   {id:'gwagon',icon:'🚙',name:'Benz G-Wagon',base:180000000,seed:11},
   {id:'range',icon:'🛻',name:'Range Rover',base:150000000,seed:12},
   {id:'keke',icon:'🛺',name:'Keke Napep',base:3500000,seed:13}
+  ,{id:'banana',icon:'🏝️',name:'Banana Island Mansion',base:900000000,seed:14}
+  ,{id:'eko',icon:'🌆',name:'Eko Atlantic Penthouse',base:350000000,seed:15}
+  ,{id:'maitama',icon:'🏛️',name:'Maitama Villa',base:400000000,seed:16}
+  ,{id:'rolls',icon:'🚘',name:'Rolls Royce',base:600000000,seed:17}
+  ,{id:'lambo',icon:'🏎️',name:'Lamborghini',base:450000000,seed:18}
+  ,{id:'ferrari',icon:'🏎️',name:'Ferrari',base:500000000,seed:19}
+  ,{id:'cruiser',icon:'🚙',name:'Land Cruiser',base:120000000,seed:20}
+  ,{id:'jet',icon:'✈️',name:'Private Jet',base:2500000000,seed:21}
+  ,{id:'yacht',icon:'🛥️',name:'Luxury Yacht',base:1800000000,seed:22}
  ]
 };
 function isCrypto(id){return ASSETS.crypto.some(function(a){return a.id===id})}
