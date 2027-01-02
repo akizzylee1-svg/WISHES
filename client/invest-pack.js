@@ -57,7 +57,7 @@ function findAsset(id){
 }
 
 var APPS=[['📈','Crypto',function(){invest('crypto')}],
-          ['🏠','Property',function(){invest('property')}]];
+          ['🏠','Property',property]];
 function build(){
   if(!window.__vaultName)return false;
   var grid=document.querySelector('#phoneMenu .appgrid');
@@ -150,6 +150,75 @@ async function invest(kind){
   }
   await loadPortfolio();
   renderMarket();
+}
+
+
+/* Property ownership: buy am, na your own. No shares, no investment.
+   Owned houses/cars show for your estate/garage, collect rent daily,
+   sell back anytime at 90% of current price. */
+async function property(){
+  var m=modal('<h3 style="color:#fcd34d">🏠 My Properties</h3>'+
+   '<p class="muted">Buy house or car, na <b>your own</b> be that. Collect rent every day, sell back anytime.</p>'+
+   '<div id="propMine">Dey load your estate...</div>'+
+   '<h4 style="margin-top:14px">🛒 Buy property</h4><div id="propMarket"></div>'+closeBtn());
+  var mine=m.querySelector('#propMine'),market=m.querySelector('#propMarket');
+  var holdings={};
+  async function load(){
+    holdings={};
+    try{
+      var rows=await vault.investPortfolio()||[];
+      rows.forEach(function(r){holdings[r.asset]=r});
+      var owned=ASSETS.property.filter(function(a){
+        return holdings[a.id]&&Math.floor(+holdings[a.id].qty)>=1});
+      mine.innerHTML=owned.length
+        ?owned.map(function(a){
+           var n=Math.floor(+holdings[a.id].qty);
+           return '<div style="border:2px solid #fcd34d;border-radius:16px;padding:12px;margin:8px 0;text-align:center">'+
+            '<div style="font-size:52px">'+a.icon+'</div>'+
+            '<b style="font-size:19px">'+esc(a.name)+'</b>'+(n>1?' × '+n:'')+
+            '<div style="color:#fcd34d;font-weight:900">👑 YOURS</div>'+
+            '<button class="ghost" data-sellback="'+a.id+'" style="margin-top:8px">Sell back '+fmtN(priceNow(a)*0.9)+'</button></div>';
+         }).join('')+
+         '<button class="btn" id="rentBtn" style="width:100%">Collect daily rent ₦250,000 🏠</button>'
+        :'<p class="muted" style="text-align:center">You never own property yet. Buy your first one below 👇</p>';
+      var rent=mine.querySelector('#rentBtn');
+      if(rent)rent.onclick=async function(){
+        this.disabled=true;
+        try{var amt=await vault.claimGameWin('rent');
+          toastN('Rent don enter: '+fmtN(amt)+' 🏠','success');fx(4);
+          if(typeof window.refresh==='function')refresh();
+        }catch(e){toastN(e.message,'error');this.disabled=false}};
+      mine.querySelectorAll('[data-sellback]').forEach(function(b){
+        b.onclick=async function(){
+          var id=b.getAttribute('data-sellback');b.disabled=true;
+          try{var r=await vault.ownSell(id);
+            toastN('Sold! '+fmtN(r&&r.proceeds)+' don enter balance 💰','success');fx(3);
+            if(typeof window.refresh==='function')refresh();
+            await load();render();
+          }catch(e){toastN(e.message,'error');b.disabled=false}}});
+    }catch(e){
+      mine.innerHTML='<p class="muted">Estate never ready — server setup still dey pending.</p>';
+    }
+  }
+  function render(){
+    market.innerHTML=ASSETS.property.map(function(a){
+      var owned=holdings[a.id]&&Math.floor(+holdings[a.id].qty)>=1;
+      return '<div class="jan-row" style="align-items:center">'+
+       '<span style="font-size:17px">'+a.icon+' <b>'+esc(a.name)+'</b>'+
+       (owned?' <span style="color:#fcd34d">👑 owned</span>':'')+'<br>'+
+       '<span class="muted">'+fmtN(priceNow(a))+'</span></span>'+
+       '<button class="btn" data-own="'+a.id+'">Buy am</button></div>';
+    }).join('');
+    market.querySelectorAll('[data-own]').forEach(function(b){
+      b.onclick=async function(){
+        var id=b.getAttribute('data-own');b.disabled=true;
+        try{await vault.ownBuy(id);
+          toastN(findAsset(id).name+' na your own now 👑','success');fx(5);
+          if(typeof window.refresh==='function')refresh();
+          await load();render();
+        }catch(e){toastN(e.message,'error');b.disabled=false}}});
+  }
+  await load();render();
 }
 
 var tries=0;
