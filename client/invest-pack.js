@@ -22,23 +22,23 @@ var ASSETS={
   {id:'AKIZZY',icon:'🎆',name:'Akizzy Coin',base:1000,seed:5}
  ],
  property:[
-  {id:'lekki',icon:'🏠',name:'Lekki Duplex',base:80000000,seed:6},
-  {id:'ikoyi',icon:'🏰',name:'Ikoyi Mansion',base:500000000,seed:7},
-  {id:'abuja',icon:'🏡',name:'Abuja Bungalow',base:45000000,seed:8},
-  {id:'village',icon:'🛖',name:'Village House',base:8000000,seed:9},
-  {id:'corolla',icon:'🚗',name:'Toyota Corolla',base:12000000,seed:10},
-  {id:'gwagon',icon:'🚙',name:'Benz G-Wagon',base:180000000,seed:11},
-  {id:'range',icon:'🛻',name:'Range Rover',base:150000000,seed:12},
-  {id:'keke',icon:'🛺',name:'Keke Napep',base:3500000,seed:13}
-  ,{id:'banana',icon:'🏝️',name:'Banana Island Mansion',base:900000000,seed:14}
-  ,{id:'eko',icon:'🌆',name:'Eko Atlantic Penthouse',base:350000000,seed:15}
-  ,{id:'maitama',icon:'🏛️',name:'Maitama Villa',base:400000000,seed:16}
-  ,{id:'rolls',icon:'🚘',name:'Rolls Royce',base:600000000,seed:17}
-  ,{id:'lambo',icon:'🏎️',name:'Lamborghini',base:450000000,seed:18}
-  ,{id:'ferrari',icon:'🏎️',name:'Ferrari',base:500000000,seed:19}
-  ,{id:'cruiser',icon:'🚙',name:'Land Cruiser',base:120000000,seed:20}
-  ,{id:'jet',icon:'✈️',name:'Private Jet',base:2500000000,seed:21}
-  ,{id:'yacht',icon:'🛥️',name:'Luxury Yacht',base:1800000000,seed:22}
+  {id:'lekki',icon:'🏠',name:'Lekki Duplex',base:6000000,seed:6},
+  {id:'ikoyi',icon:'🏰',name:'Ikoyi Mansion',base:40000000,seed:7},
+  {id:'abuja',icon:'🏡',name:'Abuja Bungalow',base:3000000,seed:8},
+  {id:'village',icon:'🛖',name:'Village House',base:500000,seed:9},
+  {id:'corolla',icon:'🚗',name:'Toyota Corolla',base:1000000,seed:10},
+  {id:'gwagon',icon:'🚙',name:'Benz G-Wagon',base:15000000,seed:11},
+  {id:'range',icon:'🛻',name:'Range Rover',base:12000000,seed:12},
+  {id:'keke',icon:'🛺',name:'Keke Napep',base:300000,seed:13}
+  ,{id:'banana',icon:'🏝️',name:'Banana Island Mansion',base:60000000,seed:14}
+  ,{id:'eko',icon:'🌆',name:'Eko Atlantic Penthouse',base:20000000,seed:15}
+  ,{id:'maitama',icon:'🏛️',name:'Maitama Villa',base:25000000,seed:16}
+  ,{id:'rolls',icon:'🚘',name:'Rolls Royce',base:45000000,seed:17}
+  ,{id:'lambo',icon:'🏎️',name:'Lamborghini',base:30000000,seed:18}
+  ,{id:'ferrari',icon:'🏎️',name:'Ferrari',base:35000000,seed:19}
+  ,{id:'cruiser',icon:'🚙',name:'Land Cruiser',base:8000000,seed:20}
+  ,{id:'jet',icon:'✈️',name:'Private Jet',base:180000000,seed:21}
+  ,{id:'yacht',icon:'🛥️',name:'Luxury Yacht',base:120000000,seed:22}
  ]
 };
 function isCrypto(id){return ASSETS.crypto.some(function(a){return a.id===id})}

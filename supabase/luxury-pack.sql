@@ -6,15 +6,15 @@ returns numeric language sql stable as $$
     when 'BTC' then 150000000 when 'ETH' then 8000000
     when 'SOL' then 250000 when 'DOGE' then 350
     when 'AKIZZY' then 1000
-    when 'lekki' then 80000000 when 'ikoyi' then 500000000
-    when 'abuja' then 45000000 when 'village' then 8000000
-    when 'corolla' then 12000000 when 'gwagon' then 180000000
-    when 'range' then 150000000 when 'keke' then 3500000
-    when 'banana' then 900000000 when 'eko' then 350000000
-    when 'maitama' then 400000000 when 'rolls' then 600000000
-    when 'lambo' then 450000000 when 'ferrari' then 500000000
-    when 'cruiser' then 120000000 when 'jet' then 2500000000
-    when 'yacht' then 1800000000
+    when 'lekki' then 6000000 when 'ikoyi' then 40000000
+    when 'abuja' then 3000000 when 'village' then 500000
+    when 'corolla' then 1000000 when 'gwagon' then 15000000
+    when 'range' then 12000000 when 'keke' then 300000
+    when 'banana' then 60000000 when 'eko' then 20000000
+    when 'maitama' then 25000000 when 'rolls' then 45000000
+    when 'lambo' then 30000000 when 'ferrari' then 35000000
+    when 'cruiser' then 8000000 when 'jet' then 180000000
+    when 'yacht' then 120000000
     else null end)::numeric *
   (1 + (case when p_asset in ('BTC','ETH','SOL','DOGE','AKIZZY')
              then 0.25 else 0.06 end) *
@@ -22,13 +22,13 @@ returns numeric language sql stable as $$
        (case when p_asset in ('BTC','ETH','SOL','DOGE','AKIZZY')
              then 3600 else 86400 end) +
        (case p_asset when 'BTC' then 1 when 'ETH' then 2 when 'SOL' then 3
-          when 'DOGE' then 4 when 'AKIZZY' then 5 when 'lekki' then 6
-          when 'ikoyi' then 7 when 'abuja' then 8 when 'village' then 9
-          when 'corolla' then 10 when 'gwagon' then 11 when 'range' then 12
-          when 'keke' then 13 when 'banana' then 14 when 'eko' then 15
-          when 'maitama' then 16 when 'rolls' then 17 when 'lambo' then 18
-          when 'ferrari' then 19 when 'cruiser' then 20 when 'jet' then 21
-          when 'yacht' then 22 else 0 end))))
+          when 'DOGE' then 4 when 'AKIZZY' then 5 when 'lekki' then 6000000
+          when 'ikoyi' then 40000000 when 'abuja' then 3000000 when 'village' then 500000
+          when 'corolla' then 1000000 when 'gwagon' then 15000000 when 'range' then 12000000
+          when 'keke' then 300000 when 'banana' then 60000000 when 'eko' then 20000000
+          when 'maitama' then 25000000 when 'rolls' then 45000000 when 'lambo' then 30000000
+          when 'ferrari' then 35000000 when 'cruiser' then 8000000 when 'jet' then 180000000
+          when 'yacht' then 120000000 else 0 end))))
 $$;
 
 create or replace function public.own_buy(p_asset text)
