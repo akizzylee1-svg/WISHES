@@ -165,6 +165,9 @@ const vault = {
 
   // ---- Mini-game wins (capped by the database: 3 wins a day per game) ----
   claimGameWin: (game) => call('claim_game_win', { p_game: game }),
+  investPortfolio: () => call('invest_portfolio'),
+  investBuy: (a,amt) => call('invest_buy', { p_asset:a, p_amount:amt }),
+  investSell: (a,q) => call('invest_sell', { p_asset:a, p_qty:q }),
   createPvpGame: (opp,game,stake,score) => call('create_pvp_game',{p_opponent:opp,p_game:game,p_stake:stake,p_score:score}),
   listPvpGames: () => call('list_pvp_games'),
   respondPvpGame: (id,accept,score) => call('respond_pvp_game',{p_id:id,p_accept:accept,p_score:score}),
