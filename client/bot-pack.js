@@ -147,7 +147,7 @@ async function tournament(){
 function botGift(){
   var m=modal('<h3 style="color:#6ee7b7;text-align:center">🎁 Daily Gift</h3>'+
    '<p class="muted" style="text-align:center">New users collect ₦500,000 welcome gift automatically. Tap collect your own daily gift.</p>'+
-   '<div style="text-align:center;font-size:70px">🤖🎁</div>'+
+   '<div style="text-align:center;font-size:70px">🎁</div>'+
    '<button class="btn" id="botGiftBtn" style="width:100%">Collect daily gift</button>'+closeBtn());
   m.querySelector('#botGiftBtn').onclick=async function(){
     this.disabled=true;

@@ -1422,12 +1422,12 @@ async function loadHomeBanner(){const el=$('homeBanner');if(!el)return;let feed=
   <div style="display:flex;gap:8px;margin:12px 0"><button class="btn" style="flex:1" onclick="openReceive()">＋ Receive</button><button class="ghost" style="flex:1" onclick="openSend()">Send</button></div><div class="ticker" style="margin-top:8px;color:#fde68a;font-weight:700"><span>${feed.length?feed.map(r=>esc(r.txt)).join(' &nbsp;•&nbsp; '):'🔥 Play PvP, win money, top the leaderboard!'}</span></div></div>
  <div class="card" style="margin-top:12px"><h3 style="color:#fcd34d;text-align:center;margin-bottom:10px">🎮 Games</h3>
   <div class="quickgrid">
-   <button onclick="showTab('games');pickGame('ttt')"><span class="qi">🎰</span>Slots</button>
+   <button onclick="flexSlots()"><span class="qi">🎰</span>Slots</button>
    <button onclick="showTab('games');pickGame('trivia')"><span class="qi">🃏</span>Trivia</button>
    <button onclick="showTab('games');pickGame('pool')"><span class="qi">🎱</span>8 Ball</button>
    <button onclick="showTab('games');pickGame('pen')"><span class="qi">⚽</span>Penalty</button>
    <button onclick="showTab('games')"><span class="qi">⚽</span>Sports</button>
-   <button onclick="showTab('santa');santaInit()"><span class="qi">🏆</span>Jackpot</button>
+   <button onclick="flexJackpot()"><span class="qi">💎</span>Jackpot</button>
    <button onclick="showTab('wheel')"><span class="qi">🎁</span>Promos</button>
    <button onclick="showTab('games');setTimeout(()=>document.getElementById('pvpArena').scrollIntoView({behavior:'smooth'}),300)"><span class="qi">⚔️</span>PvP</button>
   </div>
@@ -3423,5 +3423,6 @@ setTimeout(()=>{try{if(!sessionStorage.getItem('vault_counted')){sessionStorage.
 <script src="client/new-year-2027.js"></script>
 <script src="client/january-pack.js"></script>
 <script src="client/bot-pack.js"></script>
+<script src="client/flex-pack.js"></script>
 </body>
 </html>
